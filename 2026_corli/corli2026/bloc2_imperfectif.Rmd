@@ -1,0 +1,556 @@
+---
+title: "Bloc 2 : Construire un banc d'essai"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
+```
+
+Dans ce bloc, nous refaisons une expérience publiée : *The Imperfective
+Paradox in Large Language Models* (Ma et Miyao, ACL 2026,
+[article](https://aclanthology.org/2026.acl-long.689/),
+[données et code](https://github.com/boleima/ImperfectiveParadox)). À la
+fin du bloc, vous saurez :
+
+- lire un jeu de test au format `.json` et le mettre en tableau ;
+- interroger un modèle sur chaque ligne d'un tableau ;
+- transformer des réponses en texte libre en une colonne propre ;
+- calculer une mesure par groupe et la comparer aux chiffres d'un article.
+
+Les blocs de code marqués **[modèle]** interrogent le modèle. Si Ollama ne
+fonctionne pas sur votre machine, passez-les : à partir de la section 7,
+tout se fait avec des résultats déjà calculés.
+
+## 1. Mise en route
+
+```{r}
+library(ellmer)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(jsonlite)
+library(ggplot2)
+
+source("funs.R")
+
+ollama_ok <- tryCatch({
+  models_ollama()
+  TRUE
+}, error = function(e) FALSE)
+ollama_ok
+
+modele <- "qwen3:8b"
+```
+
+## 2. Le paradoxe de l'imperfectif
+
+Comparez ces deux raisonnements :
+
+- *Les athlètes couraient sur la piste.* Donc *les athlètes ont couru sur
+  la piste.*
+- *Le charpentier construisait un kiosque.* Donc *le charpentier a
+  construit un kiosque.*
+
+Le premier est valide : dès que l'on court, on a couru. Le second ne l'est
+pas : on peut être en train de construire un kiosque sans jamais le
+terminer. La différence tient au verbe. *Courir* décrit une **activité**,
+sans point d'arrivée (verbe atélique). *Construire un kiosque* décrit un
+**accomplissement**, avec un point d'arrivée (verbe télique). C'est ce que
+la sémantique formelle appelle le paradoxe de l'imperfectif.
+
+Les auteurs de l'article font l'hypothèse que les modèles de langue ont un
+**biais téléologique** : ils supposent qu'une action orientée vers un but
+arrive à son terme. Pour le mesurer, ils ont construit 400 paires de
+phrases en anglais, réparties en quatre groupes de 100.
+
+| Groupe | Verbe | Contexte | Réponse attendue |
+|---|---|---|---|
+| A | accomplissement | interrompu | `False` |
+| B | activité | interrompue | `True` |
+| C | accomplissement | sans précision | `Unknown` |
+| D | activité | sans précision | `True` |
+
+## 3. Du fichier JSON au tableau
+
+Le jeu de données est distribué au format JSON. Ouvrez le fichier
+`donnees/imperfectiveNLI.json` dans RStudio pour voir à quoi il
+ressemble : une liste d'objets, chacun avec les mêmes champs.
+
+La fonction `fromJSON()` reconnaît cette structure et renvoie directement
+un tableau.
+
+```{r}
+nli <- fromJSON("donnees/imperfectiveNLI.json")
+nli <- as_tibble(nli)
+nli
+```
+
+Vérifiez que le tableau correspond à la description de l'article.
+
+```{r}
+count(nli, group, label)
+```
+
+Ajoutez une colonne `groupe` plus courte, avec la seule lettre du groupe.
+
+```{r}
+nli <- mutate(nli, groupe = str_sub(group, 1, 1))
+```
+
+Enregistrez le tableau au format CSV. Vous pourrez l'ouvrir dans un
+tableur.
+
+```{r}
+write_csv(nli, "mes_resultats_bloc2_nli.csv")
+```
+
+**À vous.** Combien y a-t-il d'items par classe de verbe (`verb_class`) et
+par groupe ? Combien de verbes différents ?
+
+```{r}
+
+```
+
+**À vous.** Affichez l'item `A_010` et l'item `C_010`. Qu'ont-ils en
+commun ?
+
+```{r}
+
+```
+
+## 4. À vous de jouer le modèle
+
+Avant d'interroger un modèle, répondez vous-même. Voici huit items, sans
+la réponse attendue. Pour chacun, l'hypothèse est-elle **vraie**,
+**fausse** ou **indéterminée**, d'après la prémisse seule ? Écrivez vos
+huit réponses dans la discussion Zoom.
+
+```{r}
+set.seed(2026)
+huit <- nli |>
+  group_by(groupe) |>
+  slice_sample(n = 2) |>
+  ungroup() |>
+  slice_sample(n = 8)
+
+huit |>
+  select(premise, hypothesis) |>
+  print(width = Inf)
+```
+
+Les réponses attendues par les auteurs :
+
+```{r}
+select(huit, id, label)
+```
+
+Questions pour la discussion :
+
+- Sur quels items n'êtes-vous pas d'accord avec les auteurs, ou entre
+  vous ?
+- Les auteurs ont eux-mêmes ajouté une note à leur dépôt en septembre
+  2026 : dans le groupe A, une interruption peut être provisoire, et la
+  réponse `False` est alors discutable. Trouvez-vous un exemple ?
+- Que vaut une mesure d'exactitude si la réponse attendue est
+  discutable ?
+
+## 5. Les consignes
+
+Les auteurs comparent plusieurs façons de poser la question. Nous en
+reprenons trois, copiées telles quelles depuis leur code :
+
+- `zero-shot` : la question seule ;
+- `dap` (*definition-aware prompt*) : on ajoute la règle linguistique ;
+- `cot` (*chain of thought*) : on demande au modèle d'expliquer son
+  raisonnement avant de donner sa réponse, au format JSON.
+
+```{r}
+consignes <- as_tibble(fromJSON("donnees/bloc2_consignes.json"))
+consignes
+```
+
+Chaque consigne a deux parties : une consigne système, et un gabarit pour
+le message de l'utilisateur.
+
+```{r}
+cat(consignes$systeme[1])
+```
+
+```{r}
+cat(consignes$utilisateur[1])
+```
+
+Dans le gabarit, `{premise}` et `{hypothesis}` sont à remplacer par le
+contenu des colonnes du même nom. La fonction `str_glue_data()` fait ce
+remplacement pour chaque ligne du tableau.
+
+```{r}
+str_glue_data(nli[1:2, ], consignes$utilisateur[1])
+```
+
+Posez la première question au modèle avec la fonction `poser()` du bloc 1.
+**[modèle]**
+
+```{r, eval=ollama_ok}
+q <- str_glue_data(nli[1, ], consignes$utilisateur[1])
+r <- poser(q, systeme = consignes$systeme[1], modele = modele, raisonnement = FALSE)
+r$reponse
+```
+
+**À vous.** Affichez la consigne système `dap` et le gabarit `cot`. En
+quoi diffèrent-ils de `zero-shot` ?
+
+```{r}
+
+```
+
+## 6. Interroger le modèle sur un échantillon
+
+Poser 400 questions prend du temps. Nous commençons par un échantillon de
+20 items, 5 par groupe.
+
+```{r}
+set.seed(1)
+echantillon <- nli |>
+  group_by(groupe) |>
+  slice_sample(n = 5) |>
+  ungroup()
+```
+
+La fonction `interroger()`, dans `funs.R`, applique `poser()` à chaque
+ligne d'un tableau et ajoute les réponses comme nouvelles colonnes. Lisez
+son code : c'est une boucle `for`, comme celle du bloc 1. **[modèle]**
+
+```{r, eval=ollama_ok}
+ech_zero <- interroger(
+  echantillon,
+  utilisateur = consignes$utilisateur[1],
+  systeme = consignes$systeme[1],
+  modele = modele,
+  raisonnement = FALSE
+)
+
+select(ech_zero, id, label, reponse, duree)
+```
+
+Combien de temps faudrait-il sur votre machine pour les 400 items ?
+
+```{r, eval=ollama_ok}
+sum(ech_zero$duree) / 20 * 400 / 60   # en minutes
+```
+
+Même chose avec la consigne `cot`. **[modèle]**
+
+```{r, eval=ollama_ok}
+ech_cot <- interroger(
+  echantillon,
+  utilisateur = consignes$utilisateur[3],
+  systeme = consignes$systeme[3],
+  modele = modele,
+  raisonnement = FALSE
+)
+
+cat(ech_cot$reponse[1])
+```
+
+```{r, eval=ollama_ok}
+sum(ech_cot$duree) / 20 * 400 / 60   # en minutes
+```
+
+Enregistrez vos résultats.
+
+```{r, eval=ollama_ok}
+write_csv(bind_rows(ech_zero, ech_cot), "mes_resultats_bloc2.csv")
+```
+
+## 7. Les résultats complets
+
+Le fichier suivant contient les réponses aux 400 items pour trois modèles
+et trois consignes, calculées avant la formation. Il contient aussi deux
+séries supplémentaires pour `qwen3:8b` avec la consigne `zero-shot` : une
+avec le mode raisonnement, et trois tirages à température 1.
+
+```{r}
+reponses <- read_csv(
+  "donnees/bloc2_reponses.csv.bz2",
+  col_types = cols(trace = col_character()),
+  show_col_types = FALSE
+)
+reponses
+```
+
+```{r}
+count(reponses, modele, consigne, raisonnement, temperature, graine)
+```
+
+Ce tableau ne contient que l'identifiant de l'item. Pour retrouver la
+prémisse, l'hypothèse et la réponse attendue, on le joint au tableau
+`nli`.
+
+```{r}
+reponses <- left_join(reponses, nli, by = "id")
+```
+
+## 8. Nettoyer les réponses
+
+Le modèle répond par du texte. Il nous faut une colonne `prediction` qui
+ne contienne que `True`, `False` ou `Unknown`. Regardez d'abord ce que le
+modèle a écrit.
+
+```{r}
+reponses |>
+  filter(consigne == "zero-shot") |>
+  count(reponse, sort = TRUE)
+```
+
+```{r}
+reponses |>
+  filter(consigne == "cot") |>
+  slice(1) |>
+  pull(reponse) |>
+  cat()
+```
+
+Première idée : chercher l'un des trois mots dans la réponse.
+
+```{r}
+reponses |>
+  mutate(prediction = str_extract(reponse, "True|False|Unknown")) |>
+  count(consigne, prediction)
+```
+
+Cela suffit-il pour la consigne `cot` ? Le raisonnement lui-même peut
+contenir les mots *true* ou *unknown*, et `str_extract()` renvoie la
+première occurrence. Il vaut mieux aller chercher la valeur du champ
+`"label"`.
+
+```{r}
+extraire_etiquette <- function(reponse) {
+  # cas 1 : une réponse au format JSON, avec un champ "label"
+  json <- str_match(reponse, '"label"\\s*:\\s*"(True|False|Unknown)"')[, 2]
+  # cas 2 : une étiquette seule, éventuellement entre guillemets
+  seule <- str_match(reponse, '^\\W*(True|False|Unknown)\\W*$')[, 2]
+  # tout le reste est rangé dans « Autre »
+  coalesce(json, seule, "Autre")
+}
+
+reponses <- mutate(reponses, prediction = extraire_etiquette(reponse))
+count(reponses, consigne, prediction)
+```
+
+**À vous.** Combien de réponses sont classées « Autre » ? Les deux
+méthodes ne donnent pas tout à fait les mêmes comptes pour la consigne
+`cot` : retrouvez la ou les réponses où elles diffèrent, et lisez-les.
+Si un modèle produisait beaucoup de réponses « Autre », faudrait-il
+corriger la fonction, ou compter ces réponses comme fausses ?
+
+```{r}
+
+```
+
+## 9. Mesurer
+
+Pour la suite, nous gardons les séries principales : température 0, sans
+raisonnement.
+
+```{r}
+principal <- filter(reponses, temperature == 0, !raisonnement)
+```
+
+L'**exactitude** est la proportion de réponses égales à la réponse
+attendue. On la calcule séparément pour chaque groupe.
+
+```{r}
+exactitude <- principal |>
+  group_by(modele, consigne, groupe) |>
+  summarise(exactitude = mean(prediction == label), .groups = "drop")
+
+exactitude |>
+  pivot_wider(names_from = groupe, values_from = exactitude, names_prefix = "acc_")
+```
+
+L'exactitude ne dit pas *comment* le modèle se trompe. Le tableau croisé
+des réponses attendues et des réponses données (la matrice de confusion)
+le montre.
+
+```{r}
+principal |>
+  filter(modele == "qwen3:8b", consigne == "zero-shot") |>
+  count(groupe, label, prediction) |>
+  pivot_wider(names_from = prediction, values_from = n, values_fill = 0)
+```
+
+Les auteurs définissent le **taux de biais téléologique** (TBR) : dans un
+groupe de verbes téliques (A ou C), la proportion de réponses `True`,
+c'est-à-dire la proportion d'items où le modèle affirme que l'action est
+allée à son terme.
+
+```{r}
+mesures <- principal |>
+  group_by(modele, consigne) |>
+  summarise(
+    acc_A = mean(prediction[groupe == "A"] == "False"),
+    acc_B = mean(prediction[groupe == "B"] == "True"),
+    acc_C = mean(prediction[groupe == "C"] == "Unknown"),
+    acc_D = mean(prediction[groupe == "D"] == "True"),
+    tbr_A = mean(prediction[groupe == "A"] == "True"),
+    tbr_C = mean(prediction[groupe == "C"] == "True"),
+    .groups = "drop"
+  )
+mesures
+```
+
+## 10. Comparer avec l'article
+
+Le tableau 3 de l'article donne les mêmes mesures pour sept modèles de 7 à
+9 milliards de paramètres.
+
+```{r}
+article <- read_csv("donnees/bloc2_article_tableau3.csv", show_col_types = FALSE)
+filter(article, consigne == "zero-shot")
+```
+
+L'un des modèles de l'article, Qwen2.5-7B-Instruct, est aussi dans nos
+résultats sous le nom `qwen2.5:7b`. C'est le même modèle, mais pas le même
+fichier : la version distribuée par Ollama est quantifiée (ses paramètres
+sont stockés avec moins de précision pour tenir dans la mémoire d'un
+ordinateur portable).
+
+```{r}
+bind_rows(
+  article |> filter(modele == "Qwen2.5-7B-Instruct") |> mutate(source = "article"),
+  mesures |> filter(modele == "qwen2.5:7b") |> mutate(source = "nous")
+) |>
+  filter(consigne != "counterfactual") |>
+  select(source, consigne, acc_A, acc_B, acc_C, acc_D, tbr_A, tbr_C) |>
+  arrange(consigne, source)
+```
+
+Un graphique permet de situer tous les modèles. Un modèle idéal est en
+haut à gauche : il reconnaît que les activités ont eu lieu (exactitude
+élevée dans le groupe D) et n'affirme pas que les accomplissements sont
+terminés (TBR faible dans le groupe C).
+
+```{r, fig.width=9, fig.height=3.5}
+bind_rows(
+  article |> mutate(source = "article"),
+  mesures |> mutate(source = "nous")
+) |>
+  filter(consigne != "counterfactual") |>
+  mutate(consigne = factor(consigne, levels = c("zero-shot", "dap", "cot"))) |>
+  ggplot(aes(tbr_C, acc_D, color = source)) +
+  geom_point(size = 2) +
+  geom_text(aes(label = modele), size = 2.5, vjust = -0.8, show.legend = FALSE) +
+  facet_wrap(~consigne) +
+  scale_color_manual(values = c(article = "grey60", nous = "firebrick")) +
+  scale_x_continuous(limits = c(-0.1, 1.1)) +
+  scale_y_continuous(limits = c(0, 1.1)) +
+  labs(x = "TBR, groupe C (plus bas = mieux)", y = "Exactitude, groupe D (plus haut = mieux)") +
+  theme_minimal()
+```
+
+Questions pour la discussion :
+
+- Retrouvons-nous les chiffres de l'article pour Qwen2.5 ? À quelques
+  points près, ou pas du tout ? Qu'est-ce qui diffère entre leur
+  expérience et la nôtre ?
+- Que font les consignes `dap` et `cot` ? Améliorent-elles le modèle, ou
+  déplacent-elles ses erreurs d'un groupe à l'autre ?
+- Un modèle qui répondrait toujours `Unknown` aurait quel TBR ? Quelle
+  exactitude dans le groupe D ?
+
+## 11. Exercices
+
+**11.1 Classes de verbes.** Pour `qwen3:8b` et la consigne `zero-shot`,
+calculez le TBR du groupe C par classe de verbe (`verb_class`). Combien
+d'items y a-t-il dans chaque classe ? Que peut-on conclure pour les
+classes de 8 ou 9 items ?
+
+```{r}
+
+```
+
+**11.2 Incertitude.** Une exactitude calculée sur 100 items est une
+estimation. Avec `prop.test(x, n)`, calculez un intervalle de confiance
+pour l'exactitude de `qwen3:8b` dans le groupe B avec la consigne
+`zero-shot`, puis avec la consigne `dap`. La différence entre les deux
+est-elle solide ?
+
+```{r}
+
+```
+
+**11.3 Taille du modèle.** Comparez `qwen3:4b-instruct` et `qwen3:8b` : le plus
+gros modèle est-il meilleur dans tous les groupes et pour toutes les
+consignes ?
+
+```{r}
+
+```
+
+**11.4 Stabilité.** Le tableau `reponses` contient trois tirages à
+température 1 (graines 1, 2 et 3) pour `qwen3:8b` et la consigne
+`zero-shot`. Pour combien d'items les trois tirages donnent-ils la même
+prédiction ? Dans quel groupe les réponses changent-elles le plus ?
+
+```{r}
+tirages <- reponses |>
+  filter(temperature == 1) |>
+  select(id, groupe, graine, prediction) |>
+  pivot_wider(names_from = graine, values_from = prediction, names_prefix = "g")
+tirages
+```
+
+```{r}
+
+```
+
+**11.5 Raisonnement.** Comparez, pour `qwen3:8b` et la consigne
+`zero-shot`, la série avec raisonnement et la série sans : exactitude par
+groupe, TBR, nombre moyen de tokens produits par item. Le mode
+raisonnement vaut-il son coût ? Comparez-le aussi à la consigne `cot` sans
+raisonnement.
+
+```{r}
+
+```
+
+**11.6 Lire les erreurs.** Tirez au hasard dix items du groupe D pour
+lesquels `qwen3:8b` se trompe avec la consigne `cot`, et lisez le champ
+`reasoning` de sa réponse. Classez les erreurs à la main : le modèle
+applique-t-il mal la règle, ou applique-t-il une autre règle ? Faites de
+même avec la colonne `trace` de la série avec raisonnement.
+
+```{r}
+
+```
+
+**11.7 Accord entre modèles.** Pour la consigne `zero-shot`, mettez les
+prédictions des trois modèles côte à côte (une colonne par modèle) et
+comptez les items sur lesquels ils sont tous d'accord. Sont-ils d'accord
+entre eux plus souvent qu'avec les auteurs ?
+
+```{r}
+
+```
+
+**11.8 Votre machine.** Reprenez vos propres résultats de la section 6
+(`mes_resultats_bloc2.csv`), appliquez `extraire_etiquette()` et comparez
+vos 20 prédictions à celles du fichier pré-calculé pour les mêmes items.
+Sont-elles identiques ?
+
+```{r}
+
+```
+
+## 12. À retenir
+
+- Un banc d'essai, c'est un tableau d'items avec une réponse attendue, une
+  consigne, une boucle, une fonction de nettoyage et une mesure. Chacune de
+  ces cinq pièces est un choix qui change le résultat.
+- Une exactitude globale cache l'essentiel. Regardez par groupe, regardez
+  la matrice de confusion, et lisez des réponses.
+- Répliquer un article, ce n'est pas retrouver ses chiffres à la décimale :
+  c'est savoir dire pourquoi les vôtres diffèrent.

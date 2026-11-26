@@ -126,17 +126,18 @@ ul.task-list li input[type="checkbox"] {
 <p>Avant la formation, les stagiaires devront :</p>
 <ul>
 <li>avoir installé une version récente de R (et RStudio ou Positron) sur leur machine ;</li>
-<li>avoir installé <a href="https://ollama.com/">Ollama</a> et téléchargé au moins un modèle, par exemple <code>qwen3:8b</code> (environ 5 Go) ou, pour une machine moins puissante, <code>qwen3:4b</code> ;</li>
-<li>avoir installé les packages R <code>ellmer</code>, <code>dplyr</code>, <code>readr</code>, <code>jsonlite</code> et <code>arrow</code>.</li>
+<li>avoir installé <a href="https://ollama.com/">Ollama</a> et téléchargé au moins un modèle, par exemple <code>qwen3:8b</code> (environ 5 Go) ou, pour une machine moins puissante, <code>qwen3:4b-instruct</code> ;</li>
+<li>avoir installé les packages R <code>ellmer</code>, <code>dplyr</code>, <code>tidyr</code>, <code>readr</code>, <code>stringr</code>, <code>jsonlite</code> et <code>ggplot2</code>.</li>
 </ul>
 <p>Les instructions détaillées seront ajoutées ici. Quelques rappels sur R seront faits en début de journée, mais la formation suppose que vous sachiez déjà lire un tableau, filtrer des lignes et écrire une fonction simple.</p>
 <p><strong>Serveur de secours.</strong> Nous montrerons l’installation complète sur une machine personnelle. Pour le jour de la formation, nous mettrons aussi à disposition un serveur équipé d’un GPU, accessible par une API depuis R. Si l’installation locale ne fonctionne pas sur votre ordinateur, vous pourrez suivre toutes les expériences avec ce serveur. Les identifiants seront communiqués le matin même.</p>
 </section>
 <section id="programme-de-la-journée" class="level2">
 <h2 class="anchored" data-anchor-id="programme-de-la-journée">3. Programme de la journée</h2>
-<p>Nous présenterons différents formats de jeux de données et différents types de requêtes et de scripts pour analyser les performances des petits modèles, ainsi que les différents types de consignes (<em>prompts</em>) utilisables. La journée est organisée en quatre blocs. Chaque bloc part d’une question de recherche, d’un jeu de données et d’un article publié.</p>
+<p>Nous présenterons différents formats de jeux de données et différents types de requêtes et de scripts pour analyser les performances des petits modèles, ainsi que les différents types de consignes (<em>prompts</em>) utilisables. La journée est organisée en quatre blocs. Chaque bloc part d’une question de recherche, d’un jeu de données et d’un article publié. Les notes de chaque bloc, avec le code et les résultats obtenus, sont disponibles ci-dessous (version provisoire).</p>
 <section id="bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" class="level3">
 <h3 class="anchored" data-anchor-id="bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif">Bloc 1 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)</h3>
+<p><a href="notes/bloc1_dialogue.html">Notes du bloc 1</a></p>
 <ul>
 <li>Lancer un modèle avec Ollama et l’interroger depuis R avec le package <code>ellmer</code>.</li>
 <li>Conserver les questions et les réponses dans un tableau et les enregistrer en local.</li>
@@ -146,6 +147,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="bloc-2-construire-un-banc-dessai" class="level3">
 <h3 class="anchored" data-anchor-id="bloc-2-construire-un-banc-dessai">Bloc 2 : Construire un banc d’essai</h3>
+<p><a href="notes/bloc2_imperfectif.html">Notes du bloc 2</a></p>
 <ul>
 <li>Réplication de <em>The Imperfective Paradox in Large Language Models</em> (Ma et Miyao, ACL 2026, <a href="https://aclanthology.org/2026.acl-long.689/">article</a>, <a href="https://github.com/boleima/ImperfectiveParadox">données et code</a>).</li>
 <li>Le jeu de données ImperfectiveNLI contient 400 paires prémisse / hypothèse en anglais, avec une étiquette vrai, faux ou inconnu. Exemple : « The carpenter was building a gazebo, but a storm destroyed the frame » implique-t-il « The carpenter built a gazebo » ?</li>
@@ -156,6 +158,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="level3">
 <h3 class="anchored" data-anchor-id="bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 3 : L’analyse multilingue des composés (et les problèmes de tokenisation)</h3>
+<p><a href="notes/bloc3_composes.html">Notes du bloc 3</a></p>
 <ul>
 <li>Jeu de données CompoundPiece (<a href="https://arxiv.org/abs/2305.14214">article</a>, <a href="https://huggingface.co/datasets/benjamin/compoundpiece">données</a>) : 255 000 mots dans 56 langues, chaque mot composé étant accompagné de sa segmentation. Le jeu de données n’est pas exempt de reproches.</li>
 <li>Apprendre à récupérer un jeu de données sur HuggingFace depuis R.</li>
@@ -165,6 +168,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="level3">
 <h3 class="anchored" data-anchor-id="bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 4 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</h3>
+<p><a href="notes/bloc4_cecrl.html">Notes du bloc 4</a></p>
 <ul>
 <li>Tâche : prédire le niveau CECRL en anglais à partir du texte brut d’un étudiant (<em>automated essay grading</em>).</li>
 <li>Corpus CELVA.SP, collecté à Rennes dans le cadre de l’ANR <a href="https://lidile.recherche.univ-rennes2.fr/article/a4ll-analytics-language-learning">A4LL</a>, disponible sur <a href="https://www.nakala.fr/10.34847/nkl.98cb790l">Nakala</a>.</li>

@@ -1,0 +1,433 @@
+---
+title: "Bloc 3 : Les mots composés et la tokenisation"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
+```
+
+Dans ce bloc, nous demandons à un modèle de découper des mots composés en
+français et en allemand. Le jeu de données vient de l'article
+*CompoundPiece* (Minixhofer, Pfeiffer et Vulić, 2023,
+[article](https://arxiv.org/abs/2305.14214),
+[données](https://huggingface.co/datasets/benjamin/compoundpiece)). À la
+fin du bloc, vous saurez :
+
+- récupérer un jeu de données sur HuggingFace depuis R ;
+- regarder un jeu de données d'un œil critique avant de s'en servir ;
+- distinguer une erreur du modèle d'une erreur de la référence ;
+- voir comment un modèle découpe un mot en *tokens*, et vérifier si ce
+  découpage explique ses erreurs.
+
+Nous réutilisons les fonctions `poser()` et `interroger()` des blocs 1
+et 2. Les blocs de code marqués **[modèle]** interrogent le modèle ; vous
+pouvez les passer.
+
+## 1. Mise en route
+
+```{r}
+library(ellmer)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(jsonlite)
+library(ggplot2)
+
+source("funs.R")
+
+ollama_ok <- tryCatch({
+  models_ollama()
+  TRUE
+}, error = function(e) FALSE)
+ollama_ok
+
+modele <- "qwen3:8b"
+```
+
+## 2. Récupérer un jeu de données sur HuggingFace
+
+HuggingFace est le principal dépôt de modèles et de jeux de données.
+Chaque jeu de données a une page, ici
+<https://huggingface.co/datasets/benjamin/compoundpiece>, avec un onglet
+*Files and versions* qui liste les fichiers.
+
+Pour télécharger un fichier, on construit son adresse ainsi :
+
+```
+https://huggingface.co/datasets/ + auteur/nom + /resolve/main/ + chemin du fichier
+```
+
+`read_csv()` sait lire directement une adresse web. Le fichier ci-dessous
+fait 1,5 Mo.
+
+```{r, eval=FALSE}
+url <- "https://huggingface.co/datasets/benjamin/compoundpiece/resolve/main/wiktionary/valid.csv"
+cp_valid <- read_csv(url)
+write_csv(cp_valid, "donnees/compoundpiece_wiktionary_valid.csv")
+```
+
+Si vous n'avez pas de connexion, les deux fichiers du sous-ensemble
+`wiktionary` sont déjà dans le dossier `donnees/`. Nous les empilons.
+
+```{r}
+cp <- bind_rows(
+  read_csv("donnees/compoundpiece_wiktionary_train.csv", show_col_types = FALSE),
+  read_csv("donnees/compoundpiece_wiktionary_valid.csv", show_col_types = FALSE)
+)
+cp
+```
+
+Beaucoup de jeux de données sur HuggingFace sont au format Parquet plutôt
+que CSV. On les lit de la même façon avec `arrow::read_parquet()`.
+
+## 3. Explorer le jeu de données
+
+Chaque ligne est un mot. La colonne `type` vaut `positive` pour un mot
+composé et `negative` sinon. La colonne `segmentation` donne le mot
+découpé par des traits d'union ; la colonne `norm` donne la forme de base
+de chaque composant.
+
+```{r}
+cp |>
+  filter(lang == "de", type == "positive") |>
+  slice(1:10)
+```
+
+Combien de mots par langue ?
+
+```{r}
+cp |>
+  count(lang, type) |>
+  pivot_wider(names_from = type, values_from = n) |>
+  arrange(desc(positive))
+```
+
+**À vous.** Combien y a-t-il de langues ? Combien de mots composés en
+français ? À quel rang le français se place-t-il ? Proposez une
+explication (d'où viennent ces données ?).
+
+```{r}
+
+```
+
+## 4. Un jeu de données « pas exempt de reproches »
+
+Avant de mesurer un modèle avec un jeu de données, il faut le lire.
+Voici trente mots composés français tirés au hasard.
+
+```{r}
+set.seed(3)
+cp |>
+  filter(lang == "fr", type == "positive") |>
+  slice_sample(n = 30) |>
+  select(word, norm, segmentation) |>
+  print(n = 30)
+```
+
+Et trente mots français étiquetés comme non composés.
+
+```{r}
+set.seed(3)
+cp |>
+  filter(lang == "fr", type == "negative") |>
+  slice_sample(n = 30) |>
+  pull(word)
+```
+
+Questions pour la discussion (répondez dans la discussion Zoom) :
+
+- Parmi ces trente « mots composés », lesquels le sont pour vous ?
+  Lesquels sont plutôt des dérivés (base + suffixe), des noms propres, des
+  mots grammaticaux soudés ?
+- Y a-t-il des découpages que vous jugez faux ?
+- Ces mots sont-ils représentatifs des composés du français ? Où sont
+  *porte-monnaie*, *pomme de terre*, *chemin de fer* ?
+- Que mesure-t-on vraiment si l'on demande à un modèle de retrouver la
+  colonne `segmentation` ?
+
+**À vous.** Faites le même tirage pour l'allemand. Le problème est-il le
+même ? Regardez en particulier ce que devient le *s* de liaison
+(*Staatssicherheit*) dans les colonnes `norm` et `segmentation`.
+
+```{r}
+
+```
+
+## 5. La tâche et les consignes
+
+Nous avons tiré 400 mots : 100 composés et 100 non composés pour chacune
+des deux langues. La colonne `tokens` sera expliquée dans la section 8.
+
+```{r}
+echantillon <- read_csv("donnees/bloc3_echantillon.csv", show_col_types = FALSE)
+echantillon
+```
+
+Deux consignes : `simple`, qui décrit la tâche, et `exemples`, qui ajoute
+six exemples résolus (ce que l'on appelle *few-shot*).
+
+```{r}
+consignes <- as_tibble(fromJSON("donnees/bloc3_consignes.json"))
+cat(consignes$systeme[2])
+```
+
+```{r}
+cat(consignes$utilisateur[2])
+```
+
+Lancez le modèle sur 20 mots. **[modèle]**
+
+```{r, eval=ollama_ok}
+set.seed(1)
+vingt <- slice_sample(echantillon, n = 20)
+
+vingt_rep <- interroger(
+  vingt,
+  utilisateur = consignes$utilisateur[2],
+  systeme = consignes$systeme[2],
+  modele = modele,
+  raisonnement = FALSE
+)
+
+select(vingt_rep, word, segmentation, reponse, duree)
+```
+
+Ces questions sont très courtes : comparez la durée par item avec celle
+du bloc 2.
+
+**À vous.** Modifiez la consigne système (par exemple, rédigez-la en
+allemand, ou changez les exemples) et relancez sur les mêmes 20 mots.
+
+```{r}
+
+```
+
+## 6. Mesurer
+
+Les réponses pré-calculées pour les 400 mots, deux modèles et deux
+consignes :
+
+```{r}
+reponses <- read_csv("donnees/bloc3_reponses.csv", show_col_types = FALSE)
+reponses <- left_join(reponses, echantillon, by = "id")
+count(reponses, modele, consigne)
+```
+
+Nettoyage : on enlève les espaces autour de la réponse et on ignore la
+différence entre majuscules et minuscules. Nous calculons deux mesures :
+
+- `exact` : la réponse est identique à la colonne `segmentation` ;
+- `lettres` : en retirant les traits d'union, on retrouve bien le mot de
+  départ. Si ce n'est pas le cas, le modèle n'a pas respecté la consigne :
+  il a changé des lettres.
+
+```{r}
+reponses <- reponses |>
+  mutate(
+    reponse = str_trim(reponse),
+    exact = str_to_lower(reponse) == str_to_lower(segmentation),
+    lettres = str_to_lower(str_remove_all(reponse, "-")) == str_to_lower(word)
+  )
+
+reponses |>
+  group_by(modele, consigne, lang, type) |>
+  summarise(exact = mean(exact), lettres = mean(lettres), .groups = "drop")
+```
+
+```{r, fig.width=8, fig.height=3.5}
+reponses |>
+  group_by(modele, consigne, lang, type) |>
+  summarise(exact = mean(exact), .groups = "drop") |>
+  ggplot(aes(exact, interaction(type, lang, sep = " / "), color = consigne, shape = modele)) +
+  geom_point(size = 3) +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(x = "Proportion de réponses identiques à la référence", y = NULL) +
+  theme_minimal()
+```
+
+Questions pour la discussion :
+
+- Dans quelle langue le modèle réussit-il le mieux ? Est-ce ce que vous
+  attendiez ?
+- Les exemples aident-ils ? Pour quel type de mots ?
+- Un « modèle » qui recopierait toujours le mot sans le découper aurait
+  quel score sur les mots non composés ? Sur l'ensemble ?
+
+## 7. Qui a tort : le modèle ou la référence ?
+
+Voici des désaccords entre le modèle et la référence pour le français.
+
+```{r}
+desaccords <- reponses |>
+  filter(modele == "qwen3:8b", consigne == "exemples", lang == "fr", !exact) |>
+  select(id, type, word, segmentation, reponse)
+
+set.seed(4)
+slice_sample(desaccords, n = 25) |> print(n = 25)
+```
+
+**À vous.** Pour chacune de ces 25 lignes, décidez qui a raison : la
+référence, le modèle, les deux (deux découpages défendables) ou aucun.
+Notez vos décisions dans un vecteur et comptez.
+
+```{r}
+# "R" = référence, "M" = modèle, "2" = les deux, "0" = aucun
+decisions <- c()
+table(decisions)
+```
+
+Si l'on retirait du calcul les items où la référence est discutable, que
+deviendrait le score du modèle ? Que faudrait-il écrire dans un article ?
+
+## 8. La tokenisation
+
+Un modèle de langue ne lit ni des lettres ni des mots. Avant d'entrer
+dans le modèle, le texte est découpé en ***tokens*** : des morceaux
+choisis une fois pour toutes, avant l'entraînement, d'après leur fréquence
+dans un grand corpus. Un mot fréquent est un seul token ; un mot rare est
+découpé en plusieurs morceaux, qui ne correspondent pas forcément à des
+morphèmes. C'est la sous-tokenisation (*subword tokenization*).
+
+Ollama ne donne pas accès au découpage. Nous utilisons le fichier du
+tokeniseur de Qwen3, publié sur HuggingFace, avec le package `tok`. La
+fonction `tokeniser()` est dans `funs.R`. Si le package `tok` n'est pas
+installé, passez ce bloc : la colonne `tokens` du tableau contient déjà le
+résultat.
+
+```{r, eval=requireNamespace("tok", quietly = TRUE)}
+tokeniser(c("maison", "Zitronenbaum", "autrefois", "anticonstitutionnellement"))
+```
+
+**À vous.** Tokenisez votre prénom, le nom de votre ville, un mot rare de
+votre spécialité, puis une phrase entière.
+
+```{r}
+
+```
+
+Combien de tokens par mot dans notre échantillon ?
+
+```{r}
+echantillon <- mutate(echantillon, n_tokens = str_count(tokens, fixed("|")) + 1)
+
+echantillon |>
+  group_by(lang, type) |>
+  summarise(tokens_moyen = mean(n_tokens), lettres_moyen = mean(str_length(word)), .groups = "drop")
+```
+
+Regardez quelques composés à côté de leur découpage en tokens.
+
+```{r}
+echantillon |>
+  filter(type == "positive") |>
+  select(word, segmentation, tokens) |>
+  slice(c(1:8, 101:108))
+```
+
+Hypothèse : le modèle découpe plus facilement un composé quand une
+frontière de tokens tombe à l'endroit de la frontière entre composants.
+Pour la tester, il faut calculer la position des frontières dans les deux
+découpages. La fonction suivante renvoie, pour chaque mot, le nombre de
+lettres avant chaque frontière.
+
+```{r}
+frontieres <- function(x, separateur) {
+  morceaux <- str_split(x, fixed(separateur))
+  lapply(morceaux, function(m) head(cumsum(str_length(m)), -1))
+}
+
+frontieres("Zitronen-baum", "-")
+frontieres("Z|it|ron|en|baum", "|")
+```
+
+Un composé est dit **aligné** si toutes les frontières de la référence
+sont aussi des frontières de tokens.
+
+```{r}
+composes <- echantillon |>
+  filter(type == "positive") |>
+  mutate(
+    f_ref = frontieres(segmentation, "-"),
+    f_tok = frontieres(tokens, "|"),
+    aligne = mapply(function(a, b) all(a %in% b), f_ref, f_tok)
+  )
+
+count(composes, lang, aligne)
+```
+
+Le modèle réussit-il mieux sur les composés alignés ?
+
+```{r}
+reponses |>
+  filter(type == "positive") |>
+  left_join(select(composes, id, aligne), by = "id") |>
+  group_by(modele, consigne, lang, aligne) |>
+  summarise(n = n(), exact = mean(exact), .groups = "drop")
+```
+
+Questions pour la discussion :
+
+- L'hypothèse est-elle confirmée ? Dans les deux langues ?
+- Combien d'items y a-t-il dans chaque case ? La différence est-elle
+  solide (voir `prop.test()` au bloc 2) ?
+- Les composés alignés diffèrent-ils des autres par autre chose que la
+  tokenisation ? Pensez à la fréquence et à la longueur des composants.
+- Pourquoi un modèle qui ne voit pas les lettres aurait-il du mal à
+  compter des syllabes ou à trouver une rime (bloc 1) ?
+
+## 9. Exercices
+
+**9.1** Calculez un score moins sévère que `exact` : la proportion de
+mots pour lesquels le modèle a pris la bonne *décision* (découper ou ne
+pas découper), que le découpage soit le bon ou non.
+
+```{r}
+
+```
+
+**9.2** Parmi les réponses où `lettres` est faux, que fait le modèle ?
+Affichez-en vingt. Rétablit-il la forme de base des composants, comme
+dans la colonne `norm` ? Calculez la proportion de réponses égales à
+`norm`.
+
+```{r}
+
+```
+
+**9.3** Le nombre de tokens du mot prédit-il la réussite ? Faites un
+graphique de la proportion de réponses exactes en fonction de `n_tokens`,
+puis ajustez une régression logistique avec `glm(exact ~ n_tokens + lang,
+family = binomial)`.
+
+```{r}
+
+```
+
+**9.4** Comparez les deux modèles item par item : sur combien de mots
+sont-ils d'accord entre eux, et sur combien sont-ils tous deux en
+désaccord avec la référence ? Lisez ces derniers.
+
+```{r}
+
+```
+
+**9.5** Tirez 50 mots composés dans une troisième langue que vous
+connaissez (anglais, néerlandais, espagnol, italien…), adaptez la
+consigne et lancez le modèle. **[modèle]**
+
+```{r}
+
+```
+
+## 10. À retenir
+
+- Un jeu de données publié et très utilisé peut contenir des étiquettes
+  discutables. Lisez-en un échantillon avant de calculer quoi que ce
+  soit, et lisez les désaccords après.
+- Récupérer un fichier sur HuggingFace se fait en une ligne ; comprendre
+  d'où viennent les données demande de lire l'article.
+- Le modèle voit des tokens, pas des lettres. Cela aide à comprendre
+  certaines erreurs, mais une corrélation avec la tokenisation n'est pas
+  une explication : d'autres propriétés des mots varient en même temps.

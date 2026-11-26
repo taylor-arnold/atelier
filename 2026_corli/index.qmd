@@ -61,9 +61,9 @@ Avant la formation, les stagiaires devront :
   machine ;
 - avoir installé [Ollama](https://ollama.com/) et téléchargé au moins un
   modèle, par exemple `qwen3:8b` (environ 5 Go) ou, pour une machine moins
-  puissante, `qwen3:4b` ;
-- avoir installé les packages R `ellmer`, `dplyr`, `readr`, `jsonlite` et
-  `arrow`.
+  puissante, `qwen3:4b-instruct` ;
+- avoir installé les packages R `ellmer`, `dplyr`, `tidyr`, `readr`,
+  `stringr`, `jsonlite` et `ggplot2`.
 
 Les instructions détaillées seront ajoutées ici. Quelques rappels sur R
 seront faits en début de journée, mais la formation suppose que vous sachiez
@@ -83,8 +83,12 @@ types de requêtes et de scripts pour analyser les performances des petits
 modèles, ainsi que les différents types de consignes (*prompts*)
 utilisables. La journée est organisée en quatre blocs. Chaque bloc part
 d'une question de recherche, d'un jeu de données et d'un article publié.
+Les notes de chaque bloc, avec le code et les résultats obtenus, sont
+disponibles ci-dessous (version provisoire).
 
 ### Bloc 1 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)
+
+[Notes du bloc 1](notes/bloc1_dialogue.html)
 
 - Lancer un modèle avec Ollama et l'interroger depuis R avec le package
   `ellmer`.
@@ -98,6 +102,8 @@ d'une question de recherche, d'un jeu de données et d'un article publié.
   version « débridée » (abliterated).
 
 ### Bloc 2 : Construire un banc d'essai
+
+[Notes du bloc 2](notes/bloc2_imperfectif.html)
 
 - Réplication de *The Imperfective Paradox in Large Language Models*
   (Ma et Miyao, ACL 2026, [article](https://aclanthology.org/2026.acl-long.689/),
@@ -116,6 +122,8 @@ d'une question de recherche, d'un jeu de données et d'un article publié.
 
 ### Bloc 3 : L'analyse multilingue des composés (et les problèmes de tokenisation)
 
+[Notes du bloc 3](notes/bloc3_composes.html)
+
 - Jeu de données CompoundPiece
   ([article](https://arxiv.org/abs/2305.14214),
   [données](https://huggingface.co/datasets/benjamin/compoundpiece)) :
@@ -128,6 +136,8 @@ d'une question de recherche, d'un jeu de données et d'un article publié.
   rôle possible dans les erreurs du modèle.
 
 ### Bloc 4 : Une tâche de prédiction du niveau CECRL d'un texte en anglais
+
+[Notes du bloc 4](notes/bloc4_cecrl.html)
 
 - Tâche : prédire le niveau CECRL en anglais à partir du texte brut d'un
   étudiant (*automated essay grading*).

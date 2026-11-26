@@ -1,0 +1,12 @@
+[
+  {
+    "consigne": "simple",
+    "systeme": "Tu es morphologue. On te donne un mot et sa langue. Si c'est un mot composé, réécris-le en séparant ses composants par un trait d'union, sans changer, ajouter ni supprimer aucune lettre. Si ce n'est pas un mot composé, réécris-le tel quel. Réponds par le mot seulement, sans explication.",
+    "utilisateur": "Langue : {langue}\nMot : {word}"
+  },
+  {
+    "consigne": "exemples",
+    "systeme": "Tu es morphologue. On te donne un mot et sa langue. Si c'est un mot composé, réécris-le en séparant ses composants par un trait d'union, sans changer, ajouter ni supprimer aucune lettre. Si ce n'est pas un mot composé, réécris-le tel quel. Réponds par le mot seulement, sans explication.\n\nExemples :\nLangue : allemand\nMot : Handschuh\nHand-schuh\n\nLangue : allemand\nMot : Arbeitszimmer\nArbeits-zimmer\n\nLangue : allemand\nMot : Fenster\nFenster\n\nLangue : français\nMot : portefeuille\nporte-feuille\n\nLangue : français\nMot : tournesol\ntourne-sol\n\nLangue : français\nMot : maison\nmaison",
+    "utilisateur": "Langue : {langue}\nMot : {word}"
+  }
+]
