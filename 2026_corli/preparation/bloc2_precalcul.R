@@ -1,46 +1,34 @@
-# Calcule à l'avance les réponses utilisées dans bloc2_imperfectif.Rmd.
-# Depuis la racine du dépôt :
-#   Rscript preparation/bloc2_precalcul.R qwen3:8b
-#   Rscript preparation/bloc2_precalcul.R qwen3:4b-instruct
-#   Rscript preparation/bloc2_precalcul.R qwen2.5:7b
-#   Rscript preparation/bloc2_precalcul.R assembler
+# Calcule à l'avance les réponses utilisées dans bloc2_dialogue.Rmd.
+# À lancer depuis la racine du dépôt : Rscript preparation/bloc2_precalcul.R
 library(dplyr)
 library(readr)
-job <- commandArgs(trailingOnly = TRUE)[1]
-dir.create("preparation/bloc2_brut", showWarnings = FALSE)
-brut <- normalizePath("preparation/bloc2_brut", mustWork = TRUE)
+library(tidyr)
 setwd("corli2026")
-source("funs.R")
+source("../preparation/funs.R")
 
-if (job == "assembler") {
-  fichiers <- list.files(brut, full.names = TRUE)
-  tout <- bind_rows(lapply(fichiers, read_csv, show_col_types = FALSE,
-                           col_types = cols(trace = col_character())))
-  write_csv(tout, "donnees/bloc2_reponses.csv.bz2")
-  print(count(tout, modele, consigne, raisonnement, temperature, graine))
-  quit()
+questions <- read_csv("donnees/bloc2_questions.csv", show_col_types = FALSE)
+
+grille <- crossing(
+  questions,
+  modele = c("qwen3:8b", "huihui_ai/qwen3-abliterated:8b"),
+  raisonnement = c(TRUE, FALSE)
+)
+
+res <- vector("list", nrow(grille))
+for (i in seq_len(nrow(grille))) {
+  cat(i, "/", nrow(grille), grille$modele[i], grille$sujet[i], grille$langue[i], "\n")
+  res[[i]] <- poser(grille$question[i], modele = grille$modele[i],
+                    raisonnement = grille$raisonnement[i])
 }
+reponses <- bind_cols(select(grille, sujet, langue), bind_rows(res))
+write_csv(reponses, "donnees/bloc2_reponses.csv")
 
-nli <- as_tibble(jsonlite::fromJSON("donnees/imperfectiveNLI.json"))
-cons <- jsonlite::fromJSON("donnees/bloc2_consignes.json")
-
-lancer <- function(consigne, modele, raisonnement = FALSE, temperature = 0, graine = 1) {
-  nom <- sprintf("%s/%s_%s_%s_t%s_g%s.csv", brut, gsub("[:.]", "-", modele), consigne,
-                 if (raisonnement) "r" else "nr", temperature, graine)
-  if (file.exists(nom)) return(invisible())
-  k <- match(consigne, cons$consigne)
-  r <- interroger(nli, cons$utilisateur[k], cons$systeme[k], modele = modele,
-                  raisonnement = raisonnement, temperature = temperature,
-                  graine = graine, max_tokens = if (raisonnement) 4096 else 512)
-  r |>
-    mutate(consigne = consigne, temperature = temperature, graine = graine) |>
-    select(id, consigne, modele, raisonnement, temperature, graine,
-           trace, reponse, tokens_entree, tokens_sortie, duree) |>
-    write_csv(nom)
+# Variabilité : la même question, cinq graines, deux températures
+var <- crossing(temperature = c(0, 1), graine = 1:5)
+res <- vector("list", nrow(var))
+for (i in seq_len(nrow(var))) {
+  res[[i]] <- poser("Propose un seul mot français qui rime avec « linguistique ». Réponds par ce mot seulement.",
+                    raisonnement = FALSE,
+                    temperature = var$temperature[i], graine = var$graine[i])
 }
-
-for (cs in c("zero-shot", "dap", "cot")) lancer(cs, job)
-if (job == "qwen3:8b") {
-  for (g in 1:3) lancer("zero-shot", job, temperature = 1, graine = g)
-  lancer("zero-shot", job, raisonnement = TRUE)
-}
+write_csv(bind_cols(var, bind_rows(res)), "donnees/bloc1_variabilite.csv")

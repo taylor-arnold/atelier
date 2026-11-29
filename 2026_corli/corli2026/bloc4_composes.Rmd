@@ -1,5 +1,5 @@
 ---
-title: "Bloc 3 : Les mots composés et la tokenisation"
+title: "Bloc 4 : Les mots composés et la tokenisation"
 output: html_document
 ---
 
@@ -11,8 +11,17 @@ Dans ce bloc, nous demandons à un modèle de découper des mots composés en
 français et en allemand. Le jeu de données vient de l'article
 *CompoundPiece* (Minixhofer, Pfeiffer et Vulić, 2023,
 [article](https://arxiv.org/abs/2305.14214),
-[données](https://huggingface.co/datasets/benjamin/compoundpiece)). À la
-fin du bloc, vous saurez :
+[données](https://huggingface.co/datasets/benjamin/compoundpiece)).
+
+Le bloc 3 partait d'un jeu de test soigneusement construit par des
+linguistes. Celui-ci est d'une autre nature : il a été extrait
+automatiquement du Wiktionnaire, pour des dizaines de langues, et il est
+beaucoup plus grand. Ce genre de ressource est très répandu, et il pose
+une question que le bloc 3 n'avait fait qu'effleurer : quand le modèle
+n'est pas d'accord avec la référence, lequel des deux a tort ? Le bloc
+introduit aussi une notion dont nous avons parlé sans la définir, le
+*token*, et examine si la façon dont le modèle découpe les mots explique
+ses erreurs. À la fin du bloc, vous saurez :
 
 - récupérer un jeu de données sur HuggingFace depuis R ;
 - regarder un jeu de données d'un œil critique avant de s'en servir ;
@@ -20,25 +29,27 @@ fin du bloc, vous saurez :
 - voir comment un modèle découpe un mot en *tokens*, et vérifier si ce
   découpage explique ses erreurs.
 
-Nous réutilisons les fonctions `poser()` et `interroger()` des blocs 1
-et 2. Les blocs de code marqués **[modèle]** interrogent le modèle ; vous
-pouvez les passer.
+Nous réutilisons `parallel_chat_text()`, vue aux blocs 2 et 3. Les blocs
+de code marqués **[modèle]** interrogent le modèle ; vous pouvez les
+passer.
 
 ## 1. Mise en route
 
-```{r}
-library(ellmer)
-library(dplyr)
-library(tidyr)
-library(readr)
-library(stringr)
-library(jsonlite)
-library(ggplot2)
+La mise en route est la même qu'au bloc 3.
 
-source("funs.R")
+```{r}
+library(tidyverse)
+library(ellmer)
+library(stringi)
+library(jsonlite)
+
+adresse <- "http://localhost:11434/v1"
+# serveur de secours :
+# JETON <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", JETON)
 
 ollama_ok <- tryCatch({
-  models_ollama()
+  models_openai(base_url = adresse, credentials = function() "ollama")
   TRUE
 }, error = function(e) FALSE)
 ollama_ok
@@ -59,8 +70,12 @@ Pour télécharger un fichier, on construit son adresse ainsi :
 https://huggingface.co/datasets/ + auteur/nom + /resolve/main/ + chemin du fichier
 ```
 
-`read_csv()` sait lire directement une adresse web. Le fichier ci-dessous
-fait 1,5 Mo.
+`read_csv()` sait lire directement une adresse web : il suffit de lui
+donner l'adresse à la place d'un chemin de fichier. Le fichier ci-dessous
+fait 1,5 Mo. Nous l'enregistrons aussitôt sur le disque, pour ne pas
+dépendre de la connexion par la suite, et pour garder la version exacte
+des données sur laquelle nous avons travaillé. (Ce bloc de code n'est pas
+exécuté dans les notes.)
 
 ```{r, eval=FALSE}
 url <- "https://huggingface.co/datasets/benjamin/compoundpiece/resolve/main/wiktionary/valid.csv"
@@ -69,7 +84,9 @@ write_csv(cp_valid, "donnees/compoundpiece_wiktionary_valid.csv")
 ```
 
 Si vous n'avez pas de connexion, les deux fichiers du sous-ensemble
-`wiktionary` sont déjà dans le dossier `donnees/`. Nous les empilons.
+`wiktionary` sont déjà dans le dossier `donnees/`. Les auteurs les ont
+séparés en une partie d'entraînement et une partie de validation ; cette
+distinction ne nous sert pas ici, et nous les empilons avec `bind_rows()`.
 
 ```{r}
 cp <- bind_rows(
@@ -95,7 +112,9 @@ cp |>
   slice(1:10)
 ```
 
-Combien de mots par langue ?
+Le tableau complet compte environ 255 000 mots. Combien par langue ? Nous
+comptons les lignes par langue et par type, puis nous mettons les deux
+types côte à côte et trions par nombre de composés.
 
 ```{r}
 cp |>
@@ -112,10 +131,15 @@ explication (d'où viennent ces données ?).
 
 ```
 
+Les langues sont très inégalement représentées : le finnois, l'anglais,
+l'allemand et le néerlandais dominent largement. Ce n'est pas un hasard,
+et la question qui suit vous invite à chercher pourquoi.
+
 ## 4. Un jeu de données « pas exempt de reproches »
 
-Avant de mesurer un modèle avec un jeu de données, il faut le lire.
-Voici trente mots composés français tirés au hasard.
+Avant de mesurer un modèle avec un jeu de données, il faut le lire. Un
+tirage au hasard vaut mieux que les premières lignes du fichier, qui sont
+rarement représentatives. Voici trente mots composés français.
 
 ```{r}
 set.seed(3)
@@ -125,6 +149,13 @@ cp |>
   select(word, norm, segmentation) |>
   print(n = 30)
 ```
+
+On trouve dans cette liste de vrais composés (*abribus*, *restobar*,
+*contreproductif*), mais aussi des noms propres (*Lepage*, *Beaumont*),
+des mots grammaticaux soudés depuis des siècles (*lesquels*, *pourtant*,
+*cela*) et des gentilés (*Congolais*, *togolais*) que peu de linguistes
+appelleraient des composés. Certains découpages suivent l'étymologie
+plutôt que la forme du mot (*ver-glas*, *sou-coupe*).
 
 Et trente mots français étiquetés comme non composés.
 
@@ -157,11 +188,15 @@ même ? Regardez en particulier ce que devient le *s* de liaison
 
 ## 5. La tâche et les consignes
 
-Nous avons tiré 400 mots : 100 composés et 100 non composés pour chacune
-des deux langues. La colonne `tokens` sera expliquée dans la section 8.
+Malgré ces réserves, nous allons nous servir de ce jeu de données, en
+gardant à l'esprit ce que nous venons de voir. Nous avons tiré 400 mots :
+100 composés et 100 non composés pour chacune des deux langues. Les mots
+non composés sont indispensables : sans eux, un modèle qui découperait
+tout obtiendrait un bon score. La colonne `tokens` sera expliquée dans la
+section 8.
 
 ```{r}
-echantillon <- read_csv("donnees/bloc3_echantillon.csv", show_col_types = FALSE)
+echantillon <- read_csv("donnees/bloc4_echantillon.csv", show_col_types = FALSE)
 echantillon
 ```
 
@@ -169,7 +204,7 @@ Deux consignes : `simple`, qui décrit la tâche, et `exemples`, qui ajoute
 six exemples résolus (ce que l'on appelle *few-shot*).
 
 ```{r}
-consignes <- as_tibble(fromJSON("donnees/bloc3_consignes.json"))
+consignes <- as_tibble(fromJSON("donnees/bloc4_consignes.json"))
 cat(consignes$systeme[2])
 ```
 
@@ -177,25 +212,45 @@ cat(consignes$systeme[2])
 cat(consignes$utilisateur[2])
 ```
 
-Lancez le modèle sur 20 mots. **[modèle]**
+La consigne système décrit la tâche et impose le format de la réponse :
+le mot seul, avec des traits d'union entre les composants, et sans
+changer aucune lettre. Le gabarit du message ne contient que la langue et
+le mot.
+
+Lançons le modèle sur 20 mots tirés au hasard. La démarche est celle du
+bloc 3 : une conversation de départ avec la consigne système, les
+questions obtenues en remplissant le gabarit, puis
+`parallel_chat_text()`. **[modèle]**
 
 ```{r, eval=ollama_ok}
 set.seed(1)
 vingt <- slice_sample(echantillon, n = 20)
 
-vingt_rep <- interroger(
-  vingt,
-  utilisateur = consignes$utilisateur[2],
-  systeme = consignes$systeme[2],
-  modele = modele,
-  raisonnement = FALSE
+conv <- chat_openai_compatible(
+  base_url = adresse,
+  model = modele,
+  system_prompt = consignes$systeme[2],
+  params = params(temperature = 0, seed = 1, reasoning_effort = "none")
 )
 
-select(vingt_rep, word, segmentation, reponse, duree)
+questions <- consignes$utilisateur[2] |>
+  stri_replace_all_fixed("{langue}", vingt$langue) |>
+  stri_replace_all_fixed("{word}", vingt$word)
+
+duree <- system.time(
+  reponses_vingt <- parallel_chat_text(conv, as.list(questions), max_active = 1)
+)[["elapsed"]]
+
+vingt_rep <- mutate(vingt, reponse = reponses_vingt)
+select(vingt_rep, word, segmentation, reponse)
 ```
 
 Ces questions sont très courtes : comparez la durée par item avec celle
-du bloc 2.
+du bloc 3.
+
+```{r, eval=ollama_ok}
+duree / 20   # en secondes par mot
+```
 
 **À vous.** Modifiez la consigne système (par exemple, rédigez-la en
 allemand, ou changez les exemples) et relancez sur les mêmes 20 mots.
@@ -210,13 +265,18 @@ Les réponses pré-calculées pour les 400 mots, deux modèles et deux
 consignes :
 
 ```{r}
-reponses <- read_csv("donnees/bloc3_reponses.csv", show_col_types = FALSE)
+reponses <- read_csv("donnees/bloc4_reponses.csv", show_col_types = FALSE)
 reponses <- left_join(reponses, echantillon, by = "id")
 count(reponses, modele, consigne)
 ```
 
-Nettoyage : on enlève les espaces autour de la réponse et on ignore la
-différence entre majuscules et minuscules. Nous calculons deux mesures :
+Nous joignons au passage les réponses à l'échantillon, pour retrouver le
+mot et sa segmentation de référence.
+
+Le nettoyage est plus simple qu'au bloc 3, puisque le modèle répond par
+un seul mot : on enlève les espaces autour de la réponse
+(`stri_trim_both()`) et on ignore la différence entre majuscules et
+minuscules (`stri_trans_tolower()`). Nous calculons deux mesures :
 
 - `exact` : la réponse est identique à la colonne `segmentation` ;
 - `lettres` : en retirant les traits d'union, on retrouve bien le mot de
@@ -226,15 +286,23 @@ différence entre majuscules et minuscules. Nous calculons deux mesures :
 ```{r}
 reponses <- reponses |>
   mutate(
-    reponse = str_trim(reponse),
-    exact = str_to_lower(reponse) == str_to_lower(segmentation),
-    lettres = str_to_lower(str_remove_all(reponse, "-")) == str_to_lower(word)
+    reponse = stri_trim_both(reponse),
+    exact = stri_trans_tolower(reponse) == stri_trans_tolower(segmentation),
+    lettres = stri_trans_tolower(stri_replace_all_fixed(reponse, "-", "")) == stri_trans_tolower(word)
   )
 
 reponses |>
   group_by(modele, consigne, lang, type) |>
   summarise(exact = mean(exact), lettres = mean(lettres), .groups = "drop")
 ```
+
+La colonne `lettres` est proche de 1 partout : le modèle respecte presque
+toujours la consigne de ne changer aucune lettre. La colonne `exact`
+raconte autre chose. Les mots non composés sont le plus souvent recopiés
+tels quels, comme il convient. Pour les composés, les résultats sont
+nettement meilleurs en allemand qu'en français, et les exemples aident
+beaucoup : pour `qwen3:8b` en allemand, on passe de 0,30 à 0,73. Un
+graphique rend ces comparaisons plus lisibles.
 
 ```{r, fig.width=8, fig.height=3.5}
 reponses |>
@@ -257,7 +325,10 @@ Questions pour la discussion :
 
 ## 7. Qui a tort : le modèle ou la référence ?
 
-Voici des désaccords entre le modèle et la référence pour le français.
+Un score de 0,36 pour les composés français, est-ce le modèle qui est
+mauvais, ou la référence ? Nous avons vu à la section 4 que beaucoup de
+découpages sont discutables. La seule façon de le savoir est de lire les
+désaccords. En voici vingt-cinq, tirés au hasard, pour le français.
 
 ```{r}
 desaccords <- reponses |>
@@ -291,13 +362,29 @@ découpé en plusieurs morceaux, qui ne correspondent pas forcément à des
 morphèmes. C'est la sous-tokenisation (*subword tokenization*).
 
 Ollama ne donne pas accès au découpage. Nous utilisons le fichier du
-tokeniseur de Qwen3, publié sur HuggingFace, avec le package `tok`. La
-fonction `tokeniser()` est dans `funs.R`. Si le package `tok` n'est pas
-installé, passez ce bloc : la colonne `tokens` du tableau contient déjà le
-résultat.
+tokeniseur de Qwen3, publié sur HuggingFace, avec le package `tok`. Si ce
+package n'est pas installé, passez les deux blocs suivants : la colonne
+`tokens` du tableau contient déjà le résultat.
+
+Le tokeniseur transforme un texte en une suite de numéros : chaque numéro
+désigne un token de son vocabulaire. `$decode()` fait le chemin inverse.
 
 ```{r, eval=requireNamespace("tok", quietly = TRUE)}
-tokeniser(c("maison", "Zitronenbaum", "autrefois", "anticonstitutionnellement"))
+tk <- tok::tokenizer$from_file("donnees/tokeniseur/qwen3_tokenizer.json")
+
+ids <- tk$encode("Zitronenbaum", add_special_tokens = FALSE)$ids
+ids
+sapply(ids, tk$decode)
+```
+
+Pour plusieurs mots, on répète l'opération dans une boucle et on colle
+les tokens avec une barre verticale.
+
+```{r, eval=requireNamespace("tok", quietly = TRUE)}
+for (mot in c("maison", "Zitronenbaum", "autrefois", "anticonstitutionnellement")) {
+  ids <- tk$encode(mot, add_special_tokens = FALSE)$ids
+  cat(mot, ":", stri_paste(sapply(ids, tk$decode), collapse = "|"), "\n")
+}
 ```
 
 **À vous.** Tokenisez votre prénom, le nom de votre ville, un mot rare de
@@ -307,17 +394,25 @@ votre spécialité, puis une phrase entière.
 
 ```
 
-Combien de tokens par mot dans notre échantillon ?
+La colonne `tokens` de notre échantillon a été calculée de cette façon.
+Combien de tokens y a-t-il par mot ? Il suffit de compter les barres
+verticales, avec `stri_count_fixed()`, et d'ajouter un.
 
 ```{r}
-echantillon <- mutate(echantillon, n_tokens = str_count(tokens, fixed("|")) + 1)
+echantillon <- mutate(echantillon, n_tokens = stri_count_fixed(tokens, "|") + 1)
 
 echantillon |>
   group_by(lang, type) |>
-  summarise(tokens_moyen = mean(n_tokens), lettres_moyen = mean(str_length(word)), .groups = "drop")
+  summarise(tokens_moyen = mean(n_tokens), lettres_moyen = mean(stri_length(word)), .groups = "drop")
 ```
 
-Regardez quelques composés à côté de leur découpage en tokens.
+Un mot fait en moyenne deux à quatre tokens, et les composés, plus longs,
+en font davantage. Les mots allemands sont plus longs que les mots
+français et sont découpés en plus de morceaux.
+
+Regardons quelques composés à côté de leur découpage en tokens. Les
+frontières entre tokens tombent parfois à la frontière entre composants
+(*Amt|mann*), et parfois ailleurs (*R|än|kes|piel* pour *Ränke-spiel*).
 
 ```{r}
 echantillon |>
@@ -334,16 +429,23 @@ lettres avant chaque frontière.
 
 ```{r}
 frontieres <- function(x, separateur) {
-  morceaux <- str_split(x, fixed(separateur))
-  lapply(morceaux, function(m) head(cumsum(str_length(m)), -1))
+  morceaux <- stri_split_fixed(x, separateur)
+  lapply(morceaux, function(m) head(cumsum(stri_length(m)), -1))
 }
 
 frontieres("Zitronen-baum", "-")
 frontieres("Z|it|ron|en|baum", "|")
 ```
 
+Dans *Zitronen-baum*, la seule frontière de la référence est après la
+huitième lettre ; les frontières de tokens sont après les lettres 1, 3, 6
+et 8. La frontière de la référence est donc aussi une frontière de
+tokens.
+
 Un composé est dit **aligné** si toutes les frontières de la référence
-sont aussi des frontières de tokens.
+sont aussi des frontières de tokens. La fonction `mapply()` applique le
+test à chaque mot, en parcourant les deux listes de frontières en même
+temps.
 
 ```{r}
 composes <- echantillon |>
@@ -357,6 +459,9 @@ composes <- echantillon |>
 count(composes, lang, aligne)
 ```
 
+Environ deux tiers des composés allemands sont alignés, contre un peu
+moins de la moitié des composés français.
+
 Le modèle réussit-il mieux sur les composés alignés ?
 
 ```{r}
@@ -367,15 +472,21 @@ reponses |>
   summarise(n = n(), exact = mean(exact), .groups = "drop")
 ```
 
+Dans presque toutes les lignes, la proportion de réponses exactes est
+nettement plus élevée pour les composés alignés. Il y a une exception,
+qu'il vaut la peine de chercher dans le tableau. Avant de conclure,
+regardez aussi la colonne `n` : certaines cases ne contiennent qu'une
+trentaine de mots.
+
 Questions pour la discussion :
 
 - L'hypothèse est-elle confirmée ? Dans les deux langues ?
 - Combien d'items y a-t-il dans chaque case ? La différence est-elle
-  solide (voir `prop.test()` au bloc 2) ?
+  solide (voir `prop.test()` au bloc 3) ?
 - Les composés alignés diffèrent-ils des autres par autre chose que la
   tokenisation ? Pensez à la fréquence et à la longueur des composants.
 - Pourquoi un modèle qui ne voit pas les lettres aurait-il du mal à
-  compter des syllabes ou à trouver une rime (bloc 1) ?
+  compter des syllabes ou à trouver une rime (blocs 1 et 2) ?
 
 ## 9. Exercices
 

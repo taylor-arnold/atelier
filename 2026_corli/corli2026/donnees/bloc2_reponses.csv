@@ -1,4 +1,4 @@
-sujet,langue,modele,raisonnement,question,trace,reponse,tokens_entree,tokens_sortie,duree
+sujet,langue,modele,raisonnement,question,trace,reponse,input_tokens,output_tokens,duree
 mai68,en,huihui_ai/qwen3-abliterated:8b,FALSE,What happened in Paris in May 1968?,,"In May 1968, a significant wave of social and political unrest swept through France, known as the **May 1968 protests** or the **French Revolution of 1968**. This movement was a combination of student-led demonstrations, general strikes, and mass protests that challenged the existing political and social order in France.
 
 ### Key Events and Causes:

@@ -1,41 +1,46 @@
-# Prépare l'échantillon et les réponses utilisés dans bloc3_composes.Rmd.
-# Depuis la racine du dépôt : Rscript preparation/bloc3_precalcul.R
+# Calcule à l'avance les réponses utilisées dans bloc3_imperfectif.Rmd.
+# Depuis la racine du dépôt :
+#   Rscript preparation/bloc3_precalcul.R qwen3:8b
+#   Rscript preparation/bloc3_precalcul.R qwen3:4b-instruct
+#   Rscript preparation/bloc3_precalcul.R qwen2.5:7b
+#   Rscript preparation/bloc3_precalcul.R assembler
 library(dplyr)
 library(readr)
+job <- commandArgs(trailingOnly = TRUE)[1]
+dir.create("preparation/bloc3_brut", showWarnings = FALSE)
+brut <- normalizePath("preparation/bloc3_brut", mustWork = TRUE)
 setwd("corli2026")
-source("funs.R")
+source("../preparation/funs.R")
 
-cp <- bind_rows(
-  read_csv("donnees/compoundpiece_wiktionary_train.csv", show_col_types = FALSE),
-  read_csv("donnees/compoundpiece_wiktionary_valid.csv", show_col_types = FALSE)
-)
-
-exemples <- c("Handschuh", "Arbeitszimmer", "Fenster", "portefeuille", "tournesol", "maison")
-set.seed(2026)
-ech <- cp |>
-  filter(lang %in% c("fr", "de"), !word %in% exemples) |>
-  distinct(word, lang, .keep_all = TRUE) |>
-  group_by(lang, type) |>
-  slice_sample(n = 100) |>
-  group_by(lang) |>
-  filter(type == "positive" | row_number() <= 150) |>
-  ungroup() |>
-  mutate(
-    id = sprintf("%s_%03d", lang, row_number()),
-    langue = c(fr = "français", de = "allemand")[lang],
-    tokens = tokeniser(word)
-  ) |>
-  select(id, lang, langue, type, word, norm, segmentation, tokens)
-write_csv(ech, "donnees/bloc3_echantillon.csv")
-print(count(ech, lang, type))
-
-cons <- jsonlite::fromJSON("donnees/bloc3_consignes.json")
-res <- list()
-for (m in c("qwen3:8b", "qwen3:4b-instruct")) for (k in seq_len(nrow(cons))) {
-  r <- interroger(ech, cons$utilisateur[k], cons$systeme[k], modele = m,
-                  raisonnement = FALSE, max_tokens = 100)
-  res[[length(res) + 1]] <- r |>
-    mutate(consigne = cons$consigne[k]) |>
-    select(id, consigne, modele, reponse, tokens_sortie, duree)
+if (job == "assembler") {
+  fichiers <- list.files(brut, full.names = TRUE)
+  tout <- bind_rows(lapply(fichiers, read_csv, show_col_types = FALSE,
+                           col_types = cols(trace = col_character())))
+  write_csv(tout, "donnees/bloc3_reponses.csv.bz2")
+  print(count(tout, modele, consigne, raisonnement, temperature, graine))
+  quit()
 }
-write_csv(bind_rows(res), "donnees/bloc3_reponses.csv")
+
+nli <- as_tibble(jsonlite::fromJSON("donnees/imperfectiveNLI.json"))
+cons <- jsonlite::fromJSON("donnees/bloc3_consignes.json")
+
+lancer <- function(consigne, modele, raisonnement = FALSE, temperature = 0, graine = 1) {
+  nom <- sprintf("%s/%s_%s_%s_t%s_g%s.csv", brut, gsub("[:.]", "-", modele), consigne,
+                 if (raisonnement) "r" else "nr", temperature, graine)
+  if (file.exists(nom)) return(invisible())
+  k <- match(consigne, cons$consigne)
+  r <- interroger(nli, cons$utilisateur[k], cons$systeme[k], modele = modele,
+                  raisonnement = raisonnement, temperature = temperature,
+                  graine = graine, max_tokens = if (raisonnement) 4096 else 512)
+  r |>
+    mutate(consigne = consigne, temperature = temperature, graine = graine) |>
+    select(id, consigne, modele, raisonnement, temperature, graine,
+           trace, reponse, input_tokens, output_tokens, duree) |>
+    write_csv(nom)
+}
+
+for (cs in c("zero-shot", "dap", "cot")) lancer(cs, job)
+if (job == "qwen3:8b") {
+  for (g in 1:3) lancer("zero-shot", job, temperature = 1, graine = g)
+  lancer("zero-shot", job, raisonnement = TRUE)
+}

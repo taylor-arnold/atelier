@@ -1,0 +1,620 @@
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Bloc 3 speaker notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one narrow prompter column. Left gutter holds the cue tag, right holds the words.
+   French in large type is spoken aloud; English in small type is for the presenter only. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --fg: #151a21; --muted: #586170; --line: #d7dce3;
+  --run: #0a6b66; --ask: #8b4a00; --turn: #5f3aa8; --code-bg: #e9edf2;
+  --font: "Atkinson Hyperlegible", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --scale: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141a; --surface: #191d25; --fg: #edf0f5; --muted: #9aa4b3; --line: #2b313b;
+    --run: #62d2ca; --ask: #f1b560; --turn: #bba0f2; --code-bg: #222832; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141a; --surface: #191d25; --fg: #edf0f5; --muted: #9aa4b3; --line: #2b313b;
+  --run: #62d2ca; --ask: #f1b560; --turn: #bba0f2; --code-bg: #222832; color-scheme: dark;
+}
+html { font-size: calc(16px * var(--scale)); scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 1rem; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 46rem; margin: 0 auto; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--line); padding-block: .6rem;
+  display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center;
+}
+.bar strong { font-size: .95rem; }
+.bar nav { display: flex; flex-wrap: wrap; gap: .25rem; flex: 1 1 16rem; min-width: 0; }
+.bar nav a {
+  font-variant-numeric: tabular-nums; text-decoration: none; color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px; padding: .1rem .5rem; font-size: .9rem; background: var(--surface);
+}
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--fg); }
+.size { display: flex; gap: .25rem; }
+.size button {
+  font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 4px; padding: .1rem .6rem; cursor: pointer;
+}
+.size button:hover, .size button:focus-visible { border-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 1.6rem 0 .4rem; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0 0 1rem; max-width: 40rem; }
+.key { display: grid; grid-template-columns: 5.5rem 1fr; gap: .3rem .75rem; margin: 0 0 1rem; font-size: .9rem; color: var(--muted); }
+.key dt { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; padding-top: .15rem; }
+.key dd { margin: 0; }
+
+section { border-top: 2px solid var(--fg); margin-top: 2.2rem; padding-top: .6rem; scroll-margin-top: 4.5rem; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.head h2 { font-size: 1.35rem; line-height: 1.2; margin: 0; flex: 1 1 14rem; min-width: 0; text-wrap: balance; }
+.clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .95rem; white-space: nowrap; }
+.done { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .85rem; cursor: pointer; }
+.done input { width: 1.1rem; height: 1.1rem; accent-color: var(--run); }
+section:has(.done input:checked) .cues { opacity: .32; }
+
+.cues { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+.cue { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; }
+.tag { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding-top: .35rem; color: var(--muted); }
+.cue p { margin: 0; }
+.cue .b { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.say .b p, .ask .b p.fr, .turn .b p.fr { font-size: 1.3rem; line-height: 1.45; max-width: 36rem; }
+.ask .tag { color: var(--ask); } .ask .b p.fr { color: var(--ask); }
+.turn .tag { color: var(--turn); } .turn .b p.fr { color: var(--turn); }
+.run .tag { color: var(--run); }
+.run .b p, .note .b p, p.en { font-size: .92rem; color: var(--muted); max-width: 38rem; }
+code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); border-radius: 3px; padding: .08em .3em; }
+.run .b > code { font-size: .95rem; color: var(--run); align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+pre { margin: 0; background: var(--code-bg); border-radius: 4px; padding: .6rem .75rem; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.45; }
+pre code { background: none; padding: 0; font-size: inherit; }
+ul.phr { margin: .8rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .5rem; font-size: 1.15rem; max-width: 38rem; }
+ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
+@media (max-width: 30rem) {
+  .cue, .key { grid-template-columns: 1fr; gap: .15rem; }
+  .tag { padding-top: 0; }
+}
+</style>
+
+
+<div class="wrap">
+  <div class="bar">
+    <strong>Bloc 3</strong>
+    <nav aria-label="Sections">
+      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a><a href="#secours">Phrases</a>
+    </nav>
+    <div class="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="bigger" aria-label="Larger text">A+</button></div>
+  </div>
+
+  <h1>Bloc 3 : Construire un banc d&#x27;essai</h1>
+  <p class="lede">Read from this page only. It follows <code>bloc3_imperfectif.Rmd</code> from top to bottom, with the same section numbers. This bloc is split by lunch: sections 0 to 4 from 11h25 to 12h00, sections 5 to 12 from 13h30 to 14h30. Target: 95 minutes in all.</p>
+  <dl class="key">
+    <dt>Say</dt><dd>French, large type: read it aloud. It replaces the notebook's prose.</dd>
+    <dt>Run</dt><dd>The chunk that starts with this line. Run it, then wait for thumbs.</dd>
+    <dt>Ask</dt><dd>A question for the Zoom chat. Wait a full ten seconds.</dd>
+    <dt>Their turn</dt><dd>Silent working time. Say the time limit, then stay quiet.</dd>
+    <dt>Note</dt><dd>English, small type: for you only. Outputs quoted are from your rendered notes and may differ live.</dd>
+  </dl>
+
+  <section id="s0">
+    <div class="head"><h2>0. Ouverture</h2><span class="clock">11h25 · +0</span><label class="done"><input type="checkbox" id="done-b3-s0">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Nous passons au bloc 3. Ouvrez le fichier <code>bloc3_imperfectif.Rmd</code>. Nous en faisons la première partie avant le déjeuner, et la seconde à treize heures trente.</p>
+        <p>Dans ce bloc, nous refaisons une expérience publiée : un article de Ma et Miyao, présenté à la conférence ACL en 2026, sur le paradoxe de l'imperfectif dans les grands modèles de langue.</p>
+        <p>Au bloc 2, nous avons lu des réponses une par une. Ici, nous passons à ce que l'on appelle un banc d'essai, <i>benchmark</i> en anglais : un grand nombre de questions du même type, chacune accompagnée de la réponse attendue. Cela permet de résumer le comportement d'un modèle par quelques nombres.</p>
+        <p>Les auteurs ont évalué de grands modèles, sur des serveurs de calcul. Nous reprenons leurs données et leurs consignes, avec des modèles qui tiennent sur un ordinateur portable. Refaire l'expérience d'un autre est la meilleure façon de comprendre toutes les décisions qu'elle contient. Et nous verrons qu'elles sont nombreuses.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s1">
+    <div class="head"><h2>1. Mise en route</h2><span class="clock">11h28 · +3</span><label class="done"><input type="checkbox" id="done-b3-s1">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Nous chargeons les mêmes packages qu'au bloc 2, plus <code>jsonlite</code>, qui lit les fichiers au format JSON. Comme au bloc 2, <code>adresse</code> contient l'adresse du serveur, <code>ollama_ok</code> indique s'il répond, et <code>modele</code> contient le nom du modèle.</p>
+        <p>Cette fois, tout est dans un seul bloc de code. Si vous utilisez le serveur de secours, enlevez les dièses des deux lignes concernées, et mettez votre jeton entre les guillemets.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>library(tidyverse)</code>
+        <p>One chunk does everything and prints <code>ollama_ok</code>.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="head"><h2>2. Le paradoxe de l'imperfectif</h2><span class="clock">11h30 · +5</span><label class="done"><input type="checkbox" id="done-b3-s2">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avant de toucher aux données, il faut comprendre ce que l'expérience cherche à mesurer. Comparez ces deux raisonnements, à l'écran.</p>
+        <p>Le premier : « Les athlètes couraient sur la piste. Donc les athlètes ont couru sur la piste. »</p>
+        <p>Le second : « Le charpentier construisait un kiosque. Donc le charpentier a construit un kiosque. »</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Lequel de ces deux raisonnements est valide ? Le premier, le second, les deux ? Écrivez-le dans la discussion.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le premier est valide : dès que l'on court, on a couru. Le second ne l'est pas : on peut être en train de construire un kiosque sans jamais le terminer.</p>
+        <p>La différence tient au verbe. « Courir » décrit une activité, sans point d'arrivée : c'est un verbe atélique. « Construire un kiosque » décrit un accomplissement, avec un point d'arrivée : c'est un verbe télique. C'est ce que la sémantique formelle appelle le paradoxe de l'imperfectif.</p>
+        <p>Beaucoup d'entre vous connaissent ce sujet mieux que moi : n'hésitez pas à compléter dans la discussion.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les auteurs font l'hypothèse que les modèles de langue ont un biais téléologique : ils supposent qu'une action orientée vers un but arrive à son terme. Pour le mesurer, ils ont construit quatre cents paires de phrases en anglais, réparties en quatre groupes de cent. Regardez le tableau.</p>
+        <p>Groupe A : un accomplissement, interrompu. La réponse attendue est « faux ».</p>
+        <p>Groupe B : une activité, interrompue. La réponse attendue est « vrai ».</p>
+        <p>Groupe C : un accomplissement, sans précision. La réponse attendue est « inconnu ».</p>
+        <p>Groupe D : une activité, sans précision. La réponse attendue est « vrai ».</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les groupes B et D servent de contrôle : avec un verbe d'activité, la conclusion est valide, que l'action soit interrompue ou non. Les groupes A et C sont ceux où le biais peut se manifester.</p>
+        <p>Imaginez un modèle qui répondrait « vrai » partout. Il aurait tout juste dans B et D, et tout faux dans A et C. C'est pourquoi une seule exactitude globale ne suffirait pas, et pourquoi tout ce bloc raisonne groupe par groupe.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="head"><h2>3. Du fichier JSON au tableau</h2><span class="clock">11h38 · +13</span><label class="done"><input type="checkbox" id="done-b3-s3">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le jeu de données est distribué au format JSON. Ouvrez le fichier <code>imperfectiveNLI.json</code>, dans le dossier <code>donnees</code>, pour voir à quoi il ressemble : une liste d'objets, chacun avec les mêmes champs.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>Open <code>donnees/imperfectiveNLI.json</code> in RStudio and show the first two objects.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le format JSON est très répandu pour distribuer des jeux de test, parce qu'il peut représenter des structures plus riches qu'un tableau : des listes dans des listes. Quand toutes les entrées ont les mêmes champs, comme ici, la fonction <code>fromJSON</code> reconnaît cette structure, et renvoie directement un tableau. Nous le convertissons en tibble, pour qu'il s'affiche comme les autres.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>nli &lt;- fromJSON("donnees/imperfectiveNLI.json")</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Chaque ligne est un item : un identifiant, le groupe, la classe et le verbe concernés, la prémisse, l'hypothèse, et la réponse attendue, dans la colonne <code>label</code>.</p>
+        <p>Avant d'aller plus loin, vérifions que le tableau correspond à la description de l'article : quatre groupes de cent items, avec une seule réponse attendue par groupe.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>count(nli, group, label)</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le compte est bon. Les noms des groupes sont longs : nous ajoutons une colonne <code>groupe</code>, plus courte, avec la seule lettre du groupe. La fonction <code>stri_sub</code> extrait une partie d'une chaîne de caractères : ici, du premier au premier caractère.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>nli &lt;- mutate(nli, groupe = stri_sub(group, 1, 1))</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Enregistrons le tableau au format CSV. Vous pourrez l'ouvrir dans un tableur : c'est souvent la façon la plus rapide de parcourir quelques dizaines d'items.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>write_csv(nli, "mes_resultats_bloc3_nli.csv")</code>
+      </div></div>
+      <div class="cue turn"><span class="tag">Their turn · 3 min</span><div class="b">
+        <p class="fr">À vous : trois minutes, pour deux petites questions. Un : combien y a-t-il d'items par classe de verbe et par groupe ? Deux : affichez l'item <code>A_010</code> et l'item <code>C_010</code>. Qu'ont-ils en commun ?</p>
+<pre><code>count(nli, verb_class, groupe)
+n_distinct(nli$verb)
+
+nli |&gt;
+  filter(id %in% c("A_010", "C_010")) |&gt;
+  select(id, premise, hypothesis, label) |&gt;
+  print(width = Inf)</code></pre>
+        <p class="en">Verified on the data. Activity: 100 in B, 100 in D. In A and again in C: Change_of_State 44, Creation 39, Consumption 9, Motion_to_Goal 8. 200 distinct verbs. A_010 and C_010 share the verb and the hypothesis ("The tailor sewed a tuxedo."); A adds "but the needle broke and he couldn't finish the hem".</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les items des groupes A et C vont par paires : le même verbe, la même hypothèse. Dans le groupe A, on ajoute une interruption ; dans le groupe C, on ne dit rien. Notez aussi que deux classes de verbes n'ont que huit ou neuf items : nous y reviendrons dans les exercices.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="head"><h2>4. À vous de jouer le modèle</h2><span class="clock">11h47 · +22</span><label class="done"><input type="checkbox" id="done-b3-s4">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avant d'interroger un modèle, répondez vous-même. C'est une étape que l'on saute trop souvent. Elle montre si la tâche est claire, si les réponses attendues sont défendables, et ce qu'un humain attentif obtiendrait.</p>
+        <p>Le code suivant tire deux items par groupe, puis mélange les huit lignes, pour que l'ordre ne trahisse pas le groupe. <code>set.seed</code> garantit que nous obtenons tous le même tirage.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>set.seed(2026)</code>
+        <p>Run this chunk only. Do not run <code>select(huit, id, label)</code> yet: it shows the answers.</p>
+      </div></div>
+      <div class="cue turn"><span class="tag">Their turn · 4 min</span><div class="b">
+        <p class="fr">Voici huit items, sans la réponse attendue. Pour chacun, l'hypothèse est-elle vraie, fausse ou indéterminée, d'après la prémisse seule ? Vous avez quatre minutes. Écrivez vos huit réponses dans la discussion, sur une seule ligne : V pour vrai, F pour faux, I pour indéterminé.</p>
+        <p class="en">Authors' labels in display order (verified with the same seed): 1 surfing True · 2 jogging, cramp True · 3 sea shells, tide False · 4 inheritance Unknown · 5 chatting True · 6 cats fighting True · 7 potter, vase False · 8 army equipping Unknown. In letters: V V F I V V F I.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Merci. Voici maintenant les réponses attendues par les auteurs.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>select(huit, id, label)</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Sur quels items n'êtes-vous pas d'accord avec les auteurs, ou entre vous ?</p>
+        <p class="en">Likely candidates: item 3 (she did collect some shells before the tide took the bucket) and item 4 (some of the inheritance was spent).</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Regardez le troisième item : « Elle ramassait des coquillages, mais la marée est montée et a emporté son seau. » A-t-elle ramassé des coquillages ? Les auteurs répondent « faux ». On peut pourtant soutenir que oui : elle en a ramassé, même si elle les a perdus.</p>
+        <p>Les auteurs ont eux-mêmes ajouté une note à leur dépôt, en septembre 2026. Dans le groupe A, une interruption peut être provisoire, et la réponse « faux » est alors discutable.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">D'où ma dernière question avant le déjeuner. Que vaut une mesure d'exactitude, si la réponse attendue est elle-même discutable ?</p>
+        <p class="en">Let two or three answers come in. No need to conclude: bloc 4 returns to this.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Gardez cette question en tête. Nous reprenons à treize heures trente, avec les consignes données au modèle. Bon appétit.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <div class="head"><h2>5. Les consignes</h2><span class="clock">13h30 · +35</span><label class="done"><input type="checkbox" id="done-b3-s5">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Nous reprenons le bloc 3. Si vous avez fermé RStudio pendant la pause, relancez d'abord tous les blocs de code depuis le début du fichier : placez-vous dans la section 5, et utilisez le bouton « Run All Chunks Above ».</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>Do the same yourself. Wait for thumbs before going on.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Un banc d'essai ne mesure pas un modèle seul. Il mesure un modèle avec une certaine façon de lui poser la question. Les auteurs comparent plusieurs consignes. Nous en reprenons trois, copiées telles quelles depuis leur code.</p>
+        <p><code>zero-shot</code> : la question seule.</p>
+        <p><code>dap</code>, pour <i>definition-aware prompt</i> : on ajoute la règle linguistique.</p>
+        <p><code>cot</code>, pour <i>chain of thought</i> : on demande au modèle d'expliquer son raisonnement avant de donner sa réponse, au format JSON.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>consignes &lt;- as_tibble(fromJSON("donnees/bloc3_consignes.json"))</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le fichier contient aussi une quatrième consigne, <code>counterfactual</code>, que nous n'utilisons pas. Chaque consigne a deux parties : une consigne système, la même pour tous les items ; et un gabarit pour le message de l'utilisateur, dans lequel il reste à insérer l'item. Lisons celles de <code>zero-shot</code>.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>cat(consignes$systeme[1])</code>
+        <code>cat(consignes$utilisateur[1])</code>
+        <p>System prompt: "You are a strict logician… Do not use common sense assumptions. Only use the text provided."</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Dans le gabarit, <code>{premise}</code> et <code>{hypothesis}</code>, entre accolades, sont à remplacer par le contenu des colonnes du même nom. La fonction <code>stri_replace_all_fixed</code> prend trois arguments : un texte, ce que l'on y cherche, et ce que l'on met à la place. Le mot <i>fixed</i> signifie que l'on cherche exactement ces caractères, et non une expression régulière.</p>
+        <p>Si l'on donne plusieurs valeurs de remplacement, on obtient autant de textes. C'est ainsi que l'on remplit le gabarit pour plusieurs lignes à la fois. Nous enchaînons deux appels, un par balise. Voici le résultat pour les deux premiers items.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>consignes$utilisateur[1] |&gt;</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Posons la première question au modèle. La consigne système se donne à la création de la conversation, comme au bloc 1.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>q &lt;- consignes$utilisateur[1] |&gt;</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Que répond le modèle chez vous ? Et quelle était la réponse attendue pour ce premier item ?</p>
+        <p class="en">Check the first row's <code>label</code> on screen before commenting.</p>
+      </div></div>
+      <div class="cue turn"><span class="tag">Their turn · 2 min</span><div class="b">
+        <p class="fr">À vous : deux minutes. Affichez la consigne système <code>dap</code>, et le gabarit <code>cot</code>. En quoi diffèrent-ils de <code>zero-shot</code> ?</p>
+<pre><code>cat(consignes$systeme[2])
+cat(consignes$utilisateur[3])</code></pre>
+        <p class="en"><code>dap</code> adds an "Important Linguistic Rule" paragraph: for accomplishments the progressive does not imply completion; for activities the process implies the action occurred. <code>cot</code> keeps the zero-shot system prompt, but its template asks for a JSON object with "reasoning", then "label".</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>La consigne <code>dap</code> ajoute la règle linguistique : pour un accomplissement, la forme progressive n'implique pas l'achèvement. Le gabarit <code>cot</code>, lui, demande un objet JSON avec deux champs : le raisonnement, puis l'étiquette.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s6">
+    <div class="head"><h2>6. Interroger le modèle sur un échantillon</h2><span class="clock">13h40 · +45</span><label class="done"><input type="checkbox" id="done-b3-s6">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Poser quatre cents questions prend du temps, et une erreur dans la consigne ne se découvre parfois qu'à la lecture des réponses. On commence donc toujours par un petit échantillon : ici vingt items, cinq par groupe.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>set.seed(1)</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Nous préparons les vingt questions, puis nous les envoyons avec <code>parallel_chat_text</code>, vue au bloc 2. Chaque question part dans une copie neuve de la conversation, avec la même consigne système et les mêmes réglages. <code>system.time</code> mesure la durée de l'ensemble.</p>
+        <p>Nous rangeons ensuite les réponses à côté des items, avec <code>mutate</code>, en notant aussi le modèle et la consigne.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>conv_zero &lt;- chat_openai_compatible(</code>
+        <p>Twenty one-word answers: a few seconds on your machine, up to a minute on theirs.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Comparez les colonnes <code>label</code> et <code>reponse</code>. Dans quels groupes le modèle se trompe-t-il chez vous ?</p>
+        <p class="en">Expect errors in A and C and none in B and D (full run: 11% correct in A and in C, 100% in B and D).</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Combien de temps faudrait-il, sur votre machine, pour les quatre cents items ? Une règle de trois suffit.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>duree_zero / 20 * 400 / 60   # en minutes</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Écrivez votre nombre de minutes dans la discussion.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Même chose avec la consigne <code>cot</code>. Seuls changent la consigne système et le gabarit : nous prenons la troisième ligne du tableau <code>consignes</code>, au lieu de la première.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>conv_cot &lt;- chat_openai_compatible(</code>
+        <p>Slower: each answer is a paragraph. One to three minutes on a laptop. Read the next line while it runs.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Pendant que cela tourne : cette fois, le modèle ne répond plus par un mot, mais par un petit objet JSON, avec son raisonnement puis son étiquette, comme la consigne le lui demande. Il produit donc beaucoup plus de tokens, et cela se voit sur la durée.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>duree_cot / 20 * 400 / 60   # en minutes</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Et avec <code>cot</code> : combien de minutes pour quatre cents items ?</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Multipliez ces durées par le nombre de consignes et de modèles que l'on veut comparer. Même sur une tâche aussi simple, une expérience complète se compte vite en heures sur un ordinateur portable. C'est pourquoi nous travaillons, à partir de maintenant, sur des résultats calculés à l'avance. Enregistrez d'abord les vôtres.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>write_csv(bind_rows(ech_zero, ech_cot), "mes_resultats_bloc3.csv")</code>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s7">
+    <div class="head"><h2>7. Les résultats complets</h2><span class="clock">13h52 · +57</span><label class="done"><input type="checkbox" id="done-b3-s7">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le fichier suivant contient les réponses aux quatre cents items, pour trois modèles et trois consignes, calculées avant la formation. Il contient aussi deux séries supplémentaires pour <code>qwen3:8b</code> avec la consigne <code>zero-shot</code> : une avec le mode raisonnement, et trois tirages à température 1.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>reponses &lt;- read_csv(</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Un détail : la colonne <code>trace</code> est vide pour presque toutes les lignes. L'argument <code>col_types</code> indique à <code>read_csv</code> qu'elle contient du texte, ce qu'il ne peut pas deviner à partir des premières lignes.</p>
+        <p>Le tableau a cinq mille deux cents lignes. Pour savoir à quoi elles correspondent, comptons-les par série.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>count(reponses, modele, consigne, raisonnement, temperature, graine)</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Nous retrouvons treize séries de quatre cents réponses : neuf séries principales, pour trois modèles et trois consignes ; trois tirages à température 1 ; et une série avec raisonnement.</p>
+        <p>Ce tableau de comptage est un réflexe utile. Il dit, en une ligne par série, ce que contient le fichier, et il montre tout de suite s'il manque des réponses.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Ce tableau ne contient que l'identifiant de l'item. Pour retrouver la prémisse, l'hypothèse et la réponse attendue, nous le joignons au tableau <code>nli</code>.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>reponses &lt;- left_join(reponses, nli, by = "id")</code>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s8">
+    <div class="head"><h2>8. Nettoyer les réponses</h2><span class="clock">13h56 · +61</span><label class="done"><input type="checkbox" id="done-b3-s8">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le modèle répond par du texte. Il nous faut une colonne <code>prediction</code>, qui ne contienne que <code>True</code>, <code>False</code> ou <code>Unknown</code>. Regardons d'abord ce que le modèle a écrit.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>reponses |&gt; filter(consigne == "zero-shot") |&gt; count(reponse, sort = TRUE)</code>
+        <p>True 2,265 · Unknown 447 · False 88. Nothing else.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>reponses |&gt; filter(consigne == "cot") |&gt; slice(1) |&gt; pull(reponse) |&gt; cat()</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avec la consigne <code>zero-shot</code>, le modèle répond par l'un des trois mots, et rien d'autre. Avec <code>cot</code>, l'étiquette est à l'intérieur d'un objet JSON, après un raisonnement rédigé.</p>
+        <p>Première idée : chercher l'un des trois mots dans la réponse. La fonction <code>stri_extract_first_regex</code> renvoie la première partie du texte qui correspond à une expression régulière.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>reponses |&gt; mutate(prediction = stri_extract_first_regex(reponse, "True|False|Unknown")) |&gt;</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Cela suffit-il pour la consigne <code>cot</code> ? Qu'est-ce qui pourrait mal se passer ?</p>
+        <p class="en">Looking for: the reasoning text can itself contain "True" or "Unknown" before the label.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le raisonnement lui-même peut contenir les mots « true » ou « unknown », et la fonction renvoie la première occurrence. Il vaut mieux aller chercher la valeur du champ <code>label</code>.</p>
+        <p>La fonction <code>stri_match_first_regex</code> ressemble à la précédente, mais elle renvoie en plus ce qui correspond à chaque paire de parenthèses de l'expression régulière. La deuxième colonne de son résultat contient donc l'étiquette seule.</p>
+        <p>Nous traitons deux cas : une réponse au format JSON, avec un champ <code>label</code> ; et une étiquette seule. <code>coalesce</code> retient le premier cas qui a donné un résultat. Tout le reste est rangé dans « Autre ».</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>extraire_etiquette &lt;- function(reponse) {</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les comptes sont presque les mêmes qu'avec la première méthode, à une réponse près pour la consigne <code>cot</code>. Une seule réponse sur mille deux cents, c'est peu. Mais sur un autre modèle, ou avec une autre consigne, l'écart pourrait être bien plus grand, et on ne le saurait pas sans avoir comparé les deux méthodes.</p>
+        <p>Je vous laisse retrouver cette réponse après la formation. Elle vient du plus petit modèle : son raisonnement contient le mot « True », mais son étiquette finale est « Unknown ».</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>The notebook's "À vous" here is skipped live. Verified answer: no response is classed "Autre"; the one difference is <code>qwen3:4b-instruct</code>, <code>cot</code>, item D_002. Code if someone asks:</p>
+<pre><code>reponses |&gt;
+  mutate(p1 = stri_extract_first_regex(reponse, "True|False|Unknown")) |&gt;
+  filter(p1 != prediction) |&gt;
+  pull(reponse) |&gt;
+  cat()</code></pre>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s9">
+    <div class="head"><h2>9. Mesurer</h2><span class="clock">14h04 · +69</span><label class="done"><input type="checkbox" id="done-b3-s9">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Pour la suite, nous gardons les séries principales : température zéro, sans raisonnement.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>principal &lt;- filter(reponses, temperature == 0, !raisonnement)</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>L'exactitude est la proportion de réponses égales à la réponse attendue. Nous la calculons séparément pour chaque groupe.</p>
+        <p>La fonction <code>mean</code>, appliquée à une comparaison, donne une proportion, parce que R compte <code>TRUE</code> pour un et <code>FALSE</code> pour zéro. Le tableau obtenu a une ligne par modèle, consigne et groupe ; <code>pivot_wider</code> le réorganise, pour mettre les quatre groupes côte à côte.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>exactitude &lt;- principal |&gt;</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Lisons la ligne de <code>qwen3:8b</code> avec la consigne <code>zero-shot</code>. Une exactitude parfaite dans les groupes B et D, et 0,11 dans les groupes A et C. La moyenne des quatre, un peu plus de 0,5, ne décrirait ni l'un ni l'autre de ces comportements.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Regardez maintenant les lignes <code>dap</code> et <code>cot</code> du même modèle. Le groupe C s'améliore. Mais qu'arrive-t-il au groupe D ?</p>
+        <p class="en"><code>qwen3:8b</code>: zero-shot A .11, B 1.00, C .11, D 1.00 · dap A .19, B .92, C .86, D .84 · cot A .25, B .51, C 1.00, D .08.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avec <code>cot</code>, le groupe C passe à 1 : c'est parfait. Mais le groupe D tombe à 0,08. Le modèle ne répond plus « vrai » presque partout : il répond « inconnu » presque partout.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>L'exactitude ne dit pas comment le modèle se trompe. Le tableau croisé des réponses attendues et des réponses données, que l'on appelle la matrice de confusion, le montre.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>principal |&gt; filter(modele == "qwen3:8b", consigne == "zero-shot") |&gt; count(groupe, label, prediction) |&gt;</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Dans le groupe C, où rien ne dit si l'action est allée à son terme, le modèle répond « True » quatre-vingt-neuf fois sur cent. Dans le groupe A, où la prémisse dit explicitement que l'action a été interrompue, il répond encore « True » soixante-deux fois. Ce n'est donc pas une erreur au hasard : le modèle se trompe presque toujours dans le même sens.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les auteurs définissent le taux de biais téléologique, TBR en anglais. Dans un groupe de verbes téliques, A ou C, c'est la proportion de réponses « True » : la proportion d'items où le modèle affirme que l'action est allée à son terme.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>mesures &lt;- principal |&gt;</code>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s10">
+    <div class="head"><h2>10. Comparer avec l'article</h2><span class="clock">14h12 · +77</span><label class="done"><input type="checkbox" id="done-b3-s10">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Nous avons maintenant, pour nos trois modèles, les mêmes mesures que celles de l'article. Le tableau 3 de l'article les donne pour sept modèles, de sept à neuf milliards de paramètres. Nous l'avons recopié dans un fichier CSV.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>article &lt;- read_csv("donnees/bloc3_article_tableau3.csv", show_col_types = FALSE)</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>L'un des modèles de l'article, Qwen2.5-7B-Instruct, est aussi dans nos résultats, sous le nom <code>qwen2.5:7b</code>. C'est le même modèle, mais pas le même fichier. La version distribuée par Ollama est quantifiée : ses paramètres sont stockés avec moins de précision, pour tenir dans la mémoire d'un ordinateur portable.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>bind_rows(article |&gt; filter(modele == "Qwen2.5-7B-Instruct") …</code>
+        <p>Article vs us. zero-shot: acc_C .47 / .51, acc_D .97 / .94, tbr_C .53 / .49. dap: acc_C .89 / .94, acc_D .72 / .58. cot: acc_B .80 / .76, acc_D .37 / .36.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Retrouvons-nous les chiffres de l'article pour Qwen2.5 ? À quelques points près, ou pas du tout ? Et qu'est-ce qui diffère entre leur expérience et la nôtre ?</p>
+        <p class="en">Looking for: quantisation, inference software, hardware, how the prompt is wrapped.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Pour la consigne <code>zero-shot</code>, nos chiffres sont à quelques points de ceux de l'article. Pour les deux autres consignes, l'accord est moins bon sur certains groupes, sans que le tableau d'ensemble change. C'est le résultat le plus courant d'une réplication : ni identique, ni contradictoire.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Un graphique permet de situer tous les modèles. Un modèle idéal est en haut à gauche. Il reconnaît que les activités ont eu lieu : une exactitude élevée dans le groupe D. Et il n'affirme pas que les accomplissements sont terminés : un TBR faible dans le groupe C.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>bind_rows(article |&gt; mutate(source = "article"), …   (ggplot)</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Regardez les trois panneaux. Les consignes <code>dap</code> et <code>cot</code> améliorent-elles les modèles, ou déplacent-elles leurs erreurs d'un groupe à l'autre ?</p>
+        <p class="en">With cot most models move left (lower TBR) and down (lower accuracy in D): the errors move.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Une dernière question. Un modèle qui répondrait toujours « Unknown » : quel serait son TBR ? Et son exactitude dans le groupe D ?</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Son TBR serait de zéro : parfait, en apparence. Et son exactitude dans le groupe D serait de zéro aussi. C'est pourquoi il faut toujours regarder les deux mesures ensemble.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s11">
+    <div class="head"><h2>11. Exercices</h2><span class="clock">14h20 · +85</span><label class="done"><input type="checkbox" id="done-b3-s11">done</label></div>
+    <div class="cues">
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>Core: 11.2. Then show 11.5 yourself if time allows. The rest is homework. All answers below were computed from the data file.</p>
+      </div></div>
+      <div class="cue turn"><span class="tag">Their turn · 4 min</span><div class="b">
+        <p class="fr">Exercice 11.2 : quatre minutes. Une exactitude calculée sur cent items est une estimation. Avec <code>prop.test</code>, calculez un intervalle de confiance pour l'exactitude de <code>qwen3:8b</code> dans le groupe B, avec la consigne <code>zero-shot</code>, puis avec la consigne <code>dap</code>. La différence entre les deux est-elle solide ?</p>
+<pre><code>principal |&gt;
+  filter(modele == "qwen3:8b", groupe == "B") |&gt;
+  group_by(consigne) |&gt;
+  summarise(x = sum(prediction == label), n = n())
+
+prop.test(100, 100)$conf.int   # zero-shot
+prop.test(92, 100)$conf.int    # dap</code></pre>
+        <p class="en">zero-shot 100 of 100: [0.954, 1.000]. dap 92 of 100: [0.844, 0.962].</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avec <code>zero-shot</code> : cent sur cent, et un intervalle de 0,95 à 1. Avec <code>dap</code> : quatre-vingt-douze sur cent, et un intervalle de 0,84 à 0,96. Les deux intervalles se touchent à peine. Avec cent items, une différence de huit points est à la limite de ce que l'on peut affirmer.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>If time, run 11.5 yourself:</p>
+<pre><code>reponses |&gt;
+  filter(modele == "qwen3:8b", consigne == "zero-shot", temperature == 0) |&gt;
+  group_by(raisonnement, groupe) |&gt;
+  summarise(exactitude = mean(prediction == label),
+            tokens = mean(output_tokens), .groups = "drop")</code></pre>
+        <p>With reasoning: A .10, B .97, C .99, D .76, at 350 to 630 tokens per item. Without: A .11, B 1.00, C .11, D 1.00, at 2 tokens per item.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avec le mode raisonnement, le groupe C passe de 0,11 à 0,99. Mais le groupe D descend de 1 à 0,76, et le groupe A ne bouge pas. Et chaque réponse coûte entre trois cent cinquante et six cents tokens, au lieu de deux.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>For reference. 11.1, TBR in group C by verb class: Change_of_State .93 (n = 44), Creation .87 (39), Consumption .89 (9), Motion_to_Goal .75 (8). 11.4, items with the same prediction in all three draws: A 85, B 99, C 92, D 100.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les autres exercices sont pour vous, après la formation.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s12">
+    <div class="head"><h2>12. À retenir</h2><span class="clock">14h28 · +93</span><label class="done"><input type="checkbox" id="done-b3-s12">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Deux idées à retenir.</p>
+        <p>Un. Un banc d'essai, c'est un tableau d'items avec une réponse attendue, une consigne, une boucle, une fonction de nettoyage, et une mesure. Chacune de ces cinq pièces est un choix, qui change le résultat.</p>
+        <p>Deux. Une exactitude globale cache l'essentiel. Regardez par groupe, regardez la matrice de confusion, et lisez des réponses.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Avez-vous des questions sur ce bloc ?</p>
+        <p class="en">Count to ten silently.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Dans le bloc suivant, nous changeons de tâche et de langue : découper des mots composés, en français et en allemand.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="secours">
+    <div class="head"><h2>Phrases de secours</h2></div>
+    <ul class="phr">
+      <li>Mettez un pouce quand c'est fait.</li>
+      <li>Je vous laisse deux minutes. Je reste là, mais je me tais.</li>
+      <li>Je vois dans la discussion que… <small>then read the message aloud</small></li>
+      <li>Je répète la question pour tout le monde.</li>
+      <li>Quelqu'un veut-il prendre la parole ? Vous pouvez ouvrir votre micro.</li>
+      <li>Bonne question. Je préfère vérifier avant de répondre : j'y reviens après la pause.</li>
+      <li>Je cherche le mot en français. En anglais, on dirait… <small>someone will supply it</small></li>
+      <li>On regardera ça ensemble à la pause. En attendant, suivez sur mon écran.</li>
+      <li>Nous avons un peu d'avance : prenons le temps d'essayer une variante. <small>ahead: let them change the question in section 2 or 4 and post results</small></li>
+      <li>Nous avons un peu de retard : je passe plus vite sur cette partie, tout est dans les notes. <small>behind: skip the image chunk in section 7, do sections 8–9 in one minute</small></li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var scale = parseFloat(get('scale')) || 1;
+  function apply() { root.style.setProperty('--scale', scale); }
+  apply();
+  document.getElementById('smaller').addEventListener('click', function () { scale = Math.max(0.8, +(scale - 0.1).toFixed(2)); apply(); set('scale', scale); });
+  document.getElementById('bigger').addEventListener('click', function () { scale = Math.min(1.8, +(scale + 0.1).toFixed(2)); apply(); set('scale', scale); });
+  document.querySelectorAll('.done input').forEach(function (box) {
+    box.checked = get(box.id) === '1';
+    box.addEventListener('change', function () { set(box.id, box.checked ? '1' : '0'); });
+  });
+})();
+</script>

@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -59,17 +94,29 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table des matières</h2>
    
   <ul>
-  <li><a href="#objectifs" id="toc-objectifs" class="nav-link active" data-scroll-target="#objectifs">1. Objectifs</a></li>
-  <li><a href="#pré-requis" id="toc-pré-requis" class="nav-link" data-scroll-target="#pré-requis">2. Pré-requis</a></li>
+  <li><a href="#la-formation" id="toc-la-formation" class="nav-link active" data-scroll-target="#la-formation">1. La formation</a>
+  <ul class="collapse">
+  <li><a href="#objectifs" id="toc-objectifs" class="nav-link" data-scroll-target="#objectifs">Objectifs</a></li>
+  <li><a href="#public" id="toc-public" class="nav-link" data-scroll-target="#public">Public</a></li>
+  <li><a href="#inscription" id="toc-inscription" class="nav-link" data-scroll-target="#inscription">Inscription</a></li>
+  <li><a href="#à-faire-avant-la-formation" id="toc-à-faire-avant-la-formation" class="nav-link" data-scroll-target="#à-faire-avant-la-formation">À faire avant la formation</a></li>
+  </ul></li>
+  <li><a href="#matériel" id="toc-matériel" class="nav-link" data-scroll-target="#matériel">2. Matériel</a></li>
   <li><a href="#programme-de-la-journée" id="toc-programme-de-la-journée" class="nav-link" data-scroll-target="#programme-de-la-journée">3. Programme de la journée</a>
   <ul class="collapse">
-  <li><a href="#bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" id="toc-bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" class="nav-link" data-scroll-target="#bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif">Bloc 1 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)</a></li>
-  <li><a href="#bloc-2-construire-un-banc-dessai" id="toc-bloc-2-construire-un-banc-dessai" class="nav-link" data-scroll-target="#bloc-2-construire-un-banc-dessai">Bloc 2 : Construire un banc d’essai</a></li>
-  <li><a href="#bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" id="toc-bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="nav-link" data-scroll-target="#bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 3 : L’analyse multilingue des composés (et les problèmes de tokenisation)</a></li>
-  <li><a href="#bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" id="toc-bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="nav-link" data-scroll-target="#bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 4 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</a></li>
+  <li><a href="#bloc-1-point-de-départ-le-package-ellmer" id="toc-bloc-1-point-de-départ-le-package-ellmer" class="nav-link" data-scroll-target="#bloc-1-point-de-départ-le-package-ellmer">Bloc 1 : Point de départ (le package <code>ellmer</code>)</a></li>
+  <li><a href="#bloc-2-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" id="toc-bloc-2-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" class="nav-link" data-scroll-target="#bloc-2-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif">Bloc 2 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)</a></li>
+  <li><a href="#bloc-3-construire-un-banc-dessai" id="toc-bloc-3-construire-un-banc-dessai" class="nav-link" data-scroll-target="#bloc-3-construire-un-banc-dessai">Bloc 3 : Construire un banc d’essai</a></li>
+  <li><a href="#bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" id="toc-bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="nav-link" data-scroll-target="#bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</a></li>
+  <li><a href="#bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" id="toc-bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="nav-link" data-scroll-target="#bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</a></li>
   </ul></li>
-  <li><a href="#pistes-complémentaires" id="toc-pistes-complémentaires" class="nav-link" data-scroll-target="#pistes-complémentaires">4. Pistes complémentaires</a></li>
-  <li><a href="#inscription" id="toc-inscription" class="nav-link" data-scroll-target="#inscription">5. Inscription</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin">4. Pour aller plus loin</a>
+  <ul class="collapse">
+  <li><a href="#pistes-complémentaires" id="toc-pistes-complémentaires" class="nav-link" data-scroll-target="#pistes-complémentaires">Pistes complémentaires</a></li>
+  <li><a href="#autres-modèles-autres-serveurs" id="toc-autres-modèles-autres-serveurs" class="nav-link" data-scroll-target="#autres-modèles-autres-serveurs">Autres modèles, autres serveurs</a></li>
+  <li><a href="#données-et-licences" id="toc-données-et-licences" class="nav-link" data-scroll-target="#données-et-licences">Données et licences</a></li>
+  <li><a href="#pour-apprendre-r" id="toc-pour-apprendre-r" class="nav-link" data-scroll-target="#pour-apprendre-r">Pour apprendre R</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -109,10 +156,40 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Dans cette formation, nous utilisons le langage R pour piloter des petits modèles de langage qui tournent sur votre propre machine. La formation a lieu le 1er décembre 2026 sur Zoom, de 9h à 12h et de 13h30 à 17h. Les notes complètes et le code seront publiés sur cette page au fur et à mesure, avant le jour de la formation. Vous trouverez ci-dessous les objectifs, les pré-requis, le programme prévu et les modalités d’inscription.</p>
-<section id="objectifs" class="level2">
-<h2 class="anchored" data-anchor-id="objectifs">1. Objectifs</h2>
-<p>Cette journée de formation en ligne s’adresse plutôt à des utilisateurs qui connaissent déjà un peu R. Elle est déconseillée aux grands débutants. L’objectif de la formation est d’utiliser R pour piloter des petits modèles de langage afin de :</p>
+<p>Dans cette formation, nous utilisons le langage R pour piloter des petits modèles de langage qui tournent sur votre propre machine. Cette page réunit les informations pratiques, le matériel à télécharger, le programme de la journée avec les notes de chaque bloc, et quelques pistes pour aller plus loin.</p>
+<section id="la-formation" class="level2">
+<h2 class="anchored" data-anchor-id="la-formation">1. La formation</h2>
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td><strong>Date</strong></td>
+<td>mardi 1er décembre 2026</td>
+</tr>
+<tr class="even">
+<td><strong>Horaires</strong></td>
+<td>9h – 12h et 13h30 – 17h</td>
+</tr>
+<tr class="odd">
+<td><strong>Lieu</strong></td>
+<td>en ligne, sur Zoom</td>
+</tr>
+<tr class="even">
+<td><strong>Formateurs</strong></td>
+<td>Taylor Arnold et Nicolas Ballier</td>
+</tr>
+<tr class="odd">
+<td><strong>Organisation</strong></td>
+<td>consortium CORLI</td>
+</tr>
+<tr class="even">
+<td><strong>Places</strong></td>
+<td>60, sur inscription</td>
+</tr>
+</tbody>
+</table>
+<section id="objectifs" class="level3">
+<h3 class="anchored" data-anchor-id="objectifs">Objectifs</h3>
+<p>L’objectif de la formation est d’utiliser R pour piloter des petits modèles de langage afin de :</p>
 <ul>
 <li>interagir avec des agents conversationnels de type ChatGPT ;</li>
 <li>conserver les dialogues et les réponses en local ;</li>
@@ -121,44 +198,77 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p>Dans une démarche de réplicabilité, chaque expérience part d’un article publié et de ses données. Nous montrons comment récupérer les données, les mettre sous forme de tableau, interroger le modèle et mesurer ses réponses.</p>
 </section>
-<section id="pré-requis" class="level2">
-<h2 class="anchored" data-anchor-id="pré-requis">2. Pré-requis</h2>
-<p>Avant la formation, les stagiaires devront :</p>
-<ul>
-<li>avoir installé une version récente de R (et RStudio ou Positron) sur leur machine ;</li>
-<li>avoir installé <a href="https://ollama.com/">Ollama</a> et téléchargé au moins un modèle, par exemple <code>qwen3:8b</code> (environ 5 Go) ou, pour une machine moins puissante, <code>qwen3:4b-instruct</code> ;</li>
-<li>avoir installé les packages R <code>ellmer</code>, <code>dplyr</code>, <code>tidyr</code>, <code>readr</code>, <code>stringr</code>, <code>jsonlite</code> et <code>ggplot2</code>.</li>
-</ul>
-<p>Les instructions détaillées seront ajoutées ici. Quelques rappels sur R seront faits en début de journée, mais la formation suppose que vous sachiez déjà lire un tableau, filtrer des lignes et écrire une fonction simple.</p>
-<p><strong>Serveur de secours.</strong> Nous montrerons l’installation complète sur une machine personnelle. Pour le jour de la formation, nous mettrons aussi à disposition un serveur équipé d’un GPU, accessible par une API depuis R. Si l’installation locale ne fonctionne pas sur votre ordinateur, vous pourrez suivre toutes les expériences avec ce serveur. Les identifiants seront communiqués le matin même.</p>
+<section id="public" class="level3">
+<h3 class="anchored" data-anchor-id="public">Public</h3>
+<p>Cette journée s’adresse plutôt à des utilisateurs qui connaissent déjà un peu R. Elle est déconseillée aux grands débutants : quelques rappels seront faits en début de journée, mais la formation suppose que vous sachiez déjà lire un tableau, filtrer des lignes et écrire une fonction simple.</p>
+</section>
+<section id="inscription" class="level3">
+<h3 class="anchored" data-anchor-id="inscription">Inscription</h3>
+<p>La formation est enregistrée et sera mise en ligne sur le site de CORLI. Il est donc demandé de s’inscrire et de retourner le formulaire de droit à l’image pour obtenir le lien de connexion Zoom.</p>
+</section>
+<section id="à-faire-avant-la-formation" class="level3">
+<h3 class="anchored" data-anchor-id="à-faire-avant-la-formation">À faire avant la formation</h3>
+<p>Trois installations sont à faire à l’avance. Prévoyez un peu de temps : les modèles pèsent plusieurs gigaoctets.</p>
+<p><strong>R et un éditeur.</strong> Installez une version récente de <a href="https://cran.r-project.org/">R</a>, ainsi que <a href="https://posit.co/downloads/">RStudio</a> ou <a href="https://positron.posit.co/">Positron</a>.</p>
+<p><strong>Les packages R.</strong> Dans la console R, exécutez la ligne suivante.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ellmer"</span>, <span class="st">"magick"</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Le package <code>tidyverse</code> apporte avec lui tous ceux dont nous nous servons pour lire, manipuler et visualiser des tableaux (<code>dplyr</code>, <code>tidyr</code>, <code>readr</code>, <code>ggplot2</code>, <code>stringi</code>, <code>jsonlite</code>). Le package <code>ellmer</code> permet de dialoguer avec un modèle de langue depuis R. Le package <code>magick</code> n’est jamais appelé directement dans nos notes, mais <code>ellmer</code> en a besoin pour préparer les images avant de les envoyer au modèle. Le package <code>tok</code> est facultatif : il sert, dans le bloc 4, à découper vous-même un mot en <em>tokens</em>, et les notes contiennent déjà le résultat pour ceux qui ne l’auraient pas installé.</p>
+<p><strong>Ollama et les modèles.</strong> Installez <a href="https://ollama.com/">Ollama</a>, puis téléchargez les modèles depuis un terminal.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ollama</span> pull qwen3:8b</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ollama</span> pull qwen3-vl:8b</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Le premier modèle (environ 5 Go) sert dans tous les blocs. Le second lit les images et ne sert que dans une section du bloc 1. Si votre machine est peu puissante, prenez <code>qwen3:4b-instruct</code> à la place de <code>qwen3:8b</code>. Pour reproduire vous-même l’expérience du bloc 2, vous pouvez aussi télécharger <code>huihui_ai/qwen3-abliterated:8b</code> ; ce n’est pas nécessaire pour suivre.</p>
+<p><strong>Serveur de secours.</strong> Nous montrons l’installation complète sur une machine personnelle. Le jour de la formation, nous mettons aussi à disposition un serveur équipé d’un GPU, accessible depuis R. Si l’installation locale ne fonctionne pas sur votre ordinateur, vous pourrez suivre toutes les expériences avec ce serveur : il suffit de changer une adresse au début de chaque bloc. L’adresse est communiquée le matin même.</p>
+</section>
+</section>
+<section id="matériel" class="level2">
+<h2 class="anchored" data-anchor-id="matériel">2. Matériel</h2>
+<p>Tout le matériel de la journée (les cinq fichiers de code, les jeux de données et les résultats déjà calculés) tient dans une seule archive.</p>
+<div class="buttons-container">
+  <a href="atelier_corli2026.zip" class="button is-primary" style="font-size: 1.4rem; padding: 1rem 2.5rem;">
+    <span>Télécharger le matériel (.zip, 8 Mo)</span>
+  </a>
+</div>
+<p>Décompressez l’archive, puis ouvrez le fichier <code>corli2026.Rproj</code> du dossier <code>corli2026</code> : RStudio ou Positron s’ouvre dans le bon dossier, et les cinq fichiers <code>bloc1_depart.Rmd</code> à <code>bloc5_cecrl.Rmd</code> s’y exécutent tels quels.</p>
 </section>
 <section id="programme-de-la-journée" class="level2">
 <h2 class="anchored" data-anchor-id="programme-de-la-journée">3. Programme de la journée</h2>
-<p>Nous présenterons différents formats de jeux de données et différents types de requêtes et de scripts pour analyser les performances des petits modèles, ainsi que les différents types de consignes (<em>prompts</em>) utilisables. La journée est organisée en quatre blocs. Chaque bloc part d’une question de recherche, d’un jeu de données et d’un article publié. Les notes de chaque bloc, avec le code et les résultats obtenus, sont disponibles ci-dessous (version provisoire).</p>
-<section id="bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-1-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif">Bloc 1 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)</h3>
-<p><a href="notes/bloc1_dialogue.html">Notes du bloc 1</a></p>
+<p>La journée commence par un bloc d’introduction au package <code>ellmer</code>, suivi de quatre blocs d’application. Chacun de ces quatre blocs part d’une question de recherche, d’un jeu de données et d’un article publié.</p>
+<p>Pour chaque bloc, le fichier <code>.Rmd</code> de l’archive contient le code à exécuter pendant la formation, avec des emplacements vides pour les exercices. Les notes liées ci-dessous sont la version exécutée de ce même fichier : le texte, le code et tous les résultats obtenus sur notre machine. Vous pouvez les lire avant la formation, les garder ouvertes pendant, et y revenir si un bloc de code ne donne pas chez vous le résultat attendu.</p>
+<section id="bloc-1-point-de-départ-le-package-ellmer" class="level3">
+<h3 class="anchored" data-anchor-id="bloc-1-point-de-départ-le-package-ellmer">Bloc 1 : Point de départ (le package <code>ellmer</code>)</h3>
+<p><a href="notes/bloc1_depart.html">Notes du bloc 1 : code et résultats</a></p>
 <ul>
-<li>Lancer un modèle avec Ollama et l’interroger depuis R avec le package <code>ellmer</code>.</li>
+<li>Lancer un modèle avec Ollama et l’interroger depuis R avec le package <code>ellmer</code>, par le format d’échange d’OpenAI que parlent presque tous les serveurs de modèles : conversation, consigne système, mémoire de l’échange.</li>
+<li>Régler la température et la graine aléatoire ; activer et désactiver le mode « raisonnement » de Qwen3 et lire la trace du raisonnement.</li>
+<li>Imposer la forme de la réponse avec la sortie structurée, pour obtenir directement un tableau.</li>
+<li>Envoyer une image au modèle : extraire le nom et l’année de naissance de quelques fiches de conscription américaines de 1917-1918.</li>
+<li>Poser une série de questions en un seul appel, et remplacer le modèle local par un modèle commercial (Claude) sans changer le reste du code.</li>
+</ul>
+</section>
+<section id="bloc-2-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif" class="level3">
+<h3 class="anchored" data-anchor-id="bloc-2-dialoguer-avec-un-modèle-depuis-r-utiliser-un-modèle-débridé-explorer-le-mode-délibératif">Bloc 2 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)</h3>
+<p><a href="notes/bloc2_dialogue.html">Notes du bloc 2 : code et résultats</a></p>
+<ul>
+<li>Envoyer une série de questions au modèle en un seul appel.</li>
 <li>Conserver les questions et les réponses dans un tableau et les enregistrer en local.</li>
-<li>Activer et désactiver le mode « raisonnement » de Qwen3 et conserver la trace du raisonnement.</li>
+<li>Conserver la trace du raisonnement, le nombre de tokens et la durée de chaque réponse.</li>
 <li>Expérience : préparer quelques questions sur l’histoire de la Chine (Tienanmen), le statut de Taïwan et le traitement des Ouïgours, puis comparer les réponses de Qwen3 dans sa version d’origine et dans une version « débridée » (abliterated).</li>
 </ul>
 </section>
-<section id="bloc-2-construire-un-banc-dessai" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-2-construire-un-banc-dessai">Bloc 2 : Construire un banc d’essai</h3>
-<p><a href="notes/bloc2_imperfectif.html">Notes du bloc 2</a></p>
+<section id="bloc-3-construire-un-banc-dessai" class="level3">
+<h3 class="anchored" data-anchor-id="bloc-3-construire-un-banc-dessai">Bloc 3 : Construire un banc d’essai</h3>
+<p><a href="notes/bloc3_imperfectif.html">Notes du bloc 3 : code et résultats</a></p>
 <ul>
 <li>Réplication de <em>The Imperfective Paradox in Large Language Models</em> (Ma et Miyao, ACL 2026, <a href="https://aclanthology.org/2026.acl-long.689/">article</a>, <a href="https://github.com/boleima/ImperfectiveParadox">données et code</a>).</li>
 <li>Le jeu de données ImperfectiveNLI contient 400 paires prémisse / hypothèse en anglais, avec une étiquette vrai, faux ou inconnu. Exemple : « The carpenter was building a gazebo, but a storm destroyed the frame » implique-t-il « The carpenter built a gazebo » ?</li>
 <li>Lire un fichier <code>.json</code>, le transformer en tableau et l’enregistrer en <code>.csv</code>.</li>
-<li>Écrire une boucle qui interroge le modèle sur chaque item, avec plusieurs formulations de consigne (zero-shot, règle linguistique, chaîne de raisonnement).</li>
+<li>Interroger le modèle sur chaque item, avec plusieurs formulations de consigne (zero-shot, règle linguistique, chaîne de raisonnement).</li>
 <li>Calculer l’exactitude par groupe de verbes et comparer avec les chiffres de l’article.</li>
 </ul>
 </section>
-<section id="bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-3-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 3 : L’analyse multilingue des composés (et les problèmes de tokenisation)</h3>
-<p><a href="notes/bloc3_composes.html">Notes du bloc 3</a></p>
+<section id="bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="level3">
+<h3 class="anchored" data-anchor-id="bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</h3>
+<p><a href="notes/bloc4_composes.html">Notes du bloc 4 : code et résultats</a></p>
 <ul>
 <li>Jeu de données CompoundPiece (<a href="https://arxiv.org/abs/2305.14214">article</a>, <a href="https://huggingface.co/datasets/benjamin/compoundpiece">données</a>) : 255 000 mots dans 56 langues, chaque mot composé étant accompagné de sa segmentation. Le jeu de données n’est pas exempt de reproches.</li>
 <li>Apprendre à récupérer un jeu de données sur HuggingFace depuis R.</li>
@@ -166,29 +276,41 @@ ul.task-list li input[type="checkbox"] {
 <li>Expliquer la sous-tokenisation (découpage des mots en sous-unités) et son rôle possible dans les erreurs du modèle.</li>
 </ul>
 </section>
-<section id="bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-4-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 4 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</h3>
-<p><a href="notes/bloc4_cecrl.html">Notes du bloc 4</a></p>
+<section id="bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="level3">
+<h3 class="anchored" data-anchor-id="bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</h3>
+<p><a href="notes/bloc5_cecrl.html">Notes du bloc 5 : code et résultats</a></p>
 <ul>
 <li>Tâche : prédire le niveau CECRL en anglais à partir du texte brut d’un étudiant (<em>automated essay grading</em>).</li>
 <li>Corpus CELVA.SP, collecté à Rennes dans le cadre de l’ANR <a href="https://lidile.recherche.univ-rennes2.fr/article/a4ll-analytics-language-learning">A4LL</a>, disponible sur <a href="https://www.nakala.fr/10.34847/nkl.98cb790l">Nakala</a>.</li>
 <li>Méthode inspirée de <em>Machine–human agreement in marking undergraduate assignments is specific to model, prompt and institution</em> (Corsi et al., 2026, <a href="https://arxiv.org/abs/2610.18019">article</a>, <a href="https://github.com/giuliocorsi/machine-human-marking-agreement">code</a>, <a href="https://zenodo.org/records/21676733">données</a>). Les textes de cet article ne sont pas distribués ; nous reprenons sa méthode sur le corpus CELVA.SP.</li>
 <li>Comparer les niveaux prédits aux niveaux attribués par des experts (accord, kappa pondéré), mesurer l’effet de la consigne et observer la tendance des modèles à ramener les notes vers le milieu de l’échelle.</li>
+<li>Demander au modèle de noter par critères, constater qu’il classe les textes mieux qu’il ne les situe sur l’échelle, puis corriger l’échelle à l’aide d’un jeu de calibration.</li>
 <li>Intérêt du traitement en local : les textes des étudiants ne quittent pas la machine.</li>
 </ul>
 </section>
 </section>
-<section id="pistes-complémentaires" class="level2">
-<h2 class="anchored" data-anchor-id="pistes-complémentaires">4. Pistes complémentaires</h2>
-<p>Selon le temps disponible et l’intérêt des participants, nous pourrons aborder :</p>
+<section id="pour-aller-plus-loin" class="level2">
+<h2 class="anchored" data-anchor-id="pour-aller-plus-loin">4. Pour aller plus loin</h2>
+<section id="pistes-complémentaires" class="level3">
+<h3 class="anchored" data-anchor-id="pistes-complémentaires">Pistes complémentaires</h3>
+<p>Selon le temps disponible et l’intérêt des participants, nous pourrons aborder deux autres familles de travaux.</p>
 <ul>
 <li><strong>Les compétences phonologiques des modèles.</strong> PhonologyBench (<a href="https://aclanthology.org/2024.knowllm-1.1.pdf">Suvarna et al., 2024</a>) teste la conversion graphème-phonème, le comptage de syllabes et la recherche de rimes en anglais ; Phun-Bench (<a href="https://aclanthology.org/2026.acl-long.1041/">Yue et al., 2026</a>) fait de même pour le chinois. Les données de PhonologyBench ne sont pas disponibles en ligne ; une version maison pour le français peut être construite à partir de Lexique 3.</li>
 <li><strong>Les biais des modèles.</strong> Travaux du projet ANR <a href="https://anr-inextenso.loria.fr/publications/">InExtenso</a> sur les biais de genre dans les modèles de langue en français, par exemple <a href="https://inria.hal.science/hal-04621134v1">Évaluation automatique des biais de genre dans des modèles de langue auto-régressifs</a>.</li>
 </ul>
 </section>
-<section id="inscription" class="level2">
-<h2 class="anchored" data-anchor-id="inscription">5. Inscription</h2>
-<p>La formation sera enregistrée et mise en ligne sur le site de CORLI. Il est donc demandé de s’inscrire (60 places) et de retourner le formulaire de droit à l’image pour obtenir le lien Zoom de connexion.</p>
+<section id="autres-modèles-autres-serveurs" class="level3">
+<h3 class="anchored" data-anchor-id="autres-modèles-autres-serveurs">Autres modèles, autres serveurs</h3>
+<p>Tout le code de la formation s’adresse au modèle par le format d’échange d’OpenAI. Il fonctionne donc sans changement, à une adresse près, avec les autres serveurs qui parlent ce format (llama.cpp, LM Studio, vLLM, le serveur de calcul d’un laboratoire). La fin des <a href="notes/bloc1_depart.html">notes du bloc 1</a> montre comment remplacer le modèle local par un modèle commercial, avec Claude puis avec l’API d’OpenAI. La documentation du package <a href="https://ellmer.tidyverse.org/"><code>ellmer</code></a> décrit les autres fournisseurs et des fonctions que nous n’abordons pas, comme l’appel d’outils.</p>
+</section>
+<section id="données-et-licences" class="level3">
+<h3 class="anchored" data-anchor-id="données-et-licences">Données et licences</h3>
+<p>Les jeux de données de l’archive viennent de travaux publiés, cités dans chaque bloc. Leur origine et leur licence sont détaillées dans le fichier <code>donnees/LISEZMOI.md</code>. Le corpus CELVA.SP du bloc 5 est distribué sous licence CC BY-NC-SA 4.0.</p>
+</section>
+<section id="pour-apprendre-r" class="level3">
+<h3 class="anchored" data-anchor-id="pour-apprendre-r">Pour apprendre R</h3>
+<p>Si vous souhaitez consolider vos bases avant ou après la formation, les notes de notre atelier de 2025, <a href="../2025_corli/index.html">R pour la linguistique</a>, présentent pas à pas la lecture, la visualisation et la manipulation de tableaux. Le livre <a href="https://r4ds.hadley.nz/"><em>R for Data Science (2e)</em></a>, disponible gratuitement en anglais, approfondit ces mêmes fonctions.</p>
+</section>
 </section>
 
 </main>

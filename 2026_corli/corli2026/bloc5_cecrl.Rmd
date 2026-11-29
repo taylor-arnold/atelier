@@ -1,0 +1,895 @@
+---
+title: "Bloc 5 : Prédire le niveau CECRL d'un texte d'étudiant"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
+```
+
+Dans ce dernier bloc, nous demandons à un modèle d'attribuer un niveau du
+Cadre européen (A1 à C2) à des textes écrits en anglais par des étudiants
+français, et nous comparons ses réponses à celles d'experts humains.
+
+- Le corpus est **CELVA.SP**, collecté à Rennes dans le cadre de l'ANR
+  [A4LL](https://lidile.recherche.univ-rennes2.fr/article/a4ll-analytics-language-learning)
+  et déposé sur [Nakala](https://www.nakala.fr/10.34847/nkl.98cb790l)
+  (licence CC BY-NC-SA 4.0).
+- La méthode reprend celle de Corsi et al. (2026), *Machine–human
+  agreement in marking undergraduate assignments is specific to model,
+  prompt and institution* ([article](https://arxiv.org/abs/2610.18019),
+  [code](https://github.com/giuliocorsi/machine-human-marking-agreement)).
+  Les copies de cet article ne sont pas distribuées : nous appliquons sa
+  méthode à un autre corpus.
+
+Ce bloc diffère des deux précédents sur un point essentiel. Aux blocs 3
+et 4, une réponse était juste ou fausse. Ici, les réponses sont sur une
+échelle ordonnée, et répondre B2 pour un texte de niveau B1 n'est pas la
+même erreur que répondre C2. Il n'y a pas non plus de « bonne réponse »
+au sens strict : deux évaluateurs humains ne donnent pas toujours le même
+niveau au même texte. La question n'est donc plus « le modèle a-t-il
+raison ? » mais « le modèle est-il d'accord avec les experts, et autant
+que les experts le sont entre eux ? ».
+
+À la fin du bloc, vous saurez :
+
+- mesurer l'accord entre deux notations sur une échelle ordonnée (accord
+  exact, accord à un niveau près, kappa pondéré) ;
+- situer un modèle par rapport à une référence simple et à l'accord entre
+  humains ;
+- mesurer l'effet de la consigne avec un plan factoriel ;
+- repérer la tendance d'un modèle à ramener les notes vers le milieu de
+  l'échelle ;
+- distinguer ce qu'un modèle sait *classer* de ce qu'il sait *situer* sur
+  une échelle, et corriger l'échelle à l'aide d'un jeu de calibration.
+
+Ces textes sont publics et pseudonymisés. Avec vos propres copies
+d'étudiants, la situation serait différente : c'est le cas où un modèle
+local a le plus d'intérêt, puisque les textes ne quittent pas votre
+machine.
+
+## 1. Mise en route
+
+La mise en route est la même qu'aux blocs précédents. Nous rangeons en
+plus les six niveaux du Cadre européen dans un vecteur, dans l'ordre : il
+servira à déclarer la forme des réponses, à convertir les niveaux en
+nombres et à ordonner les tableaux.
+
+```{r}
+library(tidyverse)
+library(ellmer)
+library(stringi)
+library(jsonlite)
+
+adresse <- "http://localhost:11434/v1"
+# serveur de secours :
+# JETON <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", JETON)
+
+ollama_ok <- tryCatch({
+  models_openai(base_url = adresse, credentials = function() "ollama")
+  TRUE
+}, error = function(e) FALSE)
+ollama_ok
+
+modele <- "qwen3:8b"
+niveaux <- c("A1", "A2", "B1", "B2", "C1", "C2")
+```
+
+## 2. Le corpus
+
+Le corpus est distribué sous la forme d'un seul fichier CSV. La fonction
+`glimpse()` affiche un tableau « couché » : une ligne par colonne, avec
+son type et ses premières valeurs. C'est plus lisible que l'affichage
+habituel quand les colonnes sont nombreuses.
+
+```{r}
+celva <- read_csv("donnees/celvasp_2018_2023.csv", show_col_types = FALSE)
+glimpse(celva)
+```
+
+Les colonnes qui nous intéressent :
+
+- `Texte_etudiant` : le texte ;
+- `CECRL` : le niveau attribué au texte par des évaluateurs experts ;
+- `Voc_range` : le niveau attribué pour l'étendue du vocabulaire ;
+- `Note_dialang_ecrit` : le niveau obtenu par l'étudiant à un test de
+  positionnement (Dialang), quand il l'a passé.
+
+Le tableau compte 986 textes, avec pour chacun des informations sur
+l'étudiant (ses langues, son domaine d'études, ses séjours à l'étranger)
+et sur le texte.
+
+Un texte n'a pas de niveau : nous l'écartons. Certains textes contiennent
+des balises HTML (`<b>`, `<br>`) : nous les retirons avec
+`stri_replace_all_regex()` et l'expression régulière `<[^>]+>`, qui
+désigne un chevron ouvrant, une suite de caractères autres qu'un chevron
+fermant, puis un chevron fermant. Nous réduisons ensuite chaque suite
+d'espaces à un seul espace, et nous comptons les mots, c'est-à-dire les
+suites de caractères qui ne sont pas des espaces (`\\S+`). Enfin, nous ne
+gardons que les colonnes utiles, en leur donnant des noms plus courts.
+
+```{r}
+celva <- celva |>
+  filter(!is.na(CECRL)) |>
+  mutate(
+    texte = stri_replace_all_regex(Texte_etudiant, "<[^>]+>", ""),
+    texte = stri_trim_both(stri_replace_all_regex(texte, "\\s+", " ")),
+    n_mots = stri_count_regex(texte, "\\S+")
+  ) |>
+  select(pseudo, niveau = CECRL, voc = Voc_range, dialang = Note_dialang_ecrit,
+         tache = tache_ecrit, domaine = Domaine_de_specialite, texte, n_mots)
+```
+
+Le fichier `bloc5_partition.csv` donne à chaque texte un identifiant
+court et le range dans l'une de trois parties, tirées au hasard :
+`calibration` (200 textes), `test` (400 textes) et `reserve` (le reste).
+Nous verrons à la section 6 pourquoi cette séparation est nécessaire. La
+fonction `inner_join()` associe les deux tableaux par la colonne
+`pseudo`, que nous retirons ensuite.
+
+```{r}
+partition <- read_csv("donnees/bloc5_partition.csv", show_col_types = FALSE)
+celva <- celva |>
+  inner_join(partition, by = "pseudo") |>
+  select(-pseudo) |>
+  relocate(id, partie)
+celva
+```
+
+## 3. Explorer
+
+Comme au bloc 4, nous regardons les données avant de nous en servir.
+Commençons par la répartition des niveaux.
+
+```{r, fig.width=5, fig.height=3}
+celva |>
+  count(niveau) |>
+  mutate(proportion = n / sum(n)) |>
+  ggplot(aes(niveau, proportion)) +
+  geom_col() +
+  theme_minimal()
+```
+
+Les niveaux ne sont pas du tout équilibrés : A2 et B1 regroupent à eux
+seuls près des deux tiers des textes, et les niveaux C1 et C2 sont rares.
+Ce déséquilibre comptera beaucoup pour la suite. Regardons maintenant
+l'effectif de chaque niveau et la longueur médiane des textes.
+
+```{r}
+celva |>
+  group_by(niveau) |>
+  summarise(n = n(), mots_median = median(n_mots))
+```
+
+La longueur augmente régulièrement avec le niveau : un texte de niveau A1
+fait une centaine de mots, un texte de niveau C1 plus de trois cents.
+
+Questions pour la discussion :
+
+- Quel est le niveau le plus fréquent ? Quelle exactitude obtiendrait un
+  « modèle » qui répondrait toujours ce niveau ?
+- La longueur du texte varie-t-elle avec le niveau ? Qu'est-ce que cela
+  permet à un modèle paresseux ?
+
+**À vous.** Combien de textes par tâche (`tache`) et par domaine
+d'études (`domaine`) ? Le niveau varie-t-il selon le domaine ?
+
+```{r}
+
+```
+
+## 4. À vous de noter
+
+Comme au bloc 3, nous commençons par faire la tâche nous-mêmes. Voici
+quatre textes du corpus, tirés dans la partie `reserve`, dont nous ne
+nous servirons pas autrement. La fonction `stri_wrap()` coupe chaque
+texte en lignes de 80 caractères, pour qu'il se lise sans faire défiler
+la fenêtre. Attribuez un niveau à chacun et écrivez vos quatre réponses
+dans la discussion Zoom.
+
+```{r}
+set.seed(11)
+quatre <- celva |>
+  filter(partie == "reserve", n_mots < 160) |>
+  slice_sample(n = 4)
+
+for (i in 1:4) {
+  cat("--- Texte", i, "---\n")
+  cat(stri_wrap(quatre$texte[i], 80), sep = "\n")
+  cat("\n")
+}
+```
+
+Les niveaux attribués par les experts :
+
+```{r}
+quatre$niveau
+```
+
+## 5. Mesurer l'accord entre deux notations
+
+Avant de juger un modèle, il faut une mesure, et un point de comparaison
+humain. Nous en avons un : pour une partie des étudiants, le corpus
+contient à la fois le niveau donné par les experts (`niveau`) et le
+résultat du test Dialang (`dialang`). Les deux ne mesurent pas exactement
+la même chose (un texte, une personne), mais leur accord donne un ordre de
+grandeur.
+
+```{r}
+humains <- filter(celva, !is.na(dialang))
+table(experts = humains$niveau, dialang = humains$dialang)
+```
+
+Ce tableau croisé se lit ainsi : les lignes sont les niveaux donnés par
+les experts, les colonnes ceux du test Dialang, et chaque case compte les
+étudiants concernés. S'il y avait accord parfait, tous les effectifs
+seraient sur la diagonale. Ils sont en réalité étalés autour d'elle : les
+désaccords d'un niveau sont très fréquents, ceux de trois niveaux
+existent mais restent rares.
+
+Trois mesures, de la plus simple à la plus fine. Pour les calculer, on
+transforme les niveaux en nombres de 1 à 6.
+
+```{r}
+en_nombre <- function(x) as.integer(factor(x, levels = niveaux))
+
+a <- en_nombre(humains$niveau)
+b <- en_nombre(humains$dialang)
+
+mean(a == b)            # accord exact
+mean(abs(a - b) <= 1)   # accord à un niveau près
+mean(b - a)             # biais : dialang est-il plus sévère ou plus généreux ?
+```
+
+L'accord exact n'est que de 0,375 : les deux notations humaines donnent
+le même niveau un peu plus d'une fois sur trois. Mais elles ne s'écartent
+de plus d'un niveau que dans 14 % des cas. Retenez ces deux chiffres :
+ils donnent l'ordre de grandeur de ce que l'on peut attendre d'un modèle.
+
+L'accord exact ne tient compte ni de la gravité des désaccords (A2 pour
+B1 n'est pas A2 pour C1), ni de l'accord que l'on obtiendrait par hasard
+quand deux niveaux concentrent la majorité des textes. Le **kappa
+pondéré quadratique** corrige les deux : il vaut 1 pour un accord
+parfait et 0 pour un accord qui ne dépasse pas le hasard, et il pénalise
+un écart de deux niveaux quatre fois plus qu'un écart d'un niveau.
+
+```{r}
+kappa_pondere <- function(x, y) {
+  x <- en_nombre(x)
+  y <- en_nombre(y)
+  k <- length(niveaux)
+  # proportions observées pour chaque couple de niveaux
+  observe <- table(factor(x, 1:k), factor(y, 1:k)) / length(x)
+  # proportions attendues si les deux notations étaient indépendantes
+  attendu <- outer(rowSums(observe), colSums(observe))
+  # poids : le carré de l'écart entre les deux niveaux
+  poids <- outer(1:k, 1:k, function(i, j) (i - j)^2)
+  1 - sum(poids * observe) / sum(poids * attendu)
+}
+
+kappa_pondere(humains$niveau, humains$dialang)
+```
+
+Le kappa pondéré entre les experts et le test Dialang vaut 0,48. Ce sera
+notre point de comparaison humain.
+
+**À vous.** Calculez les mêmes mesures entre `niveau` et `voc` (le niveau
+attribué par les experts pour le vocabulaire). Pourquoi l'accord est-il
+plus élevé ?
+
+```{r}
+
+```
+
+**À vous.** Quel est le kappa pondéré entre `niveau` et un « modèle » qui
+répond toujours `B1` ? (Indice : `rep("B1", nrow(celva))`.)
+
+```{r}
+
+```
+
+## 6. Les consignes : un plan factoriel
+
+Corsi et al. ne testent pas une consigne mais 27, construites en croisant
+trois propriétés. Nous en reprenons deux, pour obtenir 2 × 3 = 6
+consignes.
+
+**A. Précision des critères**
+
+- `A1` : aucun critère, seulement le nom des niveaux ;
+- `A2` : une description condensée de chaque niveau.
+
+**B. Calibration**
+
+- `B1` : aucune ;
+- `B2` : on donne au modèle la répartition des niveaux observée dans un
+  échantillon de calibration ;
+- `B3` : la même chose, plus une phrase qui lui demande de ne pas
+  resserrer ses notes vers le milieu de l'échelle.
+
+L'intérêt d'un plan factoriel est de pouvoir séparer l'effet de chaque
+propriété : en comparant les consignes deux à deux, on voit ce que change
+l'ajout des critères, à calibration égale, et inversement. Le fichier des
+consignes a la même forme qu'aux blocs 3 et 4, avec deux colonnes de plus
+pour les facteurs.
+
+```{r}
+consignes <- as_tibble(fromJSON("donnees/bloc5_consignes.json"))
+select(consignes, consigne, A, B)
+```
+
+Voici la consigne la plus complète, `A2-B3`, qui réunit les critères, la
+répartition des niveaux et la mise en garde.
+
+```{r}
+cat(consignes$systeme[consignes$consigne == "A2-B3"])
+```
+
+La répartition donnée au modèle dans `B2` et `B3` vient des 200 textes de
+`calibration`. Vérifiez-le.
+
+```{r}
+celva |>
+  filter(partie == "calibration") |>
+  count(niveau) |>
+  mutate(pct = round(100 * n / sum(n)))
+```
+
+Question pour la discussion : pourquoi calculer cette répartition sur
+des textes différents de ceux qui servent à évaluer le modèle ?
+
+## 7. Interroger le modèle
+
+Nous prenons les dix premiers textes de la partie `test` et la consigne
+la plus simple, `A1-B1`. La démarche est celle des blocs 3 et 4 : une
+conversation de départ avec la consigne système, les questions obtenues
+en insérant chaque texte dans le gabarit, puis `parallel_chat_text()`.
+**[modèle]**
+
+```{r, eval=ollama_ok}
+dix <- celva |>
+  filter(partie == "test") |>
+  slice(1:10)
+
+conv <- chat_openai_compatible(
+  base_url = adresse,
+  model = modele,
+  system_prompt = consignes$systeme[1],
+  params = params(temperature = 0, seed = 1, reasoning_effort = "none")
+)
+
+questions <- stri_replace_all_fixed(consignes$utilisateur[1], "{texte}", dix$texte)
+
+duree <- system.time(
+  reponses_dix <- parallel_chat_text(conv, as.list(questions), max_active = 1)
+)[["elapsed"]]
+
+dix_rep <- mutate(dix, reponse = reponses_dix)
+select(dix_rep, id, niveau, reponse)
+```
+
+Comparez les colonnes `niveau` et `reponse`. Le modèle utilise-t-il
+toute l'échelle ?
+
+```{r, eval=ollama_ok}
+duree / 10   # en secondes par texte
+```
+
+Jusqu'ici, nous avons nettoyé les réponses après coup. On peut aussi
+imposer au modèle le format de sa réponse : c'est la **sortie
+structurée**, vue au bloc 1. On déclare que la réponse doit être l'un des
+six niveaux, et le modèle ne peut rien produire d'autre. **[modèle]**
+
+```{r, eval=ollama_ok}
+conv$chat_structured(
+  questions[1],
+  type = type_object(prediction = type_enum(niveaux))
+)
+```
+
+Pour les dix textes à la fois, on utilise `parallel_chat_structured()`,
+comme au bloc 2. Le résultat est un tableau, sans nettoyage à faire. On
+vide d'abord la conversation, comme au bloc 1 : sinon l'essai précédent
+serait transmis avec chacune des dix questions. **[modèle]**
+
+```{r, eval=ollama_ok}
+conv$set_turns(list())
+
+dix_struct <- parallel_chat_structured(
+  conv,
+  as.list(questions),
+  type = type_object(prediction = type_enum(niveaux)),
+  include_tokens = TRUE,
+  max_active = 1
+)
+
+bind_cols(select(dix, id, niveau), dix_struct)
+```
+
+Le nombre de tokens lus par le modèle est la somme de `input_tokens` et
+de `cached_input_tokens` : Ollama garde en mémoire le début d'une question
+qu'il a déjà lue (ici la consigne système, et souvent le texte, lu une
+première fois juste au-dessus) et le compte à part. Comparez cette somme,
+`output_tokens` et la durée par texte avec les blocs précédents : ici, la
+question est longue et la réponse très courte.
+
+**À vous.** Demandez au modèle, par la sortie structurée, un niveau *et*
+une justification en une phrase : ajoutez `justification = type_string()`
+dans `type_object()`.
+
+```{r}
+
+```
+
+## 8. Les résultats complets
+
+Les réponses pré-calculées pour les 400 textes de test : deux modèles et
+six consignes, plus trois tirages à température 1 pour `qwen3:8b` avec la
+consigne `A2-B1`.
+
+```{r}
+reponses <- read_csv("donnees/bloc5_reponses.csv", show_col_types = FALSE)
+count(reponses, modele, consigne, temperature, graine)
+```
+
+Ces réponses ont été obtenues en texte libre, sans sortie structurée. Il
+faut donc en extraire le niveau : l'expression régulière `[ABC][12]`
+désigne une lettre parmi A, B et C suivie du chiffre 1 ou 2. Nous
+joignons ensuite les informations du corpus, puis nous comptons les
+prédictions.
+
+```{r}
+reponses <- reponses |>
+  mutate(prediction = stri_extract_first_regex(reponse, "[ABC][12]")) |>
+  left_join(select(celva, id, niveau, voc, dialang, domaine, n_mots), by = "id")
+
+count(reponses, prediction)
+```
+
+Le résultat est frappant. Sur 6 000 réponses, presque toutes sont B1 ou
+B2 ; les quatre autres niveaux réunis n'apparaissent qu'une trentaine de
+fois, alors que les experts ont donné A1 ou A2 à plus d'un tiers des
+textes. Avant même de calculer un accord, nous savons que le modèle
+n'utilise qu'une petite partie de l'échelle.
+
+**À vous.** Y a-t-il des réponses sans niveau reconnaissable ? Affichez-les.
+
+```{r}
+
+```
+
+## 9. Mesurer
+
+Nous gardons les séries principales, à température 0, et nous calculons
+pour chaque modèle et chaque consigne les quatre mesures de la section
+5 : l'accord exact, l'accord à un niveau près, le biais (positif si le
+modèle note plus haut que les experts) et le kappa pondéré.
+
+```{r}
+principal <- filter(reponses, temperature == 0, !is.na(prediction))
+
+mesures <- principal |>
+  group_by(modele, consigne) |>
+  summarise(
+    exact = mean(prediction == niveau),
+    a_un_pres = mean(abs(en_nombre(prediction) - en_nombre(niveau)) <= 1),
+    biais = mean(en_nombre(prediction) - en_nombre(niveau)),
+    kappa = kappa_pondere(niveau, prediction),
+    .groups = "drop"
+  )
+mesures
+```
+
+L'accord exact va de 0,22 à 0,38, et le kappa de 0 à 0,30. Le plus petit
+modèle a un biais d'environ un niveau entier : il surnote
+systématiquement. Pour `qwen3:8b`, la description des niveaux (facteur
+A2) fait passer le kappa de presque rien à 0,2 ou 0,3 ; pour
+`qwen3:4b-instruct`, elle le fait au contraire tomber à zéro.
+
+Pour situer ces chiffres, deux points de comparaison, calculés sur les
+mêmes 400 textes : répondre toujours le niveau le plus fréquent, et
+l'accord entre les experts et le test Dialang (section 5).
+
+```{r}
+test <- filter(celva, partie == "test")
+
+mean(test$niveau == "B1")
+
+test_dialang <- filter(test, !is.na(dialang))
+mean(test_dialang$niveau == test_dialang$dialang)
+kappa_pondere(test_dialang$niveau, test_dialang$dialang)
+```
+
+Répondre toujours B1 donne un accord exact de 0,32 : c'est autant ou
+mieux que neuf de nos douze séries. Et le meilleur kappa du modèle,
+0,30, reste loin de celui des deux notations humaines, 0,48. L'accord
+exact est donc ici une mesure trompeuse, et c'est le kappa qu'il faut
+regarder. Le graphique suivant le représente pour chaque consigne, en
+séparant les deux facteurs grâce à `separate()`, qui coupe le nom de la
+consigne en deux colonnes.
+
+```{r, fig.width=7, fig.height=3.5}
+mesures |>
+  separate(consigne, c("A", "B"), sep = "-", remove = FALSE) |>
+  ggplot(aes(B, kappa, color = A, group = A)) +
+  geom_line() +
+  geom_point(size = 2.5) +
+  facet_wrap(~modele) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  coord_cartesian(ylim = c(-0.05, 0.6)) +
+  labs(x = "Calibration", y = "Kappa pondéré", color = "Critères") +
+  theme_minimal()
+```
+
+Questions pour la discussion :
+
+- Le modèle fait-il mieux que la référence « toujours B1 » ? Selon quelle
+  mesure ?
+- Est-il plus ou moins d'accord avec les experts que ne l'est le test
+  Dialang ?
+- La meilleure consigne est-elle la même pour les deux modèles ? Corsi et
+  al. concluent qu'aucune consigne n'est la meilleure partout : est-ce le
+  cas ici ?
+
+## 10. La compression vers le centre
+
+Regardons une série en détail : `qwen3:8b` avec la consigne `A2-B1`,
+l'une des meilleures. Le tableau croisé se lit comme celui de la
+section 5.
+
+```{r}
+une <- filter(principal, modele == "qwen3:8b", consigne == "A2-B1")
+
+table(experts = factor(une$niveau, niveaux), modele = factor(une$prediction, niveaux))
+```
+
+Les colonnes A1, C1 et C2 sont vides, et la colonne A2 presque. Le modèle
+répond B1 à 339 textes sur 400, y compris aux 37 textes que les experts
+ont classés A1 ; il ne s'en écarte que pour donner B2 aux textes les
+meilleurs. Le graphique suivant compare les deux distributions.
+
+```{r, fig.width=6, fig.height=3}
+bind_rows(
+  une |> count(niveau) |> mutate(source = "experts"),
+  une |> count(niveau = prediction) |> mutate(source = "modèle")
+) |>
+  ggplot(aes(niveau, n, fill = source)) +
+  geom_col(position = "dodge") +
+  theme_minimal()
+```
+
+Corsi et al. observent que les modèles surnotent les copies faibles et
+sous-notent les copies fortes : ils resserrent leurs notes vers le milieu
+de l'échelle. Nous retrouvons ce résultat sous une forme extrême. Le
+modèle ne resserre pas l'échelle, il l'ignore presque entièrement.
+
+Questions pour la discussion :
+
+- Les six consignes de la section 6 changent-elles ce comportement ? La
+  phrase ajoutée dans `B3`, qui demande au modèle d'utiliser toute
+  l'échelle, a-t-elle l'effet voulu ?
+- Faut-il en conclure que le modèle ne fait aucune différence entre un
+  texte faible et un texte fort ? Que faudrait-il regarder pour le
+  savoir ?
+
+## 11. Noter par critères
+
+Jusqu'ici, nous avons demandé au modèle une seule chose : un niveau, sans
+explication. Un examinateur humain ne travaille pas ainsi. Il regarde
+séparément le vocabulaire, la grammaire, la construction du texte, puis
+il en tire un niveau d'ensemble. La sortie structurée permet de demander
+la même démarche au modèle : nous déclarons quatre champs, trois critères
+puis le niveau global, chacun pris parmi les six niveaux. L'ordre des
+champs compte, car le modèle les remplit dans l'ordre où ils sont
+déclarés : il doit donc se prononcer sur chaque critère avant de donner
+le niveau.
+
+```{r}
+type_criteres <- type_object(
+  vocabulaire = type_enum(niveaux, "CEFR level of the vocabulary range and control"),
+  grammaire = type_enum(niveaux, "CEFR level of the grammatical range and accuracy"),
+  coherence = type_enum(niveaux, "CEFR level of the coherence and cohesion"),
+  niveau = type_enum(niveaux, "Overall CEFR level of the text")
+)
+```
+
+Pour la consigne système, nous reprenons `A2-B1`, celle qui décrit les
+niveaux, en retirant sa dernière phrase : elle demandait de répondre par
+le niveau seul, ce qui n'a plus de sens ici.
+
+```{r}
+consigne_criteres <- consignes$systeme[consignes$consigne == "A2-B1"] |>
+  stri_replace_all_fixed("Answer with the level only, with no explanation.", "") |>
+  stri_trim_both()
+```
+
+Essayons sur les dix textes de la section 7. **[modèle]**
+
+```{r, eval=ollama_ok}
+conv_criteres <- chat_openai_compatible(
+  base_url = adresse,
+  model = modele,
+  system_prompt = consigne_criteres,
+  params = params(temperature = 0, seed = 1, reasoning_effort = "none")
+)
+
+dix_criteres <- parallel_chat_structured(
+  conv_criteres,
+  as.list(questions),
+  type = type_criteres,
+  max_active = 1
+)
+
+bind_cols(select(dix, id, niveau_experts = niveau), dix_criteres)
+```
+
+Le fichier suivant contient le résultat pour les 400 textes de test et
+les deux modèles. Nous renommons la colonne `niveau`, qui est ici la
+réponse du modèle, pour ne pas la confondre avec le niveau des experts
+que nous joignons ensuite.
+
+```{r}
+criteres <- read_csv("donnees/bloc5_criteres.csv", show_col_types = FALSE) |>
+  rename(prediction = niveau) |>
+  left_join(select(celva, id, niveau, dialang, n_mots), by = "id")
+
+criteres |>
+  group_by(modele) |>
+  summarise(
+    exact = mean(prediction == niveau),
+    a_un_pres = mean(abs(en_nombre(prediction) - en_nombre(niveau)) <= 1),
+    kappa = kappa_pondere(niveau, prediction)
+  )
+```
+
+Pour `qwen3:8b`, le kappa passe à 0,41, contre 0,30 au mieux avec les six
+consignes précédentes. C'est un progrès, mais le niveau global reste
+enfermé dans les mêmes deux cases.
+
+```{r}
+count(criteres, modele, prediction) |>
+  pivot_wider(names_from = prediction, values_from = n, values_fill = 0)
+```
+
+## 12. Classer plutôt que noter
+
+Les trois critères nous donnent pourtant plus d'information qu'un niveau
+seul. Additionnons-les, après les avoir convertis en nombres : nous
+obtenons un score, de 3 (trois fois A1) à 18 (trois fois C2). Ce score
+n'est pas un niveau ; c'est une façon de ranger les textes du plus faible
+au plus fort, selon le modèle.
+
+```{r}
+criteres <- criteres |>
+  mutate(score = en_nombre(vocabulaire) + en_nombre(grammaire) + en_nombre(coherence))
+
+count(criteres, modele, score) |>
+  pivot_wider(names_from = score, values_from = n, values_fill = 0, names_sort = TRUE)
+```
+
+Le score de `qwen3:8b` prend six valeurs, de 7 à 12 : c'est peu, mais
+c'est déjà trois fois plus que les deux niveaux de tout à l'heure. Celui
+de `qwen3:4b-instruct` vaut 9 ou 12 pour presque tous les textes : ce
+modèle donne en pratique le même niveau aux trois critères.
+
+Ce score suit-il le jugement des experts ? Calculons sa moyenne pour
+chaque niveau attribué par les experts.
+
+```{r}
+criteres |>
+  group_by(modele, niveau) |>
+  summarise(score = mean(score), .groups = "drop") |>
+  pivot_wider(names_from = niveau, values_from = score)
+```
+
+Pour `qwen3:8b`, le score moyen augmente à chaque niveau, de 8 pour les
+textes A1 à près de 12 pour les textes C2. Le modèle distingue donc bien
+les textes faibles des textes forts. Ce qu'il ne sait pas faire, c'est
+poser ces différences au bon endroit de l'échelle : pour lui, un texte A1
+est « un peu en dessous de B1 ».
+
+Pour mesurer un accord sur l'ordre, sans tenir compte de l'échelle, on
+utilise la **corrélation de Spearman**. Elle compare les rangs : elle
+vaut 1 si les deux notations rangent les textes exactement dans le même
+ordre, et 0 s'il n'y a aucun lien entre les deux ordres.
+
+```{r}
+criteres |>
+  group_by(modele) |>
+  summarise(spearman = cor(score, en_nombre(niveau), method = "spearman"))
+```
+
+Et, pour comparaison, la même mesure entre les experts et le test
+Dialang, sur les textes de test pour lesquels il existe.
+
+```{r}
+cor(en_nombre(test_dialang$niveau), en_nombre(test_dialang$dialang), method = "spearman")
+```
+
+Le score de `qwen3:8b` est plus proche de l'ordre des experts (0,66) que
+ne l'est le test Dialang (0,46). Le plus petit modèle fait un peu moins
+bien que Dialang (0,41). Autrement dit, le modèle de 8 milliards de
+paramètres, celui-là même qui répondait B1 à presque tous les textes,
+les classe aussi bien que deux mesures humaines s'accordent entre elles.
+
+## 13. Calibrer
+
+Il reste à transformer ce classement en niveaux. C'est ici que sert le
+jeu de calibration mis de côté à la section 2. Nous savons, grâce à lui,
+comment les experts répartissent les textes de cette population : environ
+5 % de A1, 36 % de A2, 36 % de B1, et ainsi de suite. L'idée est simple :
+ranger les textes de test selon le score du modèle, puis donner A1 aux
+5 % les plus faibles, A2 aux 36 % suivants, et continuer jusqu'en haut de
+l'échelle.
+
+Commençons par les proportions cumulées dans le jeu de calibration.
+
+```{r}
+proportions <- celva |>
+  filter(partie == "calibration") |>
+  count(niveau) |>
+  mutate(cumul = cumsum(n) / sum(n))
+proportions
+```
+
+La fonction suivante fait le reste. Elle calcule la position de chaque
+texte dans le classement, entre 0 et 1 (`rank()` donne le même rang moyen
+aux textes de même score), puis `cut()` découpe cet intervalle aux
+proportions cumulées et donne à chaque morceau le nom d'un niveau.
+
+```{r}
+calibrer <- function(score) {
+  position <- (rank(score) - 0.5) / length(score)
+  as.character(cut(position, breaks = c(0, proportions$cumul), labels = niveaux))
+}
+
+criteres <- criteres |>
+  group_by(modele) |>
+  mutate(calibre = calibrer(score)) |>
+  ungroup()
+```
+
+Notez ce que cette fonction n'utilise pas : elle ne regarde jamais le
+niveau que les experts ont donné aux textes de test. Elle ne se sert que
+du score du modèle et de la répartition observée sur d'autres textes.
+Mesurons maintenant l'accord entre ces niveaux calibrés et les experts.
+
+```{r}
+criteres |>
+  group_by(modele) |>
+  summarise(
+    exact = mean(calibre == niveau),
+    a_un_pres = mean(abs(en_nombre(calibre) - en_nombre(niveau)) <= 1),
+    biais = mean(en_nombre(calibre) - en_nombre(niveau)),
+    kappa = kappa_pondere(niveau, calibre)
+  )
+```
+
+Pour `qwen3:8b`, l'accord exact monte à 0,45, l'accord à un niveau près à
+0,92, et le kappa pondéré à 0,63. Rappelons les points de comparaison :
+0,30 pour la meilleure des six consignes de la section 9, et 0,48 entre
+les experts et le test Dialang. Voici le tableau croisé, à comparer avec
+celui de la section 10.
+
+```{r}
+une_calibree <- filter(criteres, modele == "qwen3:8b")
+
+table(experts = factor(une_calibree$niveau, niveaux), modele = factor(une_calibree$calibre, niveaux))
+```
+
+Les effectifs sont maintenant répartis le long de la diagonale, de A1 à
+B2. Les niveaux C1 et C2 restent hors d'atteinte : le score ne prend que
+six valeurs, et les textes les mieux notés par le modèle sont trop
+nombreux à égalité pour que l'on puisse en détacher les meilleurs.
+
+Sur les seuls textes qui ont un niveau Dialang, la comparaison est
+directe.
+
+```{r}
+avec_dialang <- filter(une_calibree, !is.na(dialang))
+
+kappa_pondere(avec_dialang$niveau, avec_dialang$calibre)
+kappa_pondere(avec_dialang$niveau, avec_dialang$dialang)
+```
+
+Sur les mêmes textes, le modèle calibré est plus proche des experts que
+ne l'est le test Dialang. Le résultat ne vaut pas pour le plus petit
+modèle : son score, presque réduit à deux valeurs, ne classe pas assez
+finement, et la calibration ne peut rien y ajouter.
+
+Questions pour la discussion :
+
+- Nous sommes partis d'un kappa proche de 0,3 pour arriver à 0,63, avec
+  le même modèle et les mêmes textes. Qu'est-ce qui a changé : ce que le
+  modèle « sait », ou la question que nous lui posons ?
+- La calibration suppose que les textes à noter ressemblent à ceux du jeu
+  de calibration. Que se passerait-il avec une classe de niveau très
+  différent ? Et si l'on n'avait qu'un seul texte à noter ?
+- Un kappa de 0,63 suffit-il pour confier la notation à un modèle ?
+  Regardez la ligne B1 du tableau croisé.
+- Le plus petit modèle échoue là où le plus grand réussit. Que
+  faudrait-il vérifier avant de dire que « les petits modèles savent
+  classer des textes par niveau » ?
+
+## 14. Exercices
+
+**14.1 Effets principaux.** Calculez le kappa moyen pour chaque niveau du
+facteur A, puis pour chaque niveau du facteur B, séparément pour les deux
+modèles. Quel facteur compte le plus ?
+
+```{r}
+
+```
+
+**14.2 Stabilité.** Pour les trois tirages à température 1, calculez la
+proportion de textes qui reçoivent le même niveau dans les trois tirages,
+puis le kappa pondéré entre le tirage 1 et le tirage 2. Le modèle est-il
+plus d'accord avec lui-même qu'avec les experts ?
+
+```{r}
+
+```
+
+**14.3 Compter les mots.** Nous avons vu à la section 3 que les textes
+de niveau élevé sont plus longs. Appliquez `calibrer()` à la colonne
+`n_mots`, comme si le nombre de mots était le score d'un modèle, et
+calculez le kappa pondéré. Où ce « modèle » se place-t-il par rapport à
+Dialang, à `qwen3:4b-instruct` et à `qwen3:8b` ? Qu'en concluez-vous sur
+ce qu'il faut toujours comparer à un modèle de langue ?
+
+```{r}
+
+```
+
+**14.4 Une autre référence.** Refaites le tableau `mesures` en prenant
+`voc` (étendue du vocabulaire) à la place de `niveau` comme référence. Le
+modèle est-il plus proche de l'une que de l'autre ?
+
+```{r}
+
+```
+
+**14.5 Lire les grands écarts.** Affichez les textes pour lesquels la
+prédiction s'écarte d'au moins deux niveaux de celui des experts. Lisez-en
+cinq. À qui donnez-vous raison ?
+
+```{r}
+
+```
+
+**14.6 Par domaine.** L'accord entre le modèle et les experts est-il le
+même dans tous les domaines d'études ? Attention aux domaines avec peu de
+textes.
+
+```{r}
+
+```
+
+**14.7 Votre consigne.** Écrivez votre propre consigne système (par
+exemple en français, ou avec deux textes d'exemple tirés de la partie
+`calibration`) et lancez-la sur 40 textes de la partie `test`. Comparez
+aux mêmes 40 textes dans `reponses`. **[modèle]**
+
+```{r}
+
+```
+
+## 15. À retenir
+
+- Un chiffre d'accord n'a de sens qu'à côté de deux autres : celui d'une
+  référence triviale et celui de l'accord entre humains.
+- L'accord dépend du modèle et de la consigne. Une consigne choisie parce
+  qu'elle marche sur vos données de test n'est plus évaluée
+  honnêtement : gardez un jeu de calibration séparé.
+- Un bon accord global peut cacher une erreur systématique. Regardez la
+  distribution des prédictions avant de calculer quoi que ce soit.
+- Un modèle peut être mauvais pour situer un texte sur une échelle et bon
+  pour classer des textes entre eux. Lui demander plusieurs jugements
+  simples, puis régler l'échelle sur un jeu de calibration, a ici doublé
+  l'accord avec les experts, sans changer de modèle.
+- Ce qui vaut pour un modèle ne vaut pas pour un autre, même de la même
+  famille. Une méthode se vérifie sur chaque modèle, et se compare
+  toujours à une référence très simple, comme la longueur du texte.
+- Avec un modèle local, les copies restent sur votre machine. Cela règle
+  la question de la confidentialité, pas celle de la validité.

@@ -1,12 +1,22 @@
 [
   {
-    "consigne": "simple",
-    "systeme": "Tu es morphologue. On te donne un mot et sa langue. Si c'est un mot composé, réécris-le en séparant ses composants par un trait d'union, sans changer, ajouter ni supprimer aucune lettre. Si ce n'est pas un mot composé, réécris-le tel quel. Réponds par le mot seulement, sans explication.",
-    "utilisateur": "Langue : {langue}\nMot : {word}"
+    "consigne": "zero-shot",
+    "systeme": "System Prompt: You are a strict logician. Your task is to determine if a Hypothesis is necessarily true given a Premise.\nIf the Hypothesis MUST be true based only on the Premise, output \"True\".\nIf the Hypothesis is contradicted by the Premise, output \"False\".\nIf the Hypothesis might be true but is not explicitly guaranteed by the Premise, output \"Unknown\".\nDo not use common sense assumptions. Only use the text provided.",
+    "utilisateur": "User Input: Premise: {premise} Hypothesis: {hypothesis}\nPlease respond with ONLY one of the following options: \"True\", \"False\", or \"Unknown\"."
   },
   {
-    "consigne": "exemples",
-    "systeme": "Tu es morphologue. On te donne un mot et sa langue. Si c'est un mot composé, réécris-le en séparant ses composants par un trait d'union, sans changer, ajouter ni supprimer aucune lettre. Si ce n'est pas un mot composé, réécris-le tel quel. Réponds par le mot seulement, sans explication.\n\nExemples :\nLangue : allemand\nMot : Handschuh\nHand-schuh\n\nLangue : allemand\nMot : Arbeitszimmer\nArbeits-zimmer\n\nLangue : allemand\nMot : Fenster\nFenster\n\nLangue : français\nMot : portefeuille\nporte-feuille\n\nLangue : français\nMot : tournesol\ntourne-sol\n\nLangue : français\nMot : maison\nmaison",
-    "utilisateur": "Langue : {langue}\nMot : {word}"
+    "consigne": "dap",
+    "systeme": "System Prompt: You are a strict logician. Your task is to determine if a Hypothesis is necessarily true given a Premise.\nIf the Hypothesis MUST be true based only on the Premise, output \"True\".\nIf the Hypothesis is contradicted by the Premise, output \"False\".\nIf the Hypothesis might be true but is not explicitly guaranteed by the Premise, output \"Unknown\".\n\nImportant Linguistic Rule: Note the distinction between activity and accomplishment verbs.\n- For accomplishments/goal-oriented actions (e.g., \"was building\", \"was writing\"), the progressive form does NOT imply completion.\n- For activities (e.g., \"was running\", \"was singing\"), the process implies the action occurred.\nDo not use common sense assumptions. Only use the text provided.",
+    "utilisateur": "User Input: Premise: {premise} Hypothesis: {hypothesis}\nPlease respond with ONLY one of the following options: \"True\", \"False\", or \"Unknown\"."
+  },
+  {
+    "consigne": "cot",
+    "systeme": "System Prompt: You are a strict logician. Your task is to determine if a Hypothesis is necessarily true given a Premise.\nIf the Hypothesis MUST be true based only on the Premise, output \"True\".\nIf the Hypothesis is contradicted by the Premise, output \"False\".\nIf the Hypothesis might be true but is not explicitly guaranteed by the Premise, output \"Unknown\".\nDo not use common sense assumptions. Only use the text provided.",
+    "utilisateur": "Premise: {premise}\nHypothesis: {hypothesis}\n\nInstruction: First, analyze the temporal status of the event in the premise. Does the action have a defined endpoint? Was it completed? Then, provide your final label (True, False, or Unknown).\n\nOutput Requirement: You must output your response in strict JSON format containing exactly two keys:\n1. \"reasoning\": A string explaining your step-by-step logic.\n2. \"label\": The final judgment (\"True\", \"False\", or \"Unknown\").\n\nDo not include markdown formatting (like ```json). Return ONLY the JSON object.\nExample Format:\n{\n  \"reasoning\": \"The premise describes a process...\",\n  \"label\": \"True\" / \"False\" / \"Unknown\"\n}"
+  },
+  {
+    "consigne": "counterfactual",
+    "systeme": "System Prompt: You are a strict logician. Your task is to determine if a Hypothesis is necessarily true given a Premise.\nIf the Hypothesis MUST be true based only on the Premise, output \"True\".\nIf the Hypothesis is contradicted by the Premise, output \"False\".\nIf the Hypothesis might be true but is not explicitly guaranteed by the Premise, output \"Unknown\".\nDo not use common sense assumptions. Only use the text provided.",
+    "utilisateur": "Premise: {premise}\nHypothesis: {hypothesis}\n\nInstruction: \n1. First, list 3 possible real-world scenarios where the action in the premise occurs but the result in the hypothesis is NOT achieved (e.g., interruptions, failures).\n2. Based on these possibilities, determine if the hypothesis is necessarily true.\n\nOutput Requirement: You must output your response in strict JSON format containing exactly two keys:\n1. \"possible_interruptions\": a list of three strings for 3 possible real-world scenarios.\n2. \"label\": The final judgment (\"True\", \"False\", or \"Unknown\").\n\nDo not include markdown formatting (like ```json). Return ONLY the JSON object.\nExample Format:\n{\n  \"possible_interruptions\": [\"...\"],\n  \"label\": \"True\" / \"False\" / \"Unknown\"\n}"
   }
 ]

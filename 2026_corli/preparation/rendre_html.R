@@ -1,4 +1,4 @@
-# Produit les versions HTML des quatre blocs dans notes/ (liées depuis index.qmd).
+# Produit les versions HTML des cinq blocs dans notes/ (liées depuis index.qmd).
 # À lancer depuis la racine du dépôt, avec Ollama démarré :
 #   Rscript preparation/rendre_html.R
 sortie <- file.path(getwd(), "notes")

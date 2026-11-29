@@ -1,0 +1,740 @@
+---
+title: "Bloc 1 : Point de départ"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
+```
+
+Dans ce bloc d'introduction, nous présentons le package `ellmer`, qui
+permet de dialoguer avec un modèle de langue depuis R. Nous l'utilisons
+avec des modèles qui tournent sur notre propre machine, grâce au logiciel
+Ollama : rien de ce que nous écrivons ne quitte l'ordinateur, et rien
+n'est facturé. Les fonctions sont les mêmes pour un modèle commercial ;
+nous le verrons à la fin du bloc.
+
+Nous avançons pas à pas, en partant de l'échange le plus simple (une
+question, une réponse) pour arriver à ce dont nous aurons besoin dans les
+quatre blocs suivants : poser la même question à des centaines d'items et
+ranger les réponses dans un tableau. À la fin de ce bloc, vous saurez :
+
+- créer une conversation, lui donner une consigne système et lui envoyer
+  un message ;
+- régler la température et la graine aléatoire ;
+- activer ou désactiver le mode « raisonnement » et lire sa trace ;
+- imposer la forme de la réponse avec la sortie structurée ;
+- envoyer une image au modèle ;
+- poser une série de questions en un seul appel ;
+- remplacer le modèle local par un modèle commercial.
+
+## 1. Mise en route
+
+Nous commençons par charger les packages. Le package `tidyverse` regroupe
+les fonctions qui servent à lire, manipuler et visualiser des tableaux
+(`read_csv()`, `filter()`, `mutate()`, `ggplot()`…). Le package `ellmer`
+fournit tout ce qui concerne les modèles de langue. Le package `stringi`
+sert à manipuler des chaînes de caractères. Enfin, nous n'appelons aucune
+fonction du package `magick` nous-mêmes, mais `ellmer` s'en sert pour
+préparer les images avant de les envoyer au modèle (section 6).
+
+```{r}
+library(tidyverse)
+library(ellmer)
+library(stringi)
+library(magick)
+```
+
+Ollama est un programme qui tourne en arrière-plan sur votre machine. Il
+garde les modèles sur le disque, les charge en mémoire quand on en a
+besoin, et répond aux questions qu'on lui envoie à une adresse locale. Le
+package `ellmer` ne contient donc aucun modèle : il se contente d'envoyer
+des messages à Ollama et de lire ses réponses.
+
+Pour que deux programmes se comprennent, il leur faut un format commun.
+Celui qu'OpenAI a défini pour ses propres modèles est devenu, de fait, le
+format que presque tous les serveurs de modèles savent parler : Ollama,
+mais aussi llama.cpp, LM Studio, vLLM, et la plupart des serveurs de
+calcul des universités. Ollama le propose à l'adresse ci-dessous, qui se
+termine par `/v1`. Nous utilisons ce format dans toute la formation : le
+code que vous écrirez aujourd'hui fonctionnera avec n'importe lequel de
+ces serveurs, en changeant seulement cette adresse.
+
+Si Ollama ne fonctionne pas sur votre machine, un serveur de secours
+répond au même format. Enlevez alors le `#` des deux dernières lignes et
+collez, entre les guillemets de `JETON`, le jeton communiqué ce matin.
+La fonction `sprintf()` l'insère dans l'adresse, à la place de `%s`.
+
+```{r}
+adresse <- "http://localhost:11434/v1"
+# JETON <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", JETON)
+```
+
+Le code suivant vérifie que le serveur répond et liste les modèles
+installés. Ce format prévoit une clé d'accès ; Ollama n'en demande pas,
+mais la fonction en attend une, et nous lui donnons un mot quelconque.
+
+```{r}
+models_openai(base_url = adresse, credentials = function() "ollama")
+```
+
+Le tableau contient une ligne par modèle. Vous devez y trouver `qwen3:8b`
+(ou `qwen3:4b-instruct`, plus petit, pour une machine moins puissante) et,
+pour la section sur les images, `qwen3-vl:8b`. Le nom d'un modèle se lit
+en deux parties : la famille (`qwen3`), puis sa taille (`8b`, pour
+8 milliards de paramètres). Si un modèle manque, téléchargez-le depuis un
+terminal avec `ollama pull qwen3:8b`. Si la fonction renvoie une erreur,
+c'est qu'Ollama n'est pas démarré.
+
+## 2. Un premier dialogue
+
+Dans `ellmer`, tout passe par un objet que nous appellerons une
+**conversation**. La fonction `chat_openai_compatible()` en crée une,
+auprès de n'importe quel serveur qui parle le format décrit plus haut.
+Elle ne pose encore aucune question : elle note seulement à quel modèle
+nous voulons parler, et avec quels réglages. Nous lui donnons ici trois
+arguments :
+
+- `base_url` : l'adresse du serveur, que nous venons de ranger dans
+  l'objet `adresse` ;
+- `model` : le nom du modèle, tel qu'il apparaît dans le tableau
+  ci-dessus ;
+- `system_prompt` : la **consigne système** (*system prompt*), un texte
+  placé avant la conversation, qui fixe le rôle ou le ton du modèle. Les
+  agents conversationnels commerciaux en ont tous une, souvent très
+  longue ; vous pouvez en lire quelques-unes
+  [ici](https://github.com/asgeirtj/system_prompts_leaks).
+
+```{r}
+conv <- chat_openai_compatible(
+  base_url = adresse,
+  system_prompt = "Vous êtes assistant de recherche.",
+  model = "qwen3:8b"
+)
+```
+
+Affichons l'objet. Pour l'instant, la conversation ne contient que la
+consigne système.
+
+```{r}
+conv
+```
+
+Pour envoyer un message, nous utilisons la méthode `$chat()`. Le symbole
+`$` signifie que la fonction `chat()` appartient à l'objet `conv` : elle
+agit sur cette conversation-là et pas sur une autre. Elle envoie notre
+message, attend la réponse du modèle et la renvoie sous la forme d'une
+chaîne de caractères. La première question est toujours un peu plus
+lente : Ollama doit d'abord charger le modèle en mémoire.
+
+```{r}
+conv$chat("Qui a écrit Les Pensées environ l'année 1670 ?")
+```
+
+Notez que nous n'avons pas eu besoin d'enregistrer la réponse : l'objet
+`conv` a été modifié par l'appel. Il garde la mémoire de la conversation,
+si bien que la question suivante, qui n'a de sens que grâce à la
+précédente, reçoit bien une réponse.
+
+```{r}
+conv$chat("Il est français ?")
+```
+
+Cette mémoire n'est pas dans le modèle. Un modèle de langue ne se souvient
+de rien d'un appel à l'autre : c'est `ellmer` qui, à chaque nouveau
+message, renvoie toute la conversation depuis le début. Affichons de
+nouveau l'objet pour le voir.
+
+```{r}
+conv
+```
+
+Chaque échange s'appelle un **tour** (*turn*) : la consigne système, puis
+en alternance un tour de l'utilisateur et un tour de l'assistant. À côté
+de chaque tour de l'assistant figure le nombre de *tokens*, les morceaux
+de mots que le modèle lit et produit (nous y reviendrons au bloc 4). Le
+nombre de tokens lus augmente à chaque tour, puisque toute la
+conversation est renvoyée à chaque fois : une longue conversation coûte
+donc de plus en plus cher, en temps pour un modèle local et en argent
+pour un modèle commercial.
+
+La méthode `$last_turn()` renvoie le dernier tour, celui de la dernière
+réponse. Son champ `@json` contient la réponse brute d'Ollama, avant
+qu'`ellmer` ne la mette en forme. C'est là qu'il faut regarder quand on
+veut savoir ce qui a réellement été échangé.
+
+```{r}
+conv$last_turn()@json
+```
+
+Enfin, `$set_turns(list())` remplace les tours de la conversation par
+une liste vide. La consigne système et les réglages sont conservés, mais
+le modèle n'a plus aucune trace des deux questions précédentes. Nous nous
+en servirons chaque fois que nous voudrons poser une question
+indépendante des autres.
+
+```{r}
+conv$set_turns(list())
+```
+
+**À vous.** Créez une nouvelle conversation avec une consigne système de
+votre choix et posez la même question. Qu'est-ce qui change ?
+
+```{r}
+
+```
+
+## 3. Température et graine
+
+Un modèle de langue ne produit pas un texte : il produit, à chaque pas, une
+distribution de probabilité sur le *token* suivant, puis on tire au sort.
+Deux paramètres contrôlent ce tirage :
+
+- la **température** : à 0, on prend toujours le token le plus probable ;
+  plus elle est élevée, plus les réponses varient ;
+- la **graine** (*seed*) : elle fixe le tirage au sort, pour pouvoir le
+  refaire à l'identique.
+
+Ces réglages se donnent à la création de la conversation, dans l'argument
+`params`, à l'aide de la fonction `params()`. Nous y ajoutons
+`reasoning_effort = "none"`, qui sera expliqué dans la section suivante.
+
+Posons trois fois la même question avec une température de 1 et trois
+graines différentes. Comme nous créons une nouvelle conversation à chaque
+passage dans la boucle, les trois questions sont indépendantes.
+
+```{r}
+question <- "Propose un seul mot français qui rime avec « linguistique ». Réponds par ce mot seulement."
+
+for (g in 1:3) {
+  conv_g <- chat_openai_compatible(
+    base_url = adresse,
+    model = "qwen3:8b",
+    params = params(temperature = 1, seed = g, reasoning_effort = "none")
+  )
+  print(conv_g$chat(question))
+}
+```
+
+Avec une température de 1, les trois réponses ont toutes les chances
+d'être différentes. Relancez le bloc : avec les mêmes graines, vous
+devriez retrouver les mêmes trois réponses.
+
+**À vous.** Refaites la même boucle avec `temperature = 0`. Les trois
+graines donnent-elles encore des réponses différentes ?
+
+```{r}
+
+```
+
+Le fichier ci-dessous contient le résultat de la même expérience pour
+cinq graines et deux températures, calculé avant la formation. Dans les
+blocs suivants, nous procéderons souvent ainsi : quelques appels au modèle
+pour comprendre ce que l'on fait, puis la lecture d'un fichier de
+résultats déjà calculés, pour ne pas attendre.
+
+```{r}
+variabilite <- read_csv("donnees/bloc1_variabilite.csv", show_col_types = FALSE)
+select(variabilite, temperature, graine, reponse)
+```
+
+Questions pour la discussion :
+
+- Les réponses sont-elles des mots du français ?
+- Pour répliquer une expérience publiée, quelle température choisir ? Que
+  faut-il noter d'autre pour que quelqu'un puisse refaire votre expérience ?
+
+Dans tous les blocs suivants, sauf mention contraire, nous fixons la
+température à 0 et la graine à 1.
+
+## 4. Le mode « raisonnement »
+
+Qwen3 peut « réfléchir » avant de répondre : il écrit d'abord un brouillon,
+que l'on appelle la trace du raisonnement, puis sa réponse. Ce brouillon
+n'a rien de mystérieux : c'est du texte, produit token après token comme
+le reste, mais que l'interface sépare de la réponse. Par défaut ce mode
+est activé. On le désactive avec `reasoning_effort = "none"`.
+
+Posons d'abord une question avec le raisonnement activé. Elle est tirée
+du thème du bloc 3 : une action en cours qui est interrompue a-t-elle eu
+lieu ?
+
+```{r}
+conv_r <- chat_openai_compatible(
+  base_url = adresse,
+  model = "qwen3:8b",
+  params = params(temperature = 0, seed = 1)
+)
+conv_r$chat("Marie était en train de traverser la rue quand un bus l'a renversée. Marie a-t-elle traversé la rue ? Réponds par oui ou par non.")
+```
+
+La méthode `$chat()` ne renvoie que la réponse. La trace est rangée dans
+le dernier tour de la conversation, à côté de la réponse : le champ
+`@contents` est une liste dont le premier élément est la trace
+(`ContentThinking`) et le second la réponse (`ContentText`). Le tour
+contient aussi le nombre de tokens lus (`input`) et produits (`output`),
+et la durée de la réponse en secondes.
+
+```{r}
+tour <- conv_r$last_turn()
+tour@contents
+tour@tokens
+tour@duration
+```
+La trace est un long texte. La fonction `cat()` l'affiche avec ses sauts
+de ligne, ce qui la rend plus facile à lire.
+
+```{r}
+cat(tour@contents[[1]]@thinking)
+```
+
+Posons maintenant la même question sans raisonnement. Tout le reste est
+identique : même modèle, même température, même graine.
+
+```{r}
+conv_nr <- chat_openai_compatible(
+  base_url = adresse,
+  model = "qwen3:8b",
+  params = params(temperature = 0, seed = 1, reasoning_effort = "none")
+)
+conv_nr$chat("Marie était en train de traverser la rue quand un bus l'a renversée. Marie a-t-elle traversé la rue ? Réponds par oui ou par non.")
+conv_nr$last_turn()@tokens
+conv_nr$last_turn()@duration
+```
+
+Questions pour la discussion :
+
+- La réponse est-elle la même dans les deux cas ? Et la vôtre ?
+- Combien de tokens le modèle a-t-il produits dans chaque cas ? Qu'est-ce
+  que cela implique si l'on veut poser 400 questions ?
+- Dans quelle langue le modèle « réfléchit »-il ?
+
+Le raisonnement a un coût : tous les tokens de la trace sont produits un
+par un avant le premier mot de la réponse. Pour une question, la
+différence se compte en secondes ; pour un jeu de test de plusieurs
+centaines d'items, en dizaines de minutes. C'est pourquoi nous le
+désactivons dans la plupart des expériences des blocs suivants, et
+mesurons à part ce qu'il apporte.
+
+## 5. La sortie structurée
+
+Jusqu'ici, le modèle nous a répondu par du texte libre. C'est commode
+pour lire, beaucoup moins pour compter : si l'on pose la même question à
+400 items, il faut ensuite retrouver l'information utile dans 400
+réponses rédigées chacune à sa façon. La **sortie structurée** renverse
+le problème. Nous décrivons à l'avance la forme de la réponse, et le
+modèle est contraint de la respecter.
+
+La méthode `$chat_structured()` s'utilise comme `$chat()`, avec un
+argument de plus, `type`, qui décrit la réponse attendue. La fonction
+`type_object()` déclare un ensemble de champs nommés. Pour chaque champ,
+on indique son type (`type_string()` pour du texte, `type_integer()` pour
+un nombre entier, `type_number()` pour un nombre décimal, `type_boolean()`
+pour vrai ou faux, `type_enum()` pour une valeur prise dans une liste
+fermée) et, entre guillemets, une courte description. Cette description
+n'est pas un commentaire pour nous : elle est envoyée au modèle, et lui
+sert de consigne pour remplir le champ.
+
+Dans l'exemple suivant, nous demandons au modèle de retrouver quatre
+informations dans une phrase de Wikipédia.
+
+```{r}
+res <- conv$chat_structured(
+  "Extrait l'information de ce texte libre : Blaise Pascal, né le 19 juin 1623 à Clairmont (devenu Clermont-Ferrand) en Auvergne et mort le 19 août 1662 à Paris, est un polymathe : mathématicien, physicien, inventeur, philosophe, moraliste et théologien français.",
+  type = type_object(
+    nom = type_string("Nom complet"),
+    an_ne = type_integer("Année de naissance"),
+    an_mort = type_integer("Année de mort"),
+    ou = type_string("Lieu de naissance")
+  )
+)
+res
+```
+
+Le résultat n'est plus un texte mais une liste R, avec un élément par
+champ, chacun du type demandé : les années sont des nombres, avec
+lesquels on peut calculer directement. Une liste de ce genre se
+transforme en tableau d'une ligne avec `as_tibble()`.
+
+```{r}
+as_tibble(res)
+```
+
+La contrainte porte sur la forme, pas sur le fond. Le modèle ne peut pas
+répondre par une phrase, ni mettre un mot là où l'on attend un nombre ;
+mais rien ne garantit que les valeurs soient justes. Ici, par exemple,
+la phrase donne deux noms pour le lieu de naissance : lequel le modèle
+a-t-il retenu ?
+
+**À vous.** Ajoutez un champ `professions` qui contienne toutes les
+professions citées dans la phrase. Vous aurez besoin de
+`type_array(type_string())`, qui déclare une liste de textes.
+
+```{r}
+
+```
+
+## 6. Les images
+
+Certains modèles, dits multimodaux, acceptent des images en plus du
+texte. Le modèle `qwen3:8b` n'en fait pas partie ; nous utilisons donc
+son cousin `qwen3-vl:8b` (*vision-language*). Du côté de R, rien ne
+change : on crée une conversation de la même façon, avec un autre nom de
+modèle.
+
+```{r}
+conv_img <- chat_openai_compatible(
+  base_url = adresse,
+  model = "qwen3-vl:8b"
+)
+```
+
+Nos images sont quatre fiches de conscription américaines de la Première
+Guerre mondiale, remplies à la main en 1917 et 1918 : celles de Louis
+Armstrong, Fred Astaire, Charlie Chaplin et Robert Frost. C'est un cas
+typique de travail d'archive : l'information est structurée (un
+formulaire, toujours le même), mais elle n'existe que sous la forme
+d'une image.
+
+Pour joindre une image à un message, on ajoute `content_image_file()`,
+avec le chemin du fichier, après le texte de la question. C'est à ce
+moment qu'`ellmer` fait appel au package `magick`, pour réduire l'image à
+une taille que le modèle accepte. Nous combinons l'image avec la sortie
+structurée de la section précédente, pour obtenir directement le nom et
+l'année de naissance.
+
+```{r}
+res <- conv_img$chat_structured(
+    "Extrayez les informations de cette fiche de conscription.",
+    content_image_file("../wwi-draft-cards/chaplin.jpg"),
+    type = type_object(
+      nom = type_string("Nom complet de la personne"),
+      annee_naissance = type_integer("Année de naissance (quatre chiffres)")
+    )
+)
+as_tibble(res)
+```
+
+Lire une image demande beaucoup plus de calcul que lire une phrase :
+comptez plusieurs dizaines de secondes par fiche sur un ordinateur
+portable.
+
+Pour traiter toutes les fiches, nous écrivons une boucle. La fonction
+`dir()` donne la liste des fichiers du dossier. Pour chacun, nous vidons
+d'abord la conversation avec `$set_turns(list())` : sans cela, chaque
+fiche serait envoyée avec toutes les précédentes, et le modèle risquerait
+de les confondre. Nous rangeons ensuite chaque réponse dans une liste,
+sous la forme d'un tableau d'une ligne, et `bind_rows()` empile ces
+lignes à la fin.
+
+```{r}
+images <- dir("../wwi-draft-cards")
+
+res <- vector("list", length(images))
+for (j in seq_along(images))
+{
+  conv_img$set_turns(list())
+  res[[j]] <- as_tibble(conv_img$chat_structured(
+      "Extrayez les informations de cette fiche de conscription.",
+      content_image_file(file.path("../wwi-draft-cards/", images[j])),
+      type = type_object(
+        nom = type_string("Nom complet de la personne"),
+        annee_naissance = type_integer("Année de naissance (quatre chiffres)")
+      )
+  ))
+}
+res <- bind_rows(res)
+```
+
+Il reste à regarder le résultat, ici trié par année de naissance.
+
+```{r}
+arrange(res, annee_naissance)
+```
+
+Comparez avec ce que vous savez de ces quatre personnes. Les années sont
+écrites en chiffres bien séparés et sont généralement bien lues ; un nom
+manuscrit est plus difficile, et le modèle propose alors la suite de
+lettres qui lui paraît la plus plausible, sans signaler son hésitation.
+Avec quatre fiches, on vérifie d'un coup d'œil. Avec quatre mille, il
+faudrait tirer un échantillon au hasard, le corriger à la main et mesurer
+le taux d'erreur : c'est exactement la démarche des blocs suivants.
+
+## 7. Plusieurs questions à la fois
+
+La boucle de la section précédente fonctionne, mais elle demande
+plusieurs lignes de code pour une opération que nous répéterons dans tous
+les blocs : poser la même question à une série d'items, sans mémoire d'un
+item à l'autre, et récupérer un tableau. Le package `ellmer` fournit
+trois fonctions pour cela. Toutes prennent une conversation de départ et
+une liste de questions ; chaque question est posée dans une copie neuve
+de la conversation, avec la même consigne système et les mêmes réglages.
+
+| Fonction | Renvoie | Quand l'utiliser |
+|---|---|---|
+| `parallel_chat_text()` | un vecteur de réponses | on veut seulement le texte des réponses |
+| `parallel_chat_structured()` | un tableau, une ligne par question | on veut une sortie structurée |
+| `parallel_chat()` | une liste de conversations | on veut tout garder : trace, tokens, durée |
+
+Le mot *parallel* vient de ce que ces fonctions savent envoyer plusieurs
+questions en même temps. C'est utile avec un service distant, qui dispose
+de nombreuses machines. Un modèle local sur un ordinateur portable ne
+répond qu'à une question à la fois : nous ajoutons donc toujours
+`max_active = 1`, qui envoie les questions l'une après l'autre.
+
+Commençons par trois questions de texte. Nous reprenons la conversation
+`conv`, que nous vidons d'abord : elle contient encore l'échange de la
+section 5, qui serait sinon recopié avec chaque question. Les questions
+se donnent sous la forme d'une liste (un simple vecteur de chaînes de
+caractères n'est pas accepté).
+
+```{r}
+conv$set_turns(list())
+
+questions <- list(
+  "Qui a écrit Les Pensées ?",
+  "Qui a écrit Les Misérables ?",
+  "Qui a écrit Candide ?"
+)
+
+parallel_chat_text(conv, questions, max_active = 1)
+```
+
+Nous obtenons un vecteur de trois réponses, dans l'ordre des questions.
+La conversation `conv` elle-même n'a pas été modifiée : ce sont ses
+copies qui ont reçu les questions.
+
+Avec `parallel_chat_structured()`, on ajoute l'argument `type`, comme
+pour `$chat_structured()`. Le résultat est directement un tableau, avec
+une ligne par question et une colonne par champ : il n'y a plus ni
+boucle, ni `as_tibble()`, ni `bind_rows()`.
+
+```{r}
+parallel_chat_structured(
+  conv,
+  questions,
+  type = type_object(
+    auteur = type_string("Nom complet de l'auteur"),
+    annee = type_integer("Année de première publication")
+  ),
+  max_active = 1
+)
+```
+
+Une question n'est pas forcément un texte seul. Pour reprendre les fiches
+de conscription, chaque élément de la liste doit contenir deux choses :
+le texte de la question et l'image. Nous construisons cette liste avec
+`lapply()`, qui applique la même opération à chaque nom de fichier.
+
+```{r}
+questions_img <- lapply(images, function(fichier) {
+  list(
+    "Extrayez les informations de cette fiche de conscription.",
+    content_image_file(file.path("../wwi-draft-cards", fichier))
+  )
+})
+
+res <- parallel_chat_structured(
+  conv_img,
+  questions_img,
+  type = type_object(
+    nom = type_string("Nom complet de la personne"),
+    annee_naissance = type_integer("Année de naissance (quatre chiffres)")
+  ),
+  max_active = 1
+)
+
+mutate(res, image = images)
+```
+
+Le résultat est le même que celui de la boucle, à ceci près que nous
+n'avons plus à vider la conversation nous-mêmes. La troisième fonction,
+`parallel_chat()`, renvoie les conversations entières ; nous nous en
+servirons au bloc 2 pour conserver la trace du raisonnement et la durée
+de chaque réponse.
+
+## 8. Changer de modèle : l'exemple de Claude
+
+Tout ce que nous venons de voir ne dépend pas d'Ollama. Nous l'avons dit,
+`chat_openai_compatible()` s'adresse à tout serveur qui parle le format
+d'OpenAI. Certains fournisseurs ont leur propre format, et `ellmer`
+propose alors une fonction pour chacun : `chat_anthropic()` pour Claude,
+`chat_mistral()` pour les modèles de Mistral, et ainsi de suite. L'objet obtenu a les mêmes méthodes (`$chat()`,
+`$chat_structured()`, `$last_turn()`) et s'utilise avec les mêmes
+fonctions `parallel_chat_*()`. Changer de modèle revient donc à changer
+une seule ligne.
+
+Les blocs de code de cette section ne sont pas exécutés dans ces notes.
+Pour les lancer, il faut un compte sur la plateforme d'Anthropic et une
+clé d'API. L'usage est payant, au nombre de tokens lus et produits, et
+distinct d'un abonnement à l'application Claude. Il faut surtout garder
+en tête que, cette fois, les textes et les images quittent votre
+machine : avec des données personnelles ou des copies d'étudiants, cela
+demande réflexion.
+
+La clé d'API est un mot de passe. On ne l'écrit pas dans un script que
+l'on partage : on la range dans la variable d'environnement
+`ANTHROPIC_API_KEY`, par exemple dans le fichier `.Renviron` (que l'on
+ouvre avec `usethis::edit_r_environ()`), et `ellmer` la retrouve seul.
+
+```{r, eval=FALSE}
+# dans le fichier .Renviron, puis redémarrer R :
+# ANTHROPIC_API_KEY=sk-ant-...
+
+models_anthropic()
+```
+
+La création de la conversation ressemble à celle de la section 2. Il n'y
+a plus d'adresse à donner, puisque la fonction la connaît, et le nom du
+modèle change : ici le plus petit
+et le moins cher des modèles Claude, qui suffit largement pour des
+questions de ce genre.
+
+```{r, eval=FALSE}
+conv_claude <- chat_anthropic(
+  system_prompt = "Vous êtes assistant de recherche.",
+  model = "claude-haiku-5-5"
+)
+
+conv_claude$chat("Qui a écrit Les Pensées environ l'année 1670 ?")
+```
+
+Les fonctions de la section précédente s'appliquent sans changement.
+Comme les questions partent vers un service distant, on peut retirer
+`max_active = 1` : par défaut, dix questions sont envoyées en même temps.
+
+```{r, eval=FALSE}
+parallel_chat_structured(
+  conv_claude,
+  questions,
+  type = type_object(
+    auteur = type_string("Nom complet de l'auteur"),
+    annee = type_integer("Année de première publication")
+  )
+)
+```
+
+Il en va de même pour les images. Seule la conversation de départ
+change ; la liste `questions_img` et la description du type sont celles
+que nous avons déjà écrites.
+
+```{r, eval=FALSE}
+parallel_chat_structured(
+  conv_claude,
+  questions_img,
+  type = type_object(
+    nom = type_string("Nom complet de la personne"),
+    annee_naissance = type_integer("Année de naissance (quatre chiffres)")
+  )
+)
+```
+
+Après une série d'appels, la fonction `token_usage()` fait le compte des
+tokens consommés depuis le début de la session, par fournisseur et par
+modèle, avec une estimation du coût quand le prix est connu.
+
+```{r, eval=FALSE}
+token_usage()
+```
+
+Cette symétrie a une conséquence pratique pour la recherche. On peut
+mettre au point une expérience sur un petit modèle local, gratuitement et
+sans rien envoyer à l'extérieur, puis la relancer telle quelle sur un
+grand modèle commercial pour comparer les résultats. C'est ce que font,
+dans l'autre sens, les blocs suivants : ils reprennent des expériences
+publiées sur de grands modèles et les refont avec des modèles qui
+tiennent sur un ordinateur portable.
+
+## 9. Le même code avec l'API d'OpenAI
+
+Nous avons dit à la section 1 que le format utilisé depuis le début de ce
+bloc est celui d'OpenAI. Il reste à le vérifier : pour interroger les
+modèles d'OpenAI eux-mêmes, on garde la fonction
+`chat_openai_compatible()`, et l'on ne change que trois choses : l'adresse
+du serveur, le nom du modèle et, cette fois, une vraie clé d'accès.
+
+Comme à la section précédente, ces blocs de code ne sont pas exécutés
+dans les notes. Il faut un compte sur la plateforme d'OpenAI
+(<https://platform.openai.com>), distinct d'un abonnement à ChatGPT ;
+l'usage est payant au nombre de tokens, et vos textes quittent votre
+machine.
+
+Collez votre clé à la place de `sk-...` ci-dessous. Cela suffit pour un
+essai pendant la formation. Pour un script que vous conservez ou que vous
+partagez, rangez-la plutôt dans le fichier `.Renviron`, comme pour la clé
+d'Anthropic, et remplacez la deuxième ligne par
+`cle_openai <- Sys.getenv("OPENAI_API_KEY")`.
+
+```{r, eval=FALSE}
+adresse_openai <- "https://api.openai.com/v1"
+cle_openai <- "sk-..."   # votre clé ici
+```
+
+La liste des modèles s'obtient avec la même fonction qu'à la section 1.
+L'argument `credentials` attend une fonction qui renvoie la clé ; avec
+Ollama, nous lui donnions un mot quelconque.
+
+```{r, eval=FALSE}
+models_openai(base_url = adresse_openai, credentials = function() cle_openai)
+```
+
+Choisissez un nom dans la colonne `id` de ce tableau. Les noms changent
+souvent ; celui qui figure ci-dessous est un exemple à remplacer s'il
+n'apparaît plus dans la liste. La création de la conversation est celle
+de la section 2, avec un argument de plus pour la clé.
+
+```{r, eval=FALSE}
+conv_openai <- chat_openai_compatible(
+  base_url = adresse_openai,
+  credentials = function() cle_openai,
+  system_prompt = "Vous êtes assistant de recherche.",
+  model = "gpt-4.1-mini"
+)
+
+conv_openai$chat("Qui a écrit Les Pensées environ l'année 1670 ?")
+```
+
+Tout le reste est inchangé. Voici, pour finir, les trois questions et les
+quatre fiches de conscription de la section 7, envoyées telles quelles à
+ce nouveau modèle.
+
+```{r, eval=FALSE}
+parallel_chat_structured(
+  conv_openai,
+  questions,
+  type = type_object(
+    auteur = type_string("Nom complet de l'auteur"),
+    annee = type_integer("Année de première publication")
+  )
+)
+
+parallel_chat_structured(
+  conv_openai,
+  questions_img,
+  type = type_object(
+    nom = type_string("Nom complet de la personne"),
+    annee_naissance = type_integer("Année de naissance (quatre chiffres)")
+  )
+)
+```
+
+Le même schéma vaut pour tout service qui parle ce format, qu'il s'agisse
+d'un fournisseur commercial ou du serveur de calcul de votre laboratoire :
+une adresse, une clé, un nom de modèle.
+
+## 10. À retenir
+
+- Une conversation est un objet R. Elle fixe le modèle, la consigne
+  système et les réglages ; `$chat()` y ajoute un tour, et toute la
+  conversation est renvoyée au modèle à chaque message.
+- Pour une expérience que l'on veut pouvoir refaire, on fixe la
+  température à 0 et la graine, et on note le nom exact du modèle.
+- Le mode « raisonnement » produit une trace que l'on peut lire, au prix
+  de beaucoup de tokens.
+- La sortie structurée garantit la forme de la réponse, pas son
+  exactitude.
+- Les fonctions `parallel_chat_*()` posent une série de questions
+  indépendantes et renvoient un vecteur, un tableau ou une liste de
+  conversations. Elles fonctionnent de la même façon avec un modèle local
+  et avec un modèle commercial.

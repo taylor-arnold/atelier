@@ -1,5 +1,6 @@
-# Fonctions partagées pour la formation CORLI 2026
-# « R pour les petits modèles de langue »
+# Fonctions utilisées par les scripts de pré-calcul (preparation/*_precalcul.R).
+# Les blocs de la formation ne s'en servent plus : ils appellent ellmer
+# directement.
 
 library(ellmer)
 library(tibble)
@@ -22,8 +23,8 @@ poser <- function(question,
                   temperature = 0,
                   graine = 1,
                   max_tokens = NULL,
-                  base_url = Sys.getenv("OLLAMA_BASE_URL", "http://localhost:11434")) {
-  conv <- chat_ollama(
+                  base_url = Sys.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")) {
+  conv <- chat_openai_compatible(
     system_prompt = systeme,
     base_url = base_url,
     model = modele,
@@ -32,8 +33,7 @@ poser <- function(question,
       seed = graine,
       max_tokens = max_tokens,
       reasoning_effort = if (raisonnement) NULL else "none"
-    ),
-    echo = "none"
+    )
   )
   debut <- Sys.time()
   conv$chat(question)
@@ -50,8 +50,8 @@ poser <- function(question,
     question = question,
     trace = trimws(paste(trace, collapse = "\n")),
     reponse = trimws(paste(texte, collapse = "\n")),
-    tokens_entree = unname(tour@tokens[["input"]]) + unname(tour@tokens[["cached_input"]]),
-    tokens_sortie = unname(tour@tokens[["output"]]),
+    input_tokens = unname(tour@tokens[["input"]]) + unname(tour@tokens[["cached_input"]]),
+    output_tokens = unname(tour@tokens[["output"]]),
     duree = round(duree, 2)
   )
 }
@@ -61,17 +61,23 @@ poser <- function(question,
 #   donnees      : un tableau, une ligne par item
 #   utilisateur  : un gabarit de question ; les noms de colonnes entre
 #                  accolades, par exemple {premise}, sont remplacés par la
-#                  valeur de la ligne (pour écrire une vraie accolade,
-#                  doublez-la : {{ et }})
+#                  valeur de la ligne ; les autres accolades sont laissées
+#                  telles quelles
 #   systeme      : consigne système (facultative)
 #   ...          : arguments passés à poser() : modele, raisonnement,
 #                  temperature, graine, max_tokens, base_url
 #
 # Les colonnes ajoutées sont : modele, raisonnement, trace, reponse,
-# tokens_entree, tokens_sortie, duree.
+# input_tokens, output_tokens, duree.
 interroger <- function(donnees, utilisateur, systeme = NULL, ...) {
-  questions <- as.character(stringr::str_glue_data(donnees, utilisateur))
   n <- nrow(donnees)
+  questions <- rep(utilisateur, n)
+  for (col in names(donnees)) {
+    balise <- paste0("{", col, "}")
+    if (grepl(balise, utilisateur, fixed = TRUE)) {
+      questions <- stringi::stri_replace_all_fixed(questions, balise, as.character(donnees[[col]]))
+    }
+  }
   res <- vector("list", n)
   for (i in seq_len(n)) {
     res[[i]] <- poser(questions[i], systeme = systeme, ...)

@@ -1,4 +1,4 @@
-temperature,graine,modele,raisonnement,question,trace,reponse,tokens_entree,tokens_sortie,duree
+temperature,graine,modele,raisonnement,question,trace,reponse,input_tokens,output_tokens,duree
 0,1,qwen3:8b,FALSE,Propose un seul mot français qui rime avec « linguistique ». Réponds par ce mot seulement.,,istique,38,2,0.51
 0,2,qwen3:8b,FALSE,Propose un seul mot français qui rime avec « linguistique ». Réponds par ce mot seulement.,,istique,38,2,0.26
 0,3,qwen3:8b,FALSE,Propose un seul mot français qui rime avec « linguistique ». Réponds par ce mot seulement.,,istique,38,2,0.33
