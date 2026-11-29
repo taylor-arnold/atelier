@@ -407,7 +407,7 @@ l'année de naissance.
 ```{r}
 res <- conv_img$chat_structured(
     "Extrayez les informations de cette fiche de conscription.",
-    content_image_file("../wwi-draft-cards/chaplin.jpg"),
+    content_image_file("donnees/wwi-draft-cards/chaplin.jpg"),
     type = type_object(
       nom = type_string("Nom complet de la personne"),
       annee_naissance = type_integer("Année de naissance (quatre chiffres)")
@@ -429,7 +429,7 @@ sous la forme d'un tableau d'une ligne, et `bind_rows()` empile ces
 lignes à la fin.
 
 ```{r}
-images <- dir("../wwi-draft-cards")
+images <- dir("donnees/wwi-draft-cards")
 
 res <- vector("list", length(images))
 for (j in seq_along(images))
@@ -437,7 +437,7 @@ for (j in seq_along(images))
   conv_img$set_turns(list())
   res[[j]] <- as_tibble(conv_img$chat_structured(
       "Extrayez les informations de cette fiche de conscription.",
-      content_image_file(file.path("../wwi-draft-cards/", images[j])),
+      content_image_file(file.path("donnees/wwi-draft-cards", images[j])),
       type = type_object(
         nom = type_string("Nom complet de la personne"),
         annee_naissance = type_integer("Année de naissance (quatre chiffres)")
@@ -531,7 +531,7 @@ le texte de la question et l'image. Nous construisons cette liste avec
 questions_img <- lapply(images, function(fichier) {
   list(
     "Extrayez les informations de cette fiche de conscription.",
-    content_image_file(file.path("../wwi-draft-cards", fichier))
+    content_image_file(file.path("donnees/wwi-draft-cards", fichier))
   )
 })
 

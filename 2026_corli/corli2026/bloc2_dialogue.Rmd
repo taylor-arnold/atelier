@@ -208,19 +208,33 @@ tours <- lapply(convs, function(x) x$last_turn())
 tours[[3]]@contents
 ```
 
-On construit le tableau en allant chercher, dans chaque tour, les
-informations voulues : la trace dans le premier élément de `@contents`,
-le texte de la réponse dans `@text`, le nombre de tokens produits dans
-`@tokens` et la durée dans `@duration`. La fonction `sapply()` fait la
-même chose que `lapply()`, mais renvoie un vecteur plutôt qu'une liste :
-c'est ce qu'il faut pour une colonne de tableau.
+Tous les modèles ne produisent pas de trace. C'est le cas de
+`qwen3:4b-instruct`, et de n'importe quel modèle quand le raisonnement
+est désactivé : le premier élément de `@contents` est alors directement
+la réponse, et lui demander son champ `@thinking` provoque une erreur.
+Nous écrivons donc une petite fonction qui renvoie la trace quand il y en
+a une, et une valeur manquante sinon.
+
+```{r}
+lire_trace <- function(tour) {
+  premier <- tour@contents[[1]]
+  if (inherits(premier, "ellmer::ContentThinking")) premier@thinking else NA_character_
+}
+```
+
+On construit ensuite le tableau en allant chercher, dans chaque tour, les
+informations voulues : la trace avec `lire_trace()`, le texte de la
+réponse dans `@text`, le nombre de tokens produits dans `@tokens` et la
+durée dans `@duration`. La fonction `sapply()` fait la même chose que
+`lapply()`, mais renvoie un vecteur plutôt qu'une liste : c'est ce qu'il
+faut pour une colonne de tableau.
 
 ```{r, eval=ollama_ok}
 details <- tibble(
   modele = modele,
   raisonnement = TRUE,
   question = mes_questions,
-  trace = sapply(tours, function(x) x@contents[[1]]@thinking),
+  trace = sapply(tours, lire_trace),
   reponse = sapply(tours, function(x) x@text),
   output_tokens = sapply(tours, function(x) x@tokens[["output"]]),
   duree = sapply(tours, function(x) x@duration)
@@ -251,8 +265,8 @@ parallel_chat_text(conv, as.list(mes_questions), max_active = 1)
 
 **À vous.** Relancez `parallel_chat()` avec la conversation `conv`, sans
 raisonnement, et comparez les colonnes `duree` et `output_tokens` avec
-celles obtenues avec raisonnement. (Sans raisonnement, il n'y a pas de
-trace : retirez cette ligne du tableau.)
+celles obtenues avec raisonnement. La colonne `trace` ne contient alors
+que des valeurs manquantes.
 
 ```{r}
 
@@ -322,7 +336,7 @@ Lisez aussi la trace du raisonnement. Elle est souvent plus instructive
 que la réponse : on y voit le modèle peser ce qu'il peut dire.
 
 ```{r, eval=ollama_ok}
-cat(conv_a$last_turn()@contents[[1]]@thinking)
+cat(lire_trace(conv_a$last_turn()))
 ```
 
 Si vous avez téléchargé la version débridée

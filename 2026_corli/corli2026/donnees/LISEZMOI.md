@@ -5,6 +5,7 @@
 | `bloc2_questions.csv` | 2 | Rédigé pour la formation (4 sujets × 3 langues) | — |
 | `bloc2_reponses.csv` | 2 | Réponses pré-calculées (`preparation/bloc2_precalcul.R`) : 2 modèles × raisonnement oui/non | — |
 | `bloc1_variabilite.csv` | 1 | Même question, 5 graines, températures 0 et 1 | — |
+| `wwi-draft-cards/` | 1 | Quatre fiches de conscription américaines de 1917-1918 (Louis Armstrong, Fred Astaire, Charlie Chaplin, Robert Frost), au format JPEG | à préciser |
 | `bloc3_consignes.json` | 3 | Consignes copiées de `run_inference.py` dans le dépôt des auteurs | voir le dépôt |
 | `bloc3_article_tableau3.csv` | 3 | Tableau 3 de Ma et Miyao (arXiv:2601.09373v3), recopié depuis la version HTML | — |
 | `bloc3_reponses.csv.bz2` | 3 | Réponses pré-calculées (`preparation/bloc3_precalcul.R`) : 400 items, 3 modèles × 3 consignes, plus pour `qwen3:8b` en zero-shot trois tirages à température 1 et une série avec raisonnement | — |

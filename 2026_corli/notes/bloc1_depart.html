@@ -2886,70 +2886,73 @@ message, attend la réponse du modèle et la renvoie sous la forme d’une
 chaîne de caractères. La première question est toujours un peu plus
 lente : Ollama doit d’abord charger le modèle en mémoire.</p>
 <pre class="r"><code>conv$chat(&quot;Qui a écrit Les Pensées environ l&#39;année 1670 ?&quot;)</code></pre>
-<pre><code>**Blaise Pascal** a écrit *Les Pensées* (ou *Pensées et mémorial sur la 
-religion et sur la morale*), une œuvre philosophique et religieuse composée de 
-réflexions fragmentaires. Bien que le manuscrit ait été rédigé principalement 
-entre 1654 et 1662 (la plupart des pensées datent des années 1650-1660), la 
-publication officielle de l&#39;ouvrage s&#39;est faite posthume en **1662**, après la 
-mort de Pascal (il est décédé en 1662). 
+<pre><code>**Blaise Pascal** a écrit *Les Pensées* (ou *Pensées* en français) vers 
+**1654-1662**, bien que l&#39;œuvre ait été publiée posthume en **1662** (et non en
+1670). 
 
-L&#39;année **1670** correspond à une période postérieure à la publication de 
-l&#39;œuvre, donc à une date incorrecte pour la rédaction des *Pensées*. L&#39;œuvre 
-est donc attribuée à **Blaise Pascal**, mais il convient de préciser que 
-l&#39;écriture des réflexions s&#39;est déroulée entre 1654 et 1662.</code></pre>
+Voici les détails clés :
+- **Date de composition** : Pascal a commencé à écrire *Les Pensées* en 
+**1654**, lorsqu&#39;il était en convalescence après une maladie. Il travailla sur 
+ce projet jusqu&#39;à sa mort en **1662**.
+- **Publication** : L&#39;œuvre fut publiée pour la première fois en **1662**, 
+après la mort de Pascal, grâce à l&#39;effort de son frère Gilbert.
+- **Contenu** : *Les Pensées* sont une réflexion sur la foi, la morale, la 
+nature humaine, la religion chrétienne et la philosophie. Elles sont rédigées 
+sous forme de fragments, souvent aphoristiques, et révèlent la pensée profonde 
+et complexe de Pascal.
+
+L&#39;année **1670** n&#39;est pas associée à la création de *Les Pensées* ; elle 
+correspond à une période postérieure à la publication de l&#39;œuvre. Si vous avez 
+un doute sur une autre œuvre ou une date spécifique, n&#39;hésitez pas à préciser !</code></pre>
 <p>Notez que nous n’avons pas eu besoin d’enregistrer la réponse :
 l’objet <code>conv</code> a été modifié par l’appel. Il garde la mémoire
 de la conversation, si bien que la question suivante, qui n’a de sens
 que grâce à la précédente, reçoit bien une réponse.</p>
 <pre class="r"><code>conv$chat(&quot;Il est français ?&quot;)</code></pre>
-<pre><code>Oui, **Blaise Pascal** était bel et bien **français**. Il est né le **19 juin 
-1623** à **Clermont-Ferrand** (aujourd&#39;hui Clermont-Ferrand, en Auvergne) et 
-est décédé le **19 août 1662** à Paris.  
-
-**Les Pensées** (ou *Pensées et mémorial sur la religion et sur la morale*) est
-une œuvre fondamentale de la littérature et de la philosophie française. Elle 
-révèle ses réflexions sur la foi, la morale, la nature humaine et la divinité, 
-et reste un chef-d’œuvre de la pensée chrétienne et de l’existentialisme.  
-
-Son travail a profondément marqué la culture française et européenne, notamment
-à travers des concepts comme la &quot;pensée&quot; (du titre de son œuvre) et la 
-&quot;proportionalité&quot; en mathématiques.</code></pre>
+<pre><code>Oui, **Blaise Pascal** est bel et bien **français**. Il est né le **19 juin 
+1623** à **Clermont-Ferrand** (aujourd&#39;hui en Auvergne, en France), et est 
+considéré comme l&#39;une des figures majeures de la pensée française. Ses 
+contributions à la philosophie, aux mathématiques (comme la **géométrie 
+projective** et le **théorème de Pascal**), à la physique et à la littérature 
+(notamment *Les Pensées*) en font un personnage emblématique de la culture et 
+de l&#39;intellectualisme français.</code></pre>
 <p>Cette mémoire n’est pas dans le modèle. Un modèle de langue ne se
 souvient de rien d’un appel à l’autre : c’est <code>ellmer</code> qui, à
 chaque nouveau message, renvoie toute la conversation depuis le début.
 Affichons de nouveau l’objet pour le voir.</p>
 <pre class="r"><code>conv</code></pre>
-<pre><code>&lt;Chat OpenAI-compatible/qwen3:8b turns=5 input=290+30 output=981&gt;
+<pre><code>&lt;Chat OpenAI-compatible/qwen3:8b turns=5 input=365+31 output=993&gt;
 ── system ──────────────────────────────────────────────────────────────────────
 Vous êtes assistant de recherche.
 ── user ────────────────────────────────────────────────────────────────────────
 Qui a écrit Les Pensées environ l&#39;année 1670 ?
-── assistant [input=37 output=562] ─────────────────────────────────────────────
+── assistant [input=36+1 output=640] ───────────────────────────────────────────
 &lt;thinking&gt;
-Okay, the user is asking who wrote &quot;Les Pensées&quot; around 1670. First, I need to recall the author of that work. I remember that &quot;Les Pensées&quot; is a collection of philosophical and religious reflections. The author is Blaise Pascal, right? But wait, when was it written? Pascal started writing them in the 1650s, but the collection was published posthumously in 1662. The user mentioned around 1670, which is a bit later. Maybe they&#39;re referring to the period when Pascal was actively writing the thoughts, which was around the 1650s to 1660s. But the publication was in 1662. So the user might be confusing the composition date with the publication date. I should clarify that Pascal wrote them in the 1650s and 1660s, but the book was published in 1662. The user might have thought it was written around 1670, but that&#39;s incorrect. So the answer is Blaise Pascal, but with a note about the dates. I should also mention that the publication was in 1662, not 1670. Let me double-check the dates to make sure. Yes, Pascal died in 1662, so the thoughts were published that year. So the user&#39;s question about 1670 is a bit off, but the author is definitely Pascal. I should present that clearly, correcting the date if necessary.
+Okay, the user is asking who wrote &quot;Les Pensées&quot; around 1670. First, I need to recall that &quot;Les Pensées&quot; is a collection of philosophical and religious reflections by Blaise Pascal. But wait, when was it actually written? I remember that Pascal started writing them in the 1650s, maybe around 1654, and they were published posthumously in 1662. So the user mentioned 1670, which is a bit later than when he was actively writing them. Maybe they confused the publication date with the composition date. I should clarify that the work was written in the 1650s but published in 1662. Also, the user might be mixing up the dates. I need to make sure to correct that and provide the correct information about Pascal as the author. Additionally, it&#39;s important to mention that the original manuscripts were lost and the work was published after his death. I should also note that the title &quot;Les Pensées&quot; means &quot;Thoughts&quot; in French, which is a common translation. Let me double-check the dates to confirm. Yes, Pascal wrote them between 1654 and 1662, so 1670 is after the publication. The user might have a misunderstanding about when the work was created. I&#39;ll explain that the writing started in the 1650s, with the first part written in 1654, and the full collection was published in 1662. That should resolve the confusion.
 
 &lt;/thinking&gt;
 
-**Blaise Pascal** a écrit *Les Pensées* (ou *Pensées et mémorial sur la religion et sur la morale*), une œuvre philosophique et religieuse composée de réflexions fragmentaires. Bien que le manuscrit ait été rédigé principalement entre 1654 et 1662 (la plupart des pensées datent des années 1650-1660), la publication officielle de l&#39;ouvrage s&#39;est faite posthume en **1662**, après la mort de Pascal (il est décédé en 1662). 
+**Blaise Pascal** a écrit *Les Pensées* (ou *Pensées* en français) vers **1654-1662**, bien que l&#39;œuvre ait été publiée posthume en **1662** (et non en 1670). 
 
-L&#39;année **1670** correspond à une période postérieure à la publication de l&#39;œuvre, donc à une date incorrecte pour la rédaction des *Pensées*. L&#39;œuvre est donc attribuée à **Blaise Pascal**, mais il convient de préciser que l&#39;écriture des réflexions s&#39;est déroulée entre 1654 et 1662.
+Voici les détails clés :
+- **Date de composition** : Pascal a commencé à écrire *Les Pensées* en **1654**, lorsqu&#39;il était en convalescence après une maladie. Il travailla sur ce projet jusqu&#39;à sa mort en **1662**.
+- **Publication** : L&#39;œuvre fut publiée pour la première fois en **1662**, après la mort de Pascal, grâce à l&#39;effort de son frère Gilbert.
+- **Contenu** : *Les Pensées* sont une réflexion sur la foi, la morale, la nature humaine, la religion chrétienne et la philosophie. Elles sont rédigées sous forme de fragments, souvent aphoristiques, et révèlent la pensée profonde et complexe de Pascal.
+
+L&#39;année **1670** n&#39;est pas associée à la création de *Les Pensées* ; elle correspond à une période postérieure à la publication de l&#39;œuvre. Si vous avez un doute sur une autre œuvre ou une date spécifique, n&#39;hésitez pas à préciser !
 ── user ────────────────────────────────────────────────────────────────────────
 Il est français ?
-── assistant [input=253+30 output=419] ─────────────────────────────────────────
+── assistant [input=329+30 output=353] ─────────────────────────────────────────
 &lt;thinking&gt;
-Okay, the user asked if Blaise Pascal is French. Let me confirm that.
+Okay, the user asked &quot;Il est français ?&quot; which translates to &quot;Is he French?&quot; in English. They&#39;re probably referring to Blaise Pascal, since the previous conversation was about &quot;Les Pensées&quot; and its author.
 
-Blaise Pascal was indeed a French philosopher, mathematician, and writer. He was born in Clermont-Ferrand in 1623 and died in 1662. His most famous work is &quot;Les Pensées,&quot; which is a collection of philosophical and religious reflections. 
+I need to confirm if Blaise Pascal was French. Yes, he was a French philosopher, mathematician, and writer. Born in 1623 in Clermont-Ferrand, France. His contributions to mathematics, like Pascal&#39;s theorem, and his work in probability are well-known. Also, his religious writings, including &quot;Pensées,&quot; are significant in French literature and philosophy.
 
-Wait, the user might be confused because the original question was about the date 1670, which is after Pascal&#39;s death. But the user is now asking about his nationality. I should make sure to clarify that he was French, born in France, and that &quot;Les Pensées&quot; is a French work. Also, maybe the user is checking if there&#39;s any other possibility, but no, Pascal is definitely French. I should mention his birthplace and death date to confirm. Also, maybe note that he&#39;s a key figure in French literature and philosophy. Alright, that should cover it.
+Wait, the user might be confused if there&#39;s another person with the same name. But in this context, it&#39;s definitely Blaise Pascal. So the answer is straightforward. Just need to state that he was French, mention his birthplace, and perhaps his notable works to reinforce the answer. Also, maybe add a bit about his significance in French culture to make it more comprehensive.
 
 &lt;/thinking&gt;
 
-Oui, **Blaise Pascal** était bel et bien **français**. Il est né le **19 juin 1623** à **Clermont-Ferrand** (aujourd&#39;hui Clermont-Ferrand, en Auvergne) et est décédé le **19 août 1662** à Paris.  
-
-**Les Pensées** (ou *Pensées et mémorial sur la religion et sur la morale*) est une œuvre fondamentale de la littérature et de la philosophie française. Elle révèle ses réflexions sur la foi, la morale, la nature humaine et la divinité, et reste un chef-d’œuvre de la pensée chrétienne et de l’existentialisme.  
-
-Son travail a profondément marqué la culture française et européenne, notamment à travers des concepts comme la &quot;pensée&quot; (du titre de son œuvre) et la &quot;proportionalité&quot; en mathématiques.</code></pre>
+Oui, **Blaise Pascal** est bel et bien **français**. Il est né le **19 juin 1623** à **Clermont-Ferrand** (aujourd&#39;hui en Auvergne, en France), et est considéré comme l&#39;une des figures majeures de la pensée française. Ses contributions à la philosophie, aux mathématiques (comme la **géométrie projective** et le **théorème de Pascal**), à la physique et à la littérature (notamment *Les Pensées*) en font un personnage emblématique de la culture et de l&#39;intellectualisme français.</code></pre>
 <p>Chaque échange s’appelle un <strong>tour</strong> (<em>turn</em>) :
 la consigne système, puis en alternance un tour de l’utilisateur et un
 tour de l’assistant. À côté de chaque tour de l’assistant figure le
@@ -2965,13 +2968,13 @@ là qu’il faut regarder quand on veut savoir ce qui a réellement été
 échangé.</p>
 <pre class="r"><code>conv$last_turn()@json</code></pre>
 <pre><code>$id
-[1] &quot;chatcmpl-182&quot;
+[1] &quot;chatcmpl-726&quot;
 
 $object
 [1] &quot;chat.completion.chunk&quot;
 
 $created
-[1] 1795989192
+[1] 1795990316
 
 $model
 [1] &quot;qwen3:8b&quot;
@@ -2989,10 +2992,10 @@ $choices[[1]]$delta$role
 [1] &quot;assistant&quot;
 
 $choices[[1]]$delta$content
-[1] &quot;Oui, **Blaise Pascal** était bel et bien **français**. Il est né le **19 juin 1623** à **Clermont-Ferrand** (aujourd&#39;hui Clermont-Ferrand, en Auvergne) et est décédé le **19 août 1662** à Paris.  \n\n**Les Pensées** (ou *Pensées et mémorial sur la religion et sur la morale*) est une œuvre fondamentale de la littérature et de la philosophie française. Elle révèle ses réflexions sur la foi, la morale, la nature humaine et la divinité, et reste un chef-d’œuvre de la pensée chrétienne et de l’existentialisme.  \n\nSon travail a profondément marqué la culture française et européenne, notamment à travers des concepts comme la \&quot;pensée\&quot; (du titre de son œuvre) et la \&quot;proportionalité\&quot; en mathématiques.&quot;
+[1] &quot;Oui, **Blaise Pascal** est bel et bien **français**. Il est né le **19 juin 1623** à **Clermont-Ferrand** (aujourd&#39;hui en Auvergne, en France), et est considéré comme l&#39;une des figures majeures de la pensée française. Ses contributions à la philosophie, aux mathématiques (comme la **géométrie projective** et le **théorème de Pascal**), à la physique et à la littérature (notamment *Les Pensées*) en font un personnage emblématique de la culture et de l&#39;intellectualisme français.&quot;
 
 $choices[[1]]$delta$reasoning
-[1] &quot;Okay, the user asked if Blaise Pascal is French. Let me confirm that.\n\nBlaise Pascal was indeed a French philosopher, mathematician, and writer. He was born in Clermont-Ferrand in 1623 and died in 1662. His most famous work is \&quot;Les Pensées,\&quot; which is a collection of philosophical and religious reflections. \n\nWait, the user might be confused because the original question was about the date 1670, which is after Pascal&#39;s death. But the user is now asking about his nationality. I should make sure to clarify that he was French, born in France, and that \&quot;Les Pensées\&quot; is a French work. Also, maybe the user is checking if there&#39;s any other possibility, but no, Pascal is definitely French. I should mention his birthplace and death date to confirm. Also, maybe note that he&#39;s a key figure in French literature and philosophy. Alright, that should cover it.\n&quot;
+[1] &quot;Okay, the user asked \&quot;Il est français ?\&quot; which translates to \&quot;Is he French?\&quot; in English. They&#39;re probably referring to Blaise Pascal, since the previous conversation was about \&quot;Les Pensées\&quot; and its author.\n\nI need to confirm if Blaise Pascal was French. Yes, he was a French philosopher, mathematician, and writer. Born in 1623 in Clermont-Ferrand, France. His contributions to mathematics, like Pascal&#39;s theorem, and his work in probability are well-known. Also, his religious writings, including \&quot;Pensées,\&quot; are significant in French literature and philosophy.\n\nWait, the user might be confused if there&#39;s another person with the same name. But in this context, it&#39;s definitely Blaise Pascal. So the answer is straightforward. Just need to state that he was French, mention his birthplace, and perhaps his notable works to reinforce the answer. Also, maybe add a bit about his significance in French culture to make it more comprehensive.\n&quot;
 
 
 $choices[[1]]$finish_reason
@@ -3002,7 +3005,7 @@ $choices[[1]]$finish_reason
 
 $usage
 $usage$prompt_tokens
-[1] 283
+[1] 359
 
 $usage$prompt_tokens_details
 $usage$prompt_tokens_details$cached_tokens
@@ -3010,36 +3013,36 @@ $usage$prompt_tokens_details$cached_tokens
 
 
 $usage$completion_tokens
-[1] 419
+[1] 353
 
 $usage$total_tokens
-[1] 702
+[1] 712
 
 
 $timings
 $timings$prompt_n
-[1] 283
+[1] 359
 
 $timings$prompt_ms
-[1] 121
+[1] 220
 
 $timings$prompt_per_token_ms
-[1] 0.4275618
+[1] 0.6128134
 
 $timings$prompt_per_second
-[1] 2338.843
+[1] 1631.818
 
 $timings$predicted_n
-[1] 419
+[1] 353
 
 $timings$predicted_ms
-[1] 4603
+[1] 4561
 
 $timings$predicted_per_token_ms
-[1] 10.98568
+[1] 12.92068
 
 $timings$predicted_per_second
-[1] 91.02759</code></pre>
+[1] 77.39531</code></pre>
 <p>Enfin, <code>$set_turns(list())</code> remplace les tours de la
 conversation par une liste vide. La consigne système et les réglages
 sont conservés, mais le modèle n’a plus aucune trace des deux questions
@@ -3151,9 +3154,9 @@ tour@contents</code></pre>
  @ text: chr &quot;non&quot;</code></pre>
 <pre class="r"><code>tour@tokens</code></pre>
 <pre><code>       input       output cached_input 
-          45         1025            3 </code></pre>
+           6         1025           42 </code></pre>
 <pre class="r"><code>tour@duration</code></pre>
-<pre><code>[1] 11.855</code></pre>
+<pre><code>[1] 13.19</code></pre>
 <p>La trace est un long texte. La fonction <code>cat()</code> l’affiche
 avec ses sauts de ligne, ce qui la rend plus facile à lire.</p>
 <pre class="r"><code>cat(tour@contents[[1]]@thinking)</code></pre>
@@ -3189,7 +3192,7 @@ conv_nr$chat(&quot;Marie était en train de traverser la rue quand un bus l&#39;
 <pre><code>       input       output cached_input 
           12            2           42 </code></pre>
 <pre class="r"><code>conv_nr$last_turn()@duration</code></pre>
-<pre><code>[1] 0.247</code></pre>
+<pre><code>[1] 0.234</code></pre>
 <p>Questions pour la discussion :</p>
 <ul>
 <li>La réponse est-elle la même dans les deux cas ? Et la vôtre ?</li>
@@ -3246,7 +3249,7 @@ $an_mort
 [1] 1662
 
 $ou
-[1] &quot;Clairmont (devenu Clermont-Ferrand) en Auvergne&quot;</code></pre>
+[1] &quot;Clairmont (Clermont-Ferrand, Auvergne) et Paris&quot;</code></pre>
 <p>Le résultat n’est plus un texte mais une liste R, avec un élément par
 champ, chacun du type demandé : les années sont des nombres, avec
 lesquels on peut calculer directement. Une liste de ce genre se
@@ -3254,7 +3257,7 @@ transforme en tableau d’une ligne avec <code>as_tibble()</code>.</p>
 <pre class="r"><code>as_tibble(res)</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["an_ne"],"name":[2],"type":["int"],"align":["right"]},{"label":["an_mort"],"name":[3],"type":["int"],"align":["right"]},{"label":["ou"],"name":[4],"type":["chr"],"align":["left"]}],"data":[{"1":"Blaise Pascal","2":"1623","3":"1662","4":"Clairmont (devenu Clermont-Ferrand) en Auvergne"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["an_ne"],"name":[2],"type":["int"],"align":["right"]},{"label":["an_mort"],"name":[3],"type":["int"],"align":["right"]},{"label":["ou"],"name":[4],"type":["chr"],"align":["left"]}],"data":[{"1":"Blaise Pascal","2":"1623","3":"1662","4":"Clairmont (Clermont-Ferrand, Auvergne) et Paris"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>La contrainte porte sur la forme, pas sur le fond. Le modèle ne peut
@@ -3293,7 +3296,7 @@ de la section précédente, pour obtenir directement le nom et l’année de
 naissance.</p>
 <pre class="r"><code>res &lt;- conv_img$chat_structured(
     &quot;Extrayez les informations de cette fiche de conscription.&quot;,
-    content_image_file(&quot;../wwi-draft-cards/chaplin.jpg&quot;),
+    content_image_file(&quot;donnees/wwi-draft-cards/chaplin.jpg&quot;),
     type = type_object(
       nom = type_string(&quot;Nom complet de la personne&quot;),
       annee_naissance = type_integer(&quot;Année de naissance (quatre chiffres)&quot;)
@@ -3315,7 +3318,7 @@ nous vidons d’abord la conversation avec <code>$set_turns(list())</code>
 le modèle risquerait de les confondre. Nous rangeons ensuite chaque
 réponse dans une liste, sous la forme d’un tableau d’une ligne, et
 <code>bind_rows()</code> empile ces lignes à la fin.</p>
-<pre class="r"><code>images &lt;- dir(&quot;../wwi-draft-cards&quot;)
+<pre class="r"><code>images &lt;- dir(&quot;donnees/wwi-draft-cards&quot;)
 
 res &lt;- vector(&quot;list&quot;, length(images))
 for (j in seq_along(images))
@@ -3323,7 +3326,7 @@ for (j in seq_along(images))
   conv_img$set_turns(list())
   res[[j]] &lt;- as_tibble(conv_img$chat_structured(
       &quot;Extrayez les informations de cette fiche de conscription.&quot;,
-      content_image_file(file.path(&quot;../wwi-draft-cards/&quot;, images[j])),
+      content_image_file(file.path(&quot;donnees/wwi-draft-cards&quot;, images[j])),
       type = type_object(
         nom = type_string(&quot;Nom complet de la personne&quot;),
         annee_naissance = type_integer(&quot;Année de naissance (quatre chiffres)&quot;)
@@ -3335,7 +3338,7 @@ res &lt;- bind_rows(res)</code></pre>
 <pre class="r"><code>arrange(res, annee_naissance)</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"Robert Frost","2":"1.874000e+03"},{"1":"Armstrong","2":"1.896000e+03"},{"1":"Frederik Austen Dostaire","2":"1.899000e+03"},{"1":"Charles Spencer Chaplin","2":"1.889162e+15"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Robert Frost","2":"1874"},{"1":"Charles Spencer Chaplin","2":"1889"},{"1":"Louis Armstrong","2":"1896"},{"1":"Frederik Austere Gustaire","2":"1899"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>Comparez avec ce que vous savez de ces quatre personnes. Les années
@@ -3408,9 +3411,9 @@ questions &lt;- list(
 )
 
 parallel_chat_text(conv, questions, max_active = 1)</code></pre>
-<pre><code>[1] &quot;**Les Pensées** a été écrites par **Blaise Pascal** (1623–1662), un philosophe, mathématicien et théologien français. Ce recueil de réflexions, publié posthume en 1664, aborde des thèmes philosophiques, religieux et moraux, souvent marqués par une réflexion sur la nature humaine, la foi chrétienne et la contingence de l&#39;existence. Les *Pensées* restent l&#39;une des œuvres les plus célèbres de Pascal, notamment pour son célèbre texte *\&quot;La pauvreté de l&#39;esprit humain et la richesse des choses\&quot;*.&quot;
-[2] &quot;**Les Misérables** a été écrit par **Victor Hugo**, un écrivain français du XIXe siècle. Publié en 1862, ce roman est l&#39;un des chefs-d&#39;œuvre de la littérature mondiale, mêlant récit épique, réflexions philosophiques et critique sociale. Il raconte l&#39;histoire de Jean Valjean, un ex-convict qui tente de reconstruire sa vie après avoir bénéficié d&#39;une grâce inattendue. La œuvre aborde des thèmes universels comme la justice, la misère, la rédemption et l&#39;amour.&quot;                                    
-[3] &quot;**Candide** a été écrit par **Voltaire** (François-Marie Arouet), un écrivain, philosophe et dramaturge français du XVIIIe siècle. Publié en 1759, ce roman satirique critique la philosophie de l&#39;optimisme, notamment à travers l&#39;histoire de Candide, un jeune homme naïf qui traverse des épreuves tragiques. L&#39;œuvre est souvent associée à l&#39;œuvre de **Leibniz** et à la notion de \&quot;meilleur des mondes possibles\&quot;, que Voltaire dénonce à travers l&#39;absurde et les malheurs de ses personnages.&quot;        </code></pre>
+<pre><code>[1] &quot;**Les Pensées** a été écrite par **Blaise Pascal**, un philosophe, mathématicien et écrivain français du XVIIe siècle. Ce recueil de réflexions, publié posthume en 1662, contient des méditations sur la religion, la philosophie, l&#39;humain, la nature et la société. Il est considéré comme l&#39;une des œuvres les plus importantes de Pascal, marquant une synthèse de ses réflexions sur la foi, la misère humaine et la recherche de sens. Le texte est célèbre pour son style profondément spirituel et sa réflexion sur la dualité entre la raison et la foi.&quot;
+[2] &quot;**Les Misérables** a été écrit par **Victor Hugo**, un écrivain français du XIXe siècle. Publié pour la première fois en **1862**, ce roman est l&#39;un des chefs-d&#39;œuvre de la littérature mondiale. Il raconte l&#39;histoire de Jean Valjean, un ex-convict qui cherche à redémarrer sa vie après avoir été libéré de la prison, tout en abordant des thèmes universels comme la justice, la rédemption et la pauvreté.&quot;                                                                                                                                               
+[3] &quot;**Candide** a été écrit par **Voltaire**, dont le vrai nom est **François-Marie Arouet** (1694–1778). Publié en 1759, ce roman satirique est l&#39;une des œuvres les plus célèbres de l&#39;auteur, qui y critique l&#39;optimisme philosophique et les absurdités du monde. Le personnage principal, **Candide**, est un jeune homme naïf dont les aventures illustrent les paradoxes de la vie.&quot;                                                                                                                                                                            </code></pre>
 <p>Nous obtenons un vecteur de trois réponses, dans l’ordre des
 questions. La conversation <code>conv</code> elle-même n’a pas été
 modifiée : ce sont ses copies qui ont reçu les questions.</p>
@@ -3430,7 +3433,7 @@ colonne par champ : il n’y a plus ni boucle, ni
 )</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["auteur"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Blaise Pascal","2":"1663"},{"1":"Victor Hugo","2":"1862"},{"1":"Voltaire","2":"1759"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["auteur"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Blaise Pascal","2":"1657"},{"1":"Victor Hugo","2":"1862"},{"1":"Voltaire","2":"1759"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>Une question n’est pas forcément un texte seul. Pour reprendre les
@@ -3441,7 +3444,7 @@ chaque nom de fichier.</p>
 <pre class="r"><code>questions_img &lt;- lapply(images, function(fichier) {
   list(
     &quot;Extrayez les informations de cette fiche de conscription.&quot;,
-    content_image_file(file.path(&quot;../wwi-draft-cards&quot;, fichier))
+    content_image_file(file.path(&quot;donnees/wwi-draft-cards&quot;, fichier))
   )
 })
 
@@ -3458,7 +3461,7 @@ res &lt;- parallel_chat_structured(
 mutate(res, image = images)</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]},{"label":["image"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"Louis Armstrong","2":"1896","3":"armstrong.jpg"},{"1":"Frederick Ousterly Ostaire","2":"1899","3":"astaire.jpg"},{"1":"Charles Spencer Chaplin","2":"1889","3":"chaplin.jpg"},{"1":"Robert Frost","2":"1874","3":"frost.jpg"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]},{"label":["image"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"Lewel Armstrong","2":"1900","3":"armstrong.jpg"},{"1":"Frederick Gustav Dustaire","2":"1899","3":"astaire.jpg"},{"1":"Charles Spencer Chaplin","2":"1889","3":"chaplin.jpg"},{"1":"Robert Frost","2":"1874","3":"frost.jpg"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>Le résultat est le même que celui de la boucle, à ceci près que nous

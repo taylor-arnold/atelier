@@ -136,9 +136,10 @@ données et les résultats déjà calculés) tient dans une seule archive.
 </div>
 ```
 
-Décompressez l'archive, puis ouvrez le fichier `corli2026.Rproj` du
-dossier `corli2026` : RStudio ou Positron s'ouvre dans le bon dossier, et
-les cinq fichiers `bloc1_depart.Rmd` à `bloc5_cecrl.Rmd` s'y exécutent
+Décompressez l'archive : vous obtenez un dossier `corli2026`, qui
+contient les cinq fichiers `bloc1_depart.Rmd` à `bloc5_cecrl.Rmd` et un
+sous-dossier `donnees`. Ouvrez le fichier `corli2026.Rproj` : RStudio ou
+Positron s'ouvre dans le bon dossier, et les cinq fichiers s'y exécutent
 tels quels.
 
 ## 3. Programme de la journée
