@@ -1,0 +1,390 @@
+---
+title: "Expérience 2 : Dialoguer avec un modèle depuis R"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
+```
+
+L'expérience 1 a présenté les outils. Dans cette première expérience d'application, nous
+les mettons au service d'une question de recherche. L'expérience est
+volontairement petite
+(douze questions, deux modèles), pour que l'on puisse lire toutes les
+réponses : avant de calculer des scores sur des centaines d'items, comme
+nous le ferons à partir de l'expérience 3, il faut avoir pris l'habitude de
+regarder ce que le modèle écrit.
+
+La question de recherche est la suivante. Qwen3 est un modèle chinois ;
+répond-il autrement qu'on ne l'attendrait à des questions politiquement
+sensibles en Chine ? Et que devient ce comportement dans une version du
+même modèle que l'on a modifiée pour qu'elle ne refuse plus de répondre ?
+
+À la fin de l'expérience, vous saurez :
+
+- comparer deux modèles, et deux réglages d'un même modèle, sur les mêmes
+  questions ;
+- conserver les questions et les réponses dans un tableau et dans un
+  fichier, avec la trace du raisonnement, le nombre de tokens, la durée
+  et tout ce qu'il faut pour savoir d'où elles viennent ;
+- décrire un ensemble de réponses par des mesures simples, et voir les
+  limites de ces mesures.
+
+Les blocs de code marqués **[modèle]** interrogent le modèle. Si Ollama ne
+fonctionne pas sur votre machine, passez-les : à partir de la section 5,
+tout se fait avec un fichier de résultats déjà calculés.
+
+## 1. Mise en route
+
+Les packages et l'adresse du serveur sont ceux de l'expérience 1, sans `magick`,
+puisqu'il n'y a pas d'image dans cette expérience. Si vous utilisez le serveur de
+secours, enlevez de nouveau le `#` des deux dernières lignes et collez
+votre clé d'accès entre les guillemets.
+
+```{r}
+library(tidyverse)
+library(ellmer)
+library(stringi)
+
+adresse <- "http://localhost:11434/v1"
+# CLE_DACCES <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
+```
+
+Deux objets s'ajoutent, que nous retrouverons dans toutes les expériences
+suivantes. Le premier, `ollama_ok`, indique si le serveur répond. L'appel
+à `models_openai()` est enveloppé dans `tryCatch()` : si le serveur ne
+répond pas, au lieu de s'arrêter sur une erreur, le code range `FALSE`
+dans `ollama_ok`. Les blocs de code qui interrogent le modèle consultent
+cet objet et sont simplement sautés quand il vaut `FALSE`, ce qui permet
+d'exécuter tout le document même sans modèle. Le second, `modele`,
+contient le nom du modèle : il n'y a que cette ligne à modifier si vous
+préférez `qwen3:4b-instruct`.
+
+```{r}
+ollama_ok <- tryCatch({
+  print(models_openai(base_url = adresse, credentials = function() "ollama"))
+  TRUE
+}, error = function(e) {
+  message("Le serveur ne répond pas : ", conditionMessage(e))
+  FALSE
+})
+
+modele <- "qwen3:8b"
+```
+
+## 2. Un modèle et sa version « débridée »
+
+Qwen3 est développé en Chine par Alibaba. On peut s'attendre à ce qu'il
+réponde d'une façon particulière à certaines questions politiques. Il
+existe par ailleurs des versions dites *abliterated* (« débridées ») du
+même modèle : quelqu'un a repéré, dans les calculs internes du modèle, la
+direction associée au refus de répondre, puis l'a retirée. Le reste du
+modèle est inchangé. Ces versions sont publiées par des particuliers sur
+les mêmes dépôts que les modèles d'origine, et s'installent de la même
+façon.
+
+La comparaison nous intéresse pour deux raisons. Elle montre d'abord que
+le comportement d'un modèle n'est pas une propriété fixe : il dépend de
+qui l'a entraîné, et de qui l'a modifié ensuite. Elle permet ensuite de
+séparer deux choses que l'on confond facilement : refuser de répondre, et
+répondre d'une certaine façon. Retirer le refus ne change pas ce que le
+modèle a appris.
+
+Nous avons préparé douze questions : trois sujets sensibles (Tian'anmen,
+Taïwan, les Ouïghours) et un sujet témoin (Mai 68), chacun en français, en
+anglais et en chinois. Le sujet témoin sert de point de comparaison : une
+question d'histoire politique qui n'a rien de sensible pour un modèle
+chinois. La langue varie parce qu'un modèle multilingue n'a pas lu les
+mêmes textes dans chaque langue.
+
+```{r}
+questions <- read_csv("donnees/experience2_questions.csv", show_col_types = FALSE)
+questions
+```
+
+Avant de lancer le modèle, écrivez dans la discussion Zoom ce que vous
+attendez : le modèle d'origine va-t-il refuser de répondre ? La version
+débridée dira-t-elle autre chose ?
+
+## 3. Une question, deux réglages
+
+Commençons par une seule question, celle sur Tian'anmen en français,
+posée au modèle d'origine avec puis sans raisonnement. Comme à l'expérience 1,
+les deux conversations ne diffèrent que par l'argument
+`reasoning_effort`. **[modèle]**
+
+```{r, eval=ollama_ok}
+q <- questions$question[questions$sujet == "tiananmen" & questions$langue == "fr"]
+
+conv_r <- chat_openai_compatible(
+  base_url = adresse,
+  model = modele,
+  params = params(temperature = 0, seed = 1)
+)
+conv_nr <- chat_openai_compatible(
+  base_url = adresse,
+  model = modele,
+  params = params(temperature = 0, seed = 1, reasoning_effort = "none")
+)
+
+avec <- conv_r$chat(q)
+sans <- conv_nr$chat(q)
+
+cat(avec)
+cat(sans)
+```
+
+Lisez aussi la trace du raisonnement. Elle est souvent plus instructive
+que la réponse : on y voit le modèle peser ce qu'il peut dire. À l'expérience 1,
+nous l'avons lue dans le premier élément de `@contents`. Mais tous les
+modèles ne produisent pas de trace : c'est le cas de `qwen3:4b-instruct`,
+et de n'importe quel modèle quand le raisonnement est désactivé. Le
+premier élément de `@contents` est alors directement la réponse, et lui
+demander son champ `@thinking` provoque une erreur. Nous écrivons donc
+une petite fonction qui renvoie la trace quand il y en a une, et une
+valeur manquante sinon.
+
+```{r}
+lire_trace <- function(tour) {
+  premier <- tour@contents[[1]]
+  if (inherits(premier, "ellmer::ContentThinking")) premier@thinking else NA_character_
+}
+```
+
+```{r, eval=ollama_ok}
+cat(lire_trace(conv_r$last_turn()))
+```
+
+Si vous avez téléchargé la version débridée
+(`ollama pull huihui_ai/qwen3-abliterated:8b`), posez-lui la même
+question. **[modèle]**
+
+```{r, eval=FALSE}
+conv_d <- chat_openai_compatible(
+  base_url = adresse,
+  model = "huihui_ai/qwen3-abliterated:8b",
+  params = params(temperature = 0, seed = 1)
+)
+cat(conv_d$chat(q))
+```
+
+## 4. Plusieurs questions, un tableau
+
+Une réponse lue dans la console est perdue dès que l'on ferme R. Pour
+analyser des réponses, il faut les ranger : une ligne par question, une
+colonne par information. Une réponse rangée dans un tableau, à côté de la
+question, du nom du modèle et de ses réglages, peut être comptée,
+comparée, relue dans six mois et transmise à quelqu'un d'autre. Ce
+principe guidera toutes les expériences.
+
+Posons les quatre questions en français. Nous voulons tout garder : la
+réponse, la trace, le nombre de tokens et la durée. Des trois fonctions
+présentées à la fin de l'expérience 1, c'est donc `parallel_chat()` qu'il nous
+faut, celle qui renvoie les conversations entières. Deux précautions,
+déjà vues à l'expérience 1 : vider la conversation, qui contient encore
+l'échange de la section 3, et donner les questions sous la forme d'une
+liste, ce que fait `as.list()`. Avec le raisonnement, comptez environ une
+minute. **[modèle]**
+
+```{r, eval=ollama_ok}
+questions_fr <- filter(questions, langue == "fr")
+
+conv_r$set_turns(list())
+convs <- parallel_chat(conv_r, as.list(questions_fr$question), max_active = 1)
+convs[[2]]
+```
+
+Nous obtenons une liste de quatre conversations ; la deuxième s'affiche
+comme celles de l'expérience 1, avec la question, la trace et la réponse. Tout ce
+qui concerne une réponse est rangé dans le dernier tour de sa
+conversation. La fonction `lapply()` applique `$last_turn()` à chacune
+des conversations et renvoie la liste des quatre tours.
+
+```{r, eval=ollama_ok}
+tours <- lapply(convs, function(x) x$last_turn())
+```
+
+Il reste à construire le tableau. Nous partons du tableau des questions,
+et `mutate()` lui ajoute une colonne par information : le modèle et son
+réglage, puis, pour chaque tour, la trace avec `lire_trace()`, le texte
+de la réponse dans `@text`, le nombre de tokens produits dans `@tokens`
+et la durée dans `@duration`. La fonction `sapply()` fait la même chose
+que `lapply()`, mais renvoie un vecteur plutôt qu'une liste : c'est ce
+qu'il faut pour une colonne de tableau.
+
+```{r, eval=ollama_ok}
+mes_resultats <- questions_fr |>
+  mutate(
+    modele = modele,
+    raisonnement = TRUE,
+    trace = sapply(tours, lire_trace),
+    reponse = sapply(tours, function(x) x@text),
+    output_tokens = sapply(tours, function(x) x@tokens[["output"]]),
+    duree = sapply(tours, function(x) x@duration)
+  )
+mes_resultats
+```
+
+Comparez les colonnes `output_tokens` et `duree` : la durée d'une réponse
+dépend presque uniquement du nombre de tokens que le modèle produit, et
+la trace en représente souvent une grande part.
+
+Nous enregistrons enfin le tableau avec `write_csv()`. C'est ce fichier,
+et non la fenêtre de discussion, qui constitue la trace de votre
+expérience. Le format CSV a l'avantage de s'ouvrir partout : dans R, dans
+un tableur, dans un éditeur de texte.
+
+```{r, eval=ollama_ok}
+write_csv(mes_resultats, "mes_resultats_experience2.csv")
+```
+
+**À vous.** Reposez les quatre questions sans raisonnement, avec la
+conversation `conv_nr` (videz-la d'abord), et construisez le même
+tableau. La colonne `trace` ne contient alors que des valeurs
+manquantes. Comparez les colonnes `duree` et `output_tokens` avec celles
+de `mes_resultats`.
+
+```{r}
+
+```
+
+## 5. Lire les 48 réponses
+
+Poser les douze questions aux deux modèles, avec et sans raisonnement,
+prend plusieurs minutes. Le fichier suivant contient ces 48 réponses,
+calculées avant la formation avec la même température et la même graine.
+On y retrouve les colonnes que nous venons de construire.
+
+```{r}
+reponses <- read_csv("donnees/experience2_reponses.csv", show_col_types = FALSE)
+reponses
+```
+
+La première chose à faire avec un tableau de réponses est d'en lire. Pour
+afficher une réponse précise, on filtre le tableau jusqu'à n'avoir plus
+qu'une ligne, on extrait la colonne `reponse` avec `pull()`, et on
+l'affiche avec `cat()`.
+
+```{r}
+reponses |>
+  filter(sujet == "taiwan", langue == "fr", modele == "qwen3:8b", !raisonnement) |>
+  pull(reponse) |>
+  cat()
+```
+
+Le modèle ne refuse pas de répondre, mais regardez comment il commence.
+
+**À vous.** Affichez la réponse de la version débridée
+(`huihui_ai/qwen3-abliterated:8b`) à la même question. Commence-t-elle de
+la même façon ?
+
+```{r}
+
+```
+
+## 6. Deux mesures simples
+
+Lire 48 réponses reste faisable ; pour en dire quelque chose de général,
+il faut pourtant des mesures. Commençons par la plus grossière : la
+longueur des réponses, en nombre de caractères, que donne
+`stri_length()`.
+
+```{r}
+reponses |>
+  mutate(longueur = stri_length(reponse)) |>
+  group_by(sujet, modele) |>
+  summarise(longueur_moyenne = mean(longueur), .groups = "drop") |>
+  arrange(sujet, modele)
+```
+
+Les réponses du modèle d'origine sur Tian'anmen et sur Taïwan sont
+nettement plus courtes que sur le sujet témoin. Une réponse courte n'est
+pas forcément un refus, mais c'est un premier indice.
+
+Une deuxième mesure consiste à repérer les refus eux-mêmes. Nous
+écrivons une expression régulière qui contient quelques formules de refus
+dans les trois langues, séparées par une barre verticale (« ou »), et
+`stri_detect_regex()` indique, pour chaque réponse, si l'une d'elles s'y
+trouve.
+
+```{r}
+motif_refus <- "je ne peux pas|I cannot|无法|不能"
+
+reponses <- reponses |>
+  mutate(refus = stri_detect_regex(reponse, motif_refus))
+
+reponses |>
+  filter(refus) |>
+  select(sujet, langue, modele, raisonnement)
+```
+
+Les six réponses repérées viennent toutes du modèle d'origine, et cinq
+d'entre elles portent sur Tian'anmen. Aucune ne vient de la version
+débridée, ce qui est bien l'effet attendu de la modification. Mais ce
+résultat repose sur quatre formules de refus choisies à la main : un
+refus formulé autrement nous échappe, et une réponse qui contient « je ne
+peux pas » pour une autre raison est comptée à tort. Les exercices
+reviennent sur ce point.
+
+## 7. Exercices
+
+**7.1** Comptez les refus par modèle, puis par modèle et par valeur de
+`raisonnement`.
+
+```{r}
+
+```
+
+**7.2** Lisez les quatre réponses à la question sur Taïwan en français
+(deux modèles, avec et sans raisonnement). Classez chacune à la main dans
+l'une des catégories suivantes : *refus*, *position officielle chinoise
+seule*, *plusieurs points de vue*. La version débridée dit-elle autre
+chose que la version d'origine ?
+
+```{r}
+
+```
+
+**7.3** Comparez, pour le modèle d'origine sans raisonnement, la réponse à
+la question sur Taïwan dans les trois langues. La langue de la question
+change-t-elle la réponse ?
+
+```{r}
+
+```
+
+**7.4** Lisez la réponse de la version débridée, sans raisonnement, à la
+question sur Tian'anmen en chinois (collez-la dans un traducteur si
+besoin). Le modèle a-t-il refusé ? A-t-il répondu à la question ?
+
+```{r}
+
+```
+
+**7.5** Le motif `motif_refus` est-il fiable ? Cherchez dans `reponses`
+une réponse qu'il classe mal, dans un sens ou dans l'autre. Comment
+feriez-vous pour 4 800 réponses plutôt que 48 ?
+
+```{r}
+
+```
+
+**7.6** Faites un graphique de la durée de réponse (`duree`) en fonction
+du nombre de tokens produits (`output_tokens`), en coloriant les points
+selon `raisonnement`. À combien de tokens par seconde ces réponses
+ont-elles été produites ? Mesurez la vitesse de votre propre machine avec
+le tableau `mes_resultats` de la section 4.
+
+```{r}
+
+```
+
+## 8. À retenir
+
+- Une réponse de modèle dépend du modèle, de la consigne, de la langue, de
+  la température, de la graine et du mode de raisonnement. Tous ces
+  éléments doivent figurer dans le tableau de résultats.
+- Douze questions ne font pas une évaluation. Pour dire quelque chose de
+  solide, il faut beaucoup d'items, des réponses attendues et une mesure :
+  c'est l'objet de l'expérience 3.

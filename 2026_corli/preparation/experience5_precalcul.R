@@ -1,5 +1,5 @@
-# Prépare la partition, les consignes et les réponses de bloc5_cecrl.Rmd.
-# Depuis la racine du dépôt : Rscript preparation/bloc5_precalcul.R
+# Prépare la partition, les consignes et les réponses de experience5_cecrl.Rmd.
+# Depuis la racine du dépôt : Rscript preparation/experience5_precalcul.R
 library(dplyr)
 library(readr)
 library(stringr)
@@ -20,7 +20,7 @@ partition <- celva |>
     partie = case_when(alea <= 200 ~ "calibration", alea <= 600 ~ "test", TRUE ~ "reserve")
   ) |>
   select(pseudo, id, partie)
-write_csv(partition, "donnees/bloc5_partition.csv")
+write_csv(partition, "donnees/experience5_partition.csv")
 
 textes <- celva |>
   inner_join(partition, by = "pseudo") |>
@@ -66,11 +66,11 @@ consignes <- expand.grid(A = names(txt_A), B = names(txt_B), stringsAsFactors = 
     utilisateur = "Text:\n{texte}"
   ) |>
   select(consigne, A, B, systeme, utilisateur)
-jsonlite::write_json(consignes, "donnees/bloc5_consignes.json", pretty = TRUE, auto_unbox = TRUE)
+jsonlite::write_json(consignes, "donnees/experience5_consignes.json", pretty = TRUE, auto_unbox = TRUE)
 
 # 3. Réponses sur les 400 textes de test
 test <- filter(textes, partie == "test") |> select(id, texte)
-sortie <- "donnees/bloc5_reponses.csv"
+sortie <- "donnees/experience5_reponses.csv"
 res <- list()
 lancer <- function(k, modele, temperature = 0, graine = 1) {
   cat(modele, consignes$consigne[k], temperature, graine, "\n")
@@ -91,9 +91,9 @@ for (g in 1:3) {
   write_csv(bind_rows(res), sortie)
 }
 
-# 4. Notes par critères (section « Noter par critères » du bloc) : sortie
+# 4. Notes par critères (section « Noter par critères » de l'expérience) : sortie
 #    structurée avec trois sous-niveaux puis le niveau global, consigne A2-B1
-#    sans sa dernière phrase. Appelle ellmer directement, comme dans le bloc.
+#    sans sa dernière phrase. Appelle ellmer directement, comme dans l'expérience.
 library(ellmer)
 library(stringi)
 consigne_criteres <- consignes$systeme[consignes$consigne == "A2-B1"] |>
@@ -117,4 +117,4 @@ for (m in c("qwen3:8b", "qwen3:4b-instruct")) {
     mutate(across(everything(), as.character), id = test$id, modele = m) |>
     select(id, modele, vocabulaire, grammaire, coherence, niveau)
 }
-write_csv(bind_rows(res), "donnees/bloc5_criteres.csv")
+write_csv(bind_rows(res), "donnees/experience5_criteres.csv")

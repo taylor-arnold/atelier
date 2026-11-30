@@ -1,10 +1,10 @@
-# Produit les versions HTML des cinq blocs dans notes/ (liées depuis index.qmd).
+# Produit les versions HTML des cinq expériences dans notes/ (liées depuis index.qmd).
 # À lancer depuis la racine du dépôt, avec Ollama démarré :
 #   Rscript preparation/rendre_html.R
 sortie <- file.path(getwd(), "notes")
 dir.create(sortie, showWarnings = FALSE)
-blocs <- list.files("corli2026", pattern = "^bloc.*\\.Rmd$", full.names = TRUE)
-for (f in blocs) {
+experiences <- list.files("corli2026", pattern = "^experience.*\\.Rmd$", full.names = TRUE)
+for (f in experiences) {
   rmarkdown::render(
     f,
     output_dir = sortie,

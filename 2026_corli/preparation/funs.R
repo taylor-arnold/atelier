@@ -1,5 +1,5 @@
 # Fonctions utilisées par les scripts de pré-calcul (preparation/*_precalcul.R).
-# Les blocs de la formation ne s'en servent plus : ils appellent ellmer
+# Les expériences de la formation ne s'en servent plus : elles appellent ellmer
 # directement.
 
 library(ellmer)

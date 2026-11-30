@@ -1,5 +1,5 @@
 ---
-title: "Bloc 4 : Les mots composés et la tokenisation"
+title: "Expérience 4 : Les mots composés et la tokenisation"
 output: html_document
 ---
 
@@ -7,21 +7,21 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
 ```
 
-Dans ce bloc, nous demandons à un modèle de découper des mots composés en
+Dans cette expérience, nous demandons à un modèle de découper des mots composés en
 français et en allemand. Le jeu de données vient de l'article
 *CompoundPiece* (Minixhofer, Pfeiffer et Vulić, 2023,
 [article](https://arxiv.org/abs/2305.14214),
 [données](https://huggingface.co/datasets/benjamin/compoundpiece)).
 
-Le bloc 3 partait d'un jeu de test soigneusement construit par des
+L'expérience 3 partait d'un jeu de test soigneusement construit par des
 linguistes. Celui-ci est d'une autre nature : il a été extrait
 automatiquement du Wiktionnaire, pour des dizaines de langues, et il est
 beaucoup plus grand. Ce genre de ressource est très répandu, et il pose
-une question que le bloc 3 n'avait fait qu'effleurer : quand le modèle
-n'est pas d'accord avec la référence, lequel des deux a tort ? Le bloc
+une question que l'expérience 3 n'avait fait qu'effleurer : quand le modèle
+n'est pas d'accord avec la référence, lequel des deux a tort ? L'expérience
 introduit aussi une notion dont nous avons parlé sans la définir, le
 *token*, et examine si la façon dont le modèle découpe les mots explique
-ses erreurs. À la fin du bloc, vous saurez :
+ses erreurs. À la fin de l'expérience, vous saurez :
 
 - récupérer un jeu de données sur HuggingFace depuis R ;
 - regarder un jeu de données d'un œil critique avant de s'en servir ;
@@ -29,13 +29,13 @@ ses erreurs. À la fin du bloc, vous saurez :
 - voir comment un modèle découpe un mot en *tokens*, et vérifier si ce
   découpage explique ses erreurs.
 
-Nous réutilisons `parallel_chat_text()`, vue aux blocs 2 et 3. Les blocs
+Nous réutilisons `parallel_chat_text()`, vue aux expériences 2 et 3. Les blocs
 de code marqués **[modèle]** interrogent le modèle ; vous pouvez les
 passer.
 
 ## 1. Mise en route
 
-La mise en route est la même qu'au bloc 3.
+La mise en route est la même qu'à l'expérience 3.
 
 ```{r}
 library(tidyverse)
@@ -45,8 +45,8 @@ library(jsonlite)
 
 adresse <- "http://localhost:11434/v1"
 # serveur de secours :
-# JETON <- ""
-# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", JETON)
+# CLE_DACCES <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 
 ollama_ok <- tryCatch({
   models_openai(base_url = adresse, credentials = function() "ollama")
@@ -196,7 +196,7 @@ tout obtiendrait un bon score. La colonne `tokens` sera expliquée dans la
 section 8.
 
 ```{r}
-echantillon <- read_csv("donnees/bloc4_echantillon.csv", show_col_types = FALSE)
+echantillon <- read_csv("donnees/experience4_echantillon.csv", show_col_types = FALSE)
 echantillon
 ```
 
@@ -204,7 +204,7 @@ Deux consignes : `simple`, qui décrit la tâche, et `exemples`, qui ajoute
 six exemples résolus (ce que l'on appelle *few-shot*).
 
 ```{r}
-consignes <- as_tibble(fromJSON("donnees/bloc4_consignes.json"))
+consignes <- as_tibble(fromJSON("donnees/experience4_consignes.json"))
 cat(consignes$systeme[2])
 ```
 
@@ -217,8 +217,8 @@ le mot seul, avec des traits d'union entre les composants, et sans
 changer aucune lettre. Le gabarit du message ne contient que la langue et
 le mot.
 
-Lançons le modèle sur 20 mots tirés au hasard. La démarche est celle du
-bloc 3 : une conversation de départ avec la consigne système, les
+Lançons le modèle sur 20 mots tirés au hasard. La démarche est celle de
+l'expérience 3 : une conversation de départ avec la consigne système, les
 questions obtenues en remplissant le gabarit, puis
 `parallel_chat_text()`. **[modèle]**
 
@@ -246,7 +246,7 @@ select(vingt_rep, word, segmentation, reponse)
 ```
 
 Ces questions sont très courtes : comparez la durée par item avec celle
-du bloc 3.
+de l'expérience 3.
 
 ```{r, eval=ollama_ok}
 duree / 20   # en secondes par mot
@@ -265,7 +265,7 @@ Les réponses pré-calculées pour les 400 mots, deux modèles et deux
 consignes :
 
 ```{r}
-reponses <- read_csv("donnees/bloc4_reponses.csv", show_col_types = FALSE)
+reponses <- read_csv("donnees/experience4_reponses.csv", show_col_types = FALSE)
 reponses <- left_join(reponses, echantillon, by = "id")
 count(reponses, modele, consigne)
 ```
@@ -273,7 +273,7 @@ count(reponses, modele, consigne)
 Nous joignons au passage les réponses à l'échantillon, pour retrouver le
 mot et sa segmentation de référence.
 
-Le nettoyage est plus simple qu'au bloc 3, puisque le modèle répond par
+Le nettoyage est plus simple qu'à l'expérience 3, puisque le modèle répond par
 un seul mot : on enlève les espaces autour de la réponse
 (`stri_trim_both()`) et on ignore la différence entre majuscules et
 minuscules (`stri_trans_tolower()`). Nous calculons deux mesures :
@@ -482,11 +482,11 @@ Questions pour la discussion :
 
 - L'hypothèse est-elle confirmée ? Dans les deux langues ?
 - Combien d'items y a-t-il dans chaque case ? La différence est-elle
-  solide (voir `prop.test()` au bloc 3) ?
+  solide (voir `prop.test()` à l'expérience 3) ?
 - Les composés alignés diffèrent-ils des autres par autre chose que la
   tokenisation ? Pensez à la fréquence et à la longueur des composants.
 - Pourquoi un modèle qui ne voit pas les lettres aurait-il du mal à
-  compter des syllabes ou à trouver une rime (blocs 1 et 2) ?
+  compter des syllabes ou à trouver une rime (expérience 1) ?
 
 ## 9. Exercices
 

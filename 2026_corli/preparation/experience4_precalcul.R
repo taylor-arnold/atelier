@@ -1,5 +1,5 @@
-# Prépare l'échantillon et les réponses utilisés dans bloc4_composes.Rmd.
-# Depuis la racine du dépôt : Rscript preparation/bloc4_precalcul.R
+# Prépare l'échantillon et les réponses utilisés dans experience4_composes.Rmd.
+# Depuis la racine du dépôt : Rscript preparation/experience4_precalcul.R
 library(dplyr)
 library(readr)
 setwd("corli2026")
@@ -26,10 +26,10 @@ ech <- cp |>
     tokens = tokeniser(word)
   ) |>
   select(id, lang, langue, type, word, norm, segmentation, tokens)
-write_csv(ech, "donnees/bloc4_echantillon.csv")
+write_csv(ech, "donnees/experience4_echantillon.csv")
 print(count(ech, lang, type))
 
-cons <- jsonlite::fromJSON("donnees/bloc4_consignes.json")
+cons <- jsonlite::fromJSON("donnees/experience4_consignes.json")
 res <- list()
 for (m in c("qwen3:8b", "qwen3:4b-instruct")) for (k in seq_len(nrow(cons))) {
   r <- interroger(ech, cons$utilisateur[k], cons$systeme[k], modele = m,
@@ -38,4 +38,4 @@ for (m in c("qwen3:8b", "qwen3:4b-instruct")) for (k in seq_len(nrow(cons))) {
     mutate(consigne = cons$consigne[k]) |>
     select(id, consigne, modele, reponse, output_tokens, duree)
 }
-write_csv(bind_rows(res), "donnees/bloc4_reponses.csv")
+write_csv(bind_rows(res), "donnees/experience4_reponses.csv")

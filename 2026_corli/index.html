@@ -104,11 +104,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#matériel" id="toc-matériel" class="nav-link" data-scroll-target="#matériel">2. Matériel</a></li>
   <li><a href="#programme-de-la-journée" id="toc-programme-de-la-journée" class="nav-link" data-scroll-target="#programme-de-la-journée">3. Programme de la journée</a>
   <ul class="collapse">
-  <li><a href="#bloc-1-point-de-départ-le-package-ellmer" id="toc-bloc-1-point-de-départ-le-package-ellmer" class="nav-link" data-scroll-target="#bloc-1-point-de-départ-le-package-ellmer">Bloc 1 : Point de départ (le package <code>ellmer</code>)</a></li>
-  <li><a href="#bloc-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" id="toc-bloc-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" class="nav-link" data-scroll-target="#bloc-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif">Bloc 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)</a></li>
-  <li><a href="#bloc-3-construire-un-banc-dessai" id="toc-bloc-3-construire-un-banc-dessai" class="nav-link" data-scroll-target="#bloc-3-construire-un-banc-dessai">Bloc 3 : Construire un banc d’essai</a></li>
-  <li><a href="#bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" id="toc-bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="nav-link" data-scroll-target="#bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</a></li>
-  <li><a href="#bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" id="toc-bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="nav-link" data-scroll-target="#bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</a></li>
+  <li><a href="#expérience-1-point-de-départ-le-package-ellmer" id="toc-expérience-1-point-de-départ-le-package-ellmer" class="nav-link" data-scroll-target="#expérience-1-point-de-départ-le-package-ellmer">Expérience 1 : Point de départ (le package <code>ellmer</code>)</a></li>
+  <li><a href="#expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" id="toc-expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" class="nav-link" data-scroll-target="#expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif">Expérience 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)</a></li>
+  <li><a href="#expérience-3-construire-un-banc-dessai" id="toc-expérience-3-construire-un-banc-dessai" class="nav-link" data-scroll-target="#expérience-3-construire-un-banc-dessai">Expérience 3 : Construire un banc d’essai</a></li>
+  <li><a href="#expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" id="toc-expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="nav-link" data-scroll-target="#expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Expérience 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</a></li>
+  <li><a href="#expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" id="toc-expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="nav-link" data-scroll-target="#expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Expérience 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</a></li>
   </ul></li>
   <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin">4. Pour aller plus loin</a>
   <ul class="collapse">
@@ -156,7 +156,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Dans cette formation, nous utilisons le langage R pour piloter des petits modèles de langage qui tournent sur votre propre machine. Cette page réunit les informations pratiques, le matériel à télécharger, le programme de la journée avec les notes de chaque bloc, et quelques pistes pour aller plus loin.</p>
+<p>Dans cette formation, nous utilisons le langage R pour piloter des petits modèles de langage qui tournent sur votre propre machine. Cette page réunit les informations pratiques, le matériel à télécharger, le programme de la journée avec les notes de chaque expérience, et quelques pistes pour aller plus loin.</p>
 <section id="la-formation" class="level2">
 <h2 class="anchored" data-anchor-id="la-formation">1. La formation</h2>
 <table class="caption-top table">
@@ -212,12 +212,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>R et un éditeur.</strong> Installez une version récente de <a href="https://cran.r-project.org/">R</a>, ainsi que <a href="https://posit.co/downloads/">RStudio</a> ou <a href="https://positron.posit.co/">Positron</a>.</p>
 <p><strong>Les packages R.</strong> Dans la console R, exécutez la ligne suivante.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ellmer"</span>, <span class="st">"magick"</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Le package <code>tidyverse</code> apporte avec lui tous ceux dont nous nous servons pour lire, manipuler et visualiser des tableaux (<code>dplyr</code>, <code>tidyr</code>, <code>readr</code>, <code>ggplot2</code>, <code>stringi</code>, <code>jsonlite</code>). Le package <code>ellmer</code> permet de dialoguer avec un modèle de langue depuis R. Le package <code>magick</code> n’est jamais appelé directement dans nos notes, mais <code>ellmer</code> en a besoin pour préparer les images avant de les envoyer au modèle. Le package <code>tok</code> est facultatif : il sert, dans le bloc 4, à découper vous-même un mot en <em>tokens</em>, et les notes contiennent déjà le résultat pour ceux qui ne l’auraient pas installé.</p>
+<p>Le package <code>tidyverse</code> apporte avec lui tous ceux dont nous nous servons pour lire, manipuler et visualiser des tableaux (<code>dplyr</code>, <code>tidyr</code>, <code>readr</code>, <code>ggplot2</code>, <code>stringi</code>, <code>jsonlite</code>). Le package <code>ellmer</code> permet de dialoguer avec un modèle de langue depuis R. Le package <code>magick</code> n’est jamais appelé directement dans nos notes, mais <code>ellmer</code> en a besoin pour préparer les images avant de les envoyer au modèle. Le package <code>tok</code> est facultatif : il sert, dans l’expérience 4, à découper vous-même un mot en <em>tokens</em>, et les notes contiennent déjà le résultat pour ceux qui ne l’auraient pas installé.</p>
 <p><strong>Ollama et les modèles.</strong> Installez <a href="https://ollama.com/">Ollama</a>, puis téléchargez les modèles depuis un terminal.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ollama</span> pull qwen3:8b</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ollama</span> pull qwen3-vl:8b</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Le premier modèle (environ 5 Go) sert dans tous les blocs. Le second lit les images et ne sert que dans une section du bloc 1. Si votre machine est peu puissante, prenez <code>qwen3:4b-instruct</code> à la place de <code>qwen3:8b</code>. Pour reproduire vous-même l’expérience du bloc 2, vous pouvez aussi télécharger <code>huihui_ai/qwen3-abliterated:8b</code> ; ce n’est pas nécessaire pour suivre.</p>
-<p><strong>Serveur de secours.</strong> Nous montrons l’installation complète sur une machine personnelle. Le jour de la formation, nous mettons aussi à disposition un serveur équipé d’un GPU, accessible depuis R. Si l’installation locale ne fonctionne pas sur votre ordinateur, vous pourrez suivre toutes les expériences avec ce serveur : il suffit de changer une adresse au début de chaque bloc. L’adresse est communiquée le matin même.</p>
+<p>Le premier modèle (environ 5 Go) sert dans toutes les expériences. Le second lit les images et ne sert que dans une section de l’expérience 1. Si votre machine est peu puissante, prenez <code>qwen3:4b-instruct</code> à la place de <code>qwen3:8b</code>. Pour reproduire vous-même l’expérience 2, vous pouvez aussi télécharger <code>huihui_ai/qwen3-abliterated:8b</code> ; ce n’est pas nécessaire pour suivre.</p>
+<p><strong>Serveur de secours.</strong> Nous montrons l’installation complète sur une machine personnelle. Le jour de la formation, nous mettons aussi à disposition un serveur équipé d’un GPU, accessible depuis R. Si l’installation locale ne fonctionne pas sur votre ordinateur, vous pourrez suivre toutes les expériences avec ce serveur : il suffit de changer une adresse au début de chaque expérience. L’adresse est communiquée le matin même.</p>
 </section>
 </section>
 <section id="matériel" class="level2">
@@ -228,15 +228,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <span>Télécharger le matériel (.zip, 8 Mo)</span>
   </a>
 </div>
-<p>Décompressez l’archive : vous obtenez un dossier <code>corli2026</code>, qui contient les cinq fichiers <code>bloc1_depart.Rmd</code> à <code>bloc5_cecrl.Rmd</code> et un sous-dossier <code>donnees</code>. Ouvrez le fichier <code>corli2026.Rproj</code> : RStudio ou Positron s’ouvre dans le bon dossier, et les cinq fichiers s’y exécutent tels quels.</p>
+<p>Décompressez l’archive : vous obtenez un dossier <code>corli2026</code>, qui contient les cinq fichiers <code>experience1_depart.Rmd</code> à <code>experience5_cecrl.Rmd</code> et un sous-dossier <code>donnees</code>. Ouvrez le fichier <code>corli2026.Rproj</code> : RStudio ou Positron s’ouvre dans le bon dossier, et les cinq fichiers s’y exécutent tels quels.</p>
 </section>
 <section id="programme-de-la-journée" class="level2">
 <h2 class="anchored" data-anchor-id="programme-de-la-journée">3. Programme de la journée</h2>
-<p>La journée commence par un bloc d’introduction au package <code>ellmer</code>, suivi de quatre blocs d’application. Chacun de ces quatre blocs part d’une question de recherche, d’un jeu de données et d’un article publié.</p>
-<p>Pour chaque bloc, le fichier <code>.Rmd</code> de l’archive contient le code à exécuter pendant la formation, avec des emplacements vides pour les exercices. Les notes liées ci-dessous sont la version exécutée de ce même fichier : le texte, le code et tous les résultats obtenus sur notre machine. Vous pouvez les lire avant la formation, les garder ouvertes pendant, et y revenir si un bloc de code ne donne pas chez vous le résultat attendu.</p>
-<section id="bloc-1-point-de-départ-le-package-ellmer" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-1-point-de-départ-le-package-ellmer">Bloc 1 : Point de départ (le package <code>ellmer</code>)</h3>
-<p><a href="notes/bloc1_depart.html">Notes du bloc 1 : code et résultats</a></p>
+<p>La journée commence par une expérience d’introduction au package <code>ellmer</code>, suivie de quatre expériences d’application. Chacune de ces quatre expériences part d’une question de recherche, d’un jeu de données et d’un article publié.</p>
+<p>Pour chaque expérience, le fichier <code>.Rmd</code> de l’archive contient le code à exécuter pendant la formation, avec des emplacements vides pour les exercices. Les notes liées ci-dessous sont la version exécutée de ce même fichier : le texte, le code et tous les résultats obtenus sur notre machine. Vous pouvez les lire avant la formation, les garder ouvertes pendant, et y revenir si un bloc de code ne donne pas chez vous le résultat attendu.</p>
+<section id="expérience-1-point-de-départ-le-package-ellmer" class="level3">
+<h3 class="anchored" data-anchor-id="expérience-1-point-de-départ-le-package-ellmer">Expérience 1 : Point de départ (le package <code>ellmer</code>)</h3>
+<p>Notes de l’expérience 1 : code et résultats<!-- lien à remettre après la formation : notes/experience1_depart.html --></p>
 <ul>
 <li>Lancer un modèle avec Ollama et l’interroger depuis R avec le package <code>ellmer</code>, par le format d’échange d’OpenAI que parlent presque tous les serveurs de modèles : conversation, consigne système, mémoire de l’échange.</li>
 <li>Régler la température et la graine aléatoire ; activer et désactiver le mode « raisonnement » de Qwen3 et lire la trace du raisonnement.</li>
@@ -245,30 +245,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Poser une série de questions en un seul appel, et remplacer le modèle local par un modèle commercial (Claude) sans changer le reste du code.</li>
 </ul>
 </section>
-<section id="bloc-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif">Bloc 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)</h3>
-<p><a href="notes/bloc2_dialogue.html">Notes du bloc 2 : code et résultats</a></p>
+<section id="expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" class="level3">
+<h3 class="anchored" data-anchor-id="expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif">Expérience 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)</h3>
+<p>Notes de l’expérience 2 : code et résultats<!-- lien à remettre après la formation : notes/experience2_dialogue.html --></p>
 <ul>
-<li>Envoyer une série de questions au modèle en un seul appel.</li>
-<li>Conserver les questions et les réponses dans un tableau et les enregistrer en local.</li>
-<li>Conserver la trace du raisonnement, le nombre de tokens et la durée de chaque réponse.</li>
-<li>Expérience : préparer quelques questions sur l’histoire de la Chine (Tienanmen), le statut de Taïwan et le traitement des Ouïgours, puis comparer les réponses de Qwen3 dans sa version d’origine et dans une version « débridée » (abliterated).</li>
+<li>Expérience : douze questions sur l’histoire de la Chine (Tian’anmen), le statut de Taïwan et le traitement des Ouïghours, avec un sujet témoin, pour comparer les réponses de Qwen3 dans sa version d’origine et dans une version « débridée » (abliterated).</li>
+<li>Poser une même question avec et sans raisonnement, et lire la trace.</li>
+<li>Conserver les questions et les réponses dans un tableau et dans un fichier, avec la trace du raisonnement, le nombre de tokens et la durée de chaque réponse.</li>
+<li>Décrire 48 réponses par des mesures simples (longueur, refus) et voir les limites de ces mesures.</li>
 </ul>
 </section>
-<section id="bloc-3-construire-un-banc-dessai" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-3-construire-un-banc-dessai">Bloc 3 : Construire un banc d’essai</h3>
-<p><a href="notes/bloc3_imperfectif.html">Notes du bloc 3 : code et résultats</a></p>
+<section id="expérience-3-construire-un-banc-dessai" class="level3">
+<h3 class="anchored" data-anchor-id="expérience-3-construire-un-banc-dessai">Expérience 3 : Construire un banc d’essai</h3>
+<p>Notes de l’expérience 3 : code et résultats<!-- lien à remettre après la formation : notes/experience3_imperfectif.html --></p>
 <ul>
 <li>Réplication de <em>The Imperfective Paradox in Large Language Models</em> (Ma et Miyao, ACL 2026, <a href="https://aclanthology.org/2026.acl-long.689/">article</a>, <a href="https://github.com/boleima/ImperfectiveParadox">données et code</a>).</li>
 <li>Le jeu de données ImperfectiveNLI contient 400 paires prémisse / hypothèse en anglais, avec une étiquette vrai, faux ou inconnu. Exemple : « The carpenter was building a gazebo, but a storm destroyed the frame » implique-t-il « The carpenter built a gazebo » ?</li>
 <li>Lire un fichier <code>.json</code>, le transformer en tableau et l’enregistrer en <code>.csv</code>.</li>
 <li>Interroger le modèle sur chaque item, avec plusieurs formulations de consigne (zero-shot, règle linguistique, chaîne de raisonnement).</li>
-<li>Calculer l’exactitude par groupe de verbes et comparer avec les chiffres de l’article.</li>
+<li>Calculer la précision par groupe de verbes et comparer avec les chiffres de l’article.</li>
 </ul>
 </section>
-<section id="bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Bloc 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</h3>
-<p><a href="notes/bloc4_composes.html">Notes du bloc 4 : code et résultats</a></p>
+<section id="expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="level3">
+<h3 class="anchored" data-anchor-id="expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Expérience 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</h3>
+<p>Notes de l’expérience 4 : code et résultats<!-- lien à remettre après la formation : notes/experience4_composes.html --></p>
 <ul>
 <li>Jeu de données CompoundPiece (<a href="https://arxiv.org/abs/2305.14214">article</a>, <a href="https://huggingface.co/datasets/benjamin/compoundpiece">données</a>) : 255 000 mots dans 56 langues, chaque mot composé étant accompagné de sa segmentation. Le jeu de données n’est pas exempt de reproches.</li>
 <li>Apprendre à récupérer un jeu de données sur HuggingFace depuis R.</li>
@@ -276,15 +276,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Expliquer la sous-tokenisation (découpage des mots en sous-unités) et son rôle possible dans les erreurs du modèle.</li>
 </ul>
 </section>
-<section id="bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="level3">
-<h3 class="anchored" data-anchor-id="bloc-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Bloc 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</h3>
-<p><a href="notes/bloc5_cecrl.html">Notes du bloc 5 : code et résultats</a></p>
+<section id="expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="level3">
+<h3 class="anchored" data-anchor-id="expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Expérience 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</h3>
+<p>Notes de l’expérience 5 : code et résultats<!-- lien à remettre après la formation : notes/experience5_cecrl.html --></p>
 <ul>
 <li>Tâche : prédire le niveau CECRL en anglais à partir du texte brut d’un étudiant (<em>automated essay grading</em>).</li>
 <li>Corpus CELVA.SP, collecté à Rennes dans le cadre de l’ANR <a href="https://lidile.recherche.univ-rennes2.fr/article/a4ll-analytics-language-learning">A4LL</a>, disponible sur <a href="https://www.nakala.fr/10.34847/nkl.98cb790l">Nakala</a>.</li>
 <li>Méthode inspirée de <em>Machine–human agreement in marking undergraduate assignments is specific to model, prompt and institution</em> (Corsi et al., 2026, <a href="https://arxiv.org/abs/2610.18019">article</a>, <a href="https://github.com/giuliocorsi/machine-human-marking-agreement">code</a>, <a href="https://zenodo.org/records/21676733">données</a>). Les textes de cet article ne sont pas distribués ; nous reprenons sa méthode sur le corpus CELVA.SP.</li>
 <li>Comparer les niveaux prédits aux niveaux attribués par des experts (accord, kappa pondéré), mesurer l’effet de la consigne et observer la tendance des modèles à ramener les notes vers le milieu de l’échelle.</li>
-<li>Demander au modèle de noter par critères, constater qu’il classe les textes mieux qu’il ne les situe sur l’échelle, puis corriger l’échelle à l’aide d’un jeu de calibration.</li>
+<li>Demander au modèle de noter par critères, constater qu’il classe les textes mieux qu’il ne les situe sur l’échelle, puis corriger l’échelle à l’aide d’un jeu de calibrage.</li>
 <li>Intérêt du traitement en local : les textes des étudiants ne quittent pas la machine.</li>
 </ul>
 </section>
@@ -301,11 +301,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="autres-modèles-autres-serveurs" class="level3">
 <h3 class="anchored" data-anchor-id="autres-modèles-autres-serveurs">Autres modèles, autres serveurs</h3>
-<p>Tout le code de la formation s’adresse au modèle par le format d’échange d’OpenAI. Il fonctionne donc sans changement, à une adresse près, avec les autres serveurs qui parlent ce format (llama.cpp, LM Studio, vLLM, le serveur de calcul d’un laboratoire). La fin des <a href="notes/bloc1_depart.html">notes du bloc 1</a> montre comment remplacer le modèle local par un modèle commercial, avec Claude puis avec l’API d’OpenAI. La documentation du package <a href="https://ellmer.tidyverse.org/"><code>ellmer</code></a> décrit les autres fournisseurs et des fonctions que nous n’abordons pas, comme l’appel d’outils.</p>
+<p>Tout le code de la formation s’adresse au modèle par le format d’échange d’OpenAI. Il fonctionne donc sans changement, à une adresse près, avec les autres serveurs qui parlent ce format (llama.cpp, LM Studio, vLLM, le serveur de calcul d’un laboratoire). La fin des notes de l’expérience 1<!-- lien à remettre après la formation : notes/experience1_depart.html --> montre comment remplacer le modèle local par un modèle commercial, avec Claude puis avec l’API d’OpenAI. La documentation du package <a href="https://ellmer.tidyverse.org/"><code>ellmer</code></a> décrit les autres fournisseurs et des fonctions que nous n’abordons pas, comme l’appel d’outils.</p>
 </section>
 <section id="données-et-licences" class="level3">
 <h3 class="anchored" data-anchor-id="données-et-licences">Données et licences</h3>
-<p>Les jeux de données de l’archive viennent de travaux publiés, cités dans chaque bloc. Leur origine et leur licence sont détaillées dans le fichier <code>donnees/LISEZMOI.md</code>. Le corpus CELVA.SP du bloc 5 est distribué sous licence CC BY-NC-SA 4.0.</p>
+<p>Les jeux de données de l’archive viennent de travaux publiés, cités dans chaque expérience. Leur origine et leur licence sont détaillées dans le fichier <code>donnees/LISEZMOI.md</code>. Le corpus CELVA.SP de l’expérience 5 est distribué sous licence CC BY-NC-SA 4.0.</p>
 </section>
 <section id="pour-apprendre-r" class="level3">
 <h3 class="anchored" data-anchor-id="pour-apprendre-r">Pour apprendre R</h3>

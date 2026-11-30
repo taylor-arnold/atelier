@@ -1,14 +1,14 @@
-# Calcule à l'avance les réponses utilisées dans bloc3_imperfectif.Rmd.
+# Calcule à l'avance les réponses utilisées dans experience3_imperfectif.Rmd.
 # Depuis la racine du dépôt :
-#   Rscript preparation/bloc3_precalcul.R qwen3:8b
-#   Rscript preparation/bloc3_precalcul.R qwen3:4b-instruct
-#   Rscript preparation/bloc3_precalcul.R qwen2.5:7b
-#   Rscript preparation/bloc3_precalcul.R assembler
+#   Rscript preparation/experience3_precalcul.R qwen3:8b
+#   Rscript preparation/experience3_precalcul.R qwen3:4b-instruct
+#   Rscript preparation/experience3_precalcul.R qwen2.5:7b
+#   Rscript preparation/experience3_precalcul.R assembler
 library(dplyr)
 library(readr)
 job <- commandArgs(trailingOnly = TRUE)[1]
-dir.create("preparation/bloc3_brut", showWarnings = FALSE)
-brut <- normalizePath("preparation/bloc3_brut", mustWork = TRUE)
+dir.create("preparation/experience3_brut", showWarnings = FALSE)
+brut <- normalizePath("preparation/experience3_brut", mustWork = TRUE)
 setwd("corli2026")
 source("../preparation/funs.R")
 
@@ -16,13 +16,13 @@ if (job == "assembler") {
   fichiers <- list.files(brut, full.names = TRUE)
   tout <- bind_rows(lapply(fichiers, read_csv, show_col_types = FALSE,
                            col_types = cols(trace = col_character())))
-  write_csv(tout, "donnees/bloc3_reponses.csv.bz2")
+  write_csv(tout, "donnees/experience3_reponses.csv.bz2")
   print(count(tout, modele, consigne, raisonnement, temperature, graine))
   quit()
 }
 
 nli <- as_tibble(jsonlite::fromJSON("donnees/imperfectiveNLI.json"))
-cons <- jsonlite::fromJSON("donnees/bloc3_consignes.json")
+cons <- jsonlite::fromJSON("donnees/experience3_consignes.json")
 
 lancer <- function(consigne, modele, raisonnement = FALSE, temperature = 0, graine = 1) {
   nom <- sprintf("%s/%s_%s_%s_t%s_g%s.csv", brut, gsub("[:.]", "-", modele), consigne,

@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Bloc 4 speaker notes</title>
+<title>Expérience 4 speaker notes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: one narrow prompter column. Left gutter holds the cue tag, right holds the words.
@@ -91,15 +91,15 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
 
 <div class="wrap">
   <div class="bar">
-    <strong>Bloc 4</strong>
+    <strong>Expérience 4</strong>
     <nav aria-label="Sections">
       <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#secours">Phrases</a>
     </nav>
     <div class="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="bigger" aria-label="Larger text">A+</button></div>
   </div>
 
-  <h1>Bloc 4 : Les mots composés et la tokenisation</h1>
-  <p class="lede">Read from this page only. It follows <code>bloc4_composes.Rmd</code> from top to bottom, with the same section numbers. Target: 65 minutes, 14h30 to 15h35, followed by a 15-minute break. Numbers quoted in the notes were recomputed from the data files.</p>
+  <h1>Expérience 4 : Les mots composés et la tokenisation</h1>
+  <p class="lede">Read from this page only. It follows <code>experience4_composes.Rmd</code> from top to bottom, with the same section numbers. Target: 65 minutes, 14h30 to 15h35, followed by a 15-minute break. Numbers quoted in the notes were recomputed from the data files.</p>
   <dl class="key">
     <dt>Say</dt><dd>French, large type: read it aloud. It replaces the notebook's prose.</dd>
     <dt>Run</dt><dd>The chunk that starts with this line. Run it, then wait for thumbs.</dd>
@@ -112,10 +112,10 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>0. Ouverture</h2><span class="clock">14h30 · +0</span><label class="done"><input type="checkbox" id="done-b4-s0">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous passons au bloc 4. Ouvrez le fichier <code>bloc4_composes.Rmd</code>.</p>
-        <p>Dans ce bloc, nous demandons à un modèle de découper des mots composés, en français et en allemand. Le jeu de données vient de l'article <i>CompoundPiece</i>, de Minixhofer, Pfeiffer et Vulić, publié en 2023.</p>
-        <p>Le bloc 3 partait d'un jeu de test soigneusement construit par des linguistes. Celui-ci est d'une autre nature : il a été extrait automatiquement du Wiktionnaire, pour des dizaines de langues, et il est beaucoup plus grand. Ce genre de ressource est très répandu. Et il pose une question que le bloc 3 n'avait fait qu'effleurer : quand le modèle n'est pas d'accord avec la référence, lequel des deux a tort ?</p>
-        <p>Ce bloc définit aussi une notion dont nous parlons depuis ce matin : le token. Nous verrons si la façon dont le modèle découpe les mots explique ses erreurs.</p>
+        <p>Nous passons à l'expérience 4. Ouvrez le fichier <code>experience4_composes.Rmd</code>.</p>
+        <p>Dans cette expérience, nous demandons à un modèle de découper des mots composés, en français et en allemand. Le jeu de données vient de l'article <i>CompoundPiece</i>, de Minixhofer, Pfeiffer et Vulić, publié en 2023.</p>
+        <p>L'expérience 3 partait d'un jeu de test soigneusement construit par des linguistes. Celui-ci est d'une autre nature : il a été extrait automatiquement du Wiktionnaire, pour des dizaines de langues, et il est beaucoup plus grand. Ce genre de ressource est très répandu. Et il pose une question que l'expérience 3 n'avait fait qu'effleurer : quand le modèle n'est pas d'accord avec la référence, lequel des deux a tort ?</p>
+        <p>Cette expérience définit aussi une notion dont nous parlons depuis ce matin : le token. Nous verrons si la façon dont le modèle découpe les mots explique ses erreurs.</p>
       </div></div>
     </div>
   </section>
@@ -124,7 +124,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>1. Mise en route</h2><span class="clock">14h32 · +2</span><label class="done"><input type="checkbox" id="done-b4-s1">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>La mise en route est la même qu'au bloc 3 : un seul bloc de code. N'oubliez pas le jeton, si vous utilisez le serveur de secours.</p>
+        <p>La mise en route est la même qu'à l'expérience 3 : un seul bloc de code. N'oubliez pas la clé d'accès, si vous utilisez le serveur de secours.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>library(tidyverse)</code>
@@ -247,20 +247,20 @@ cp |&gt;
         <p>Les mots non composés sont indispensables : sans eux, un modèle qui découperait tout obtiendrait un bon score. La colonne <code>tokens</code> sera expliquée dans la section 8.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>echantillon &lt;- read_csv("donnees/bloc4_echantillon.csv", show_col_types = FALSE)</code>
+        <code>echantillon &lt;- read_csv("donnees/experience4_echantillon.csv", show_col_types = FALSE)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Il y a deux consignes. <code>simple</code>, qui décrit la tâche. Et <code>exemples</code>, qui ajoute six exemples résolus : c'est ce que l'on appelle <i>few-shot</i>.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>consignes &lt;- as_tibble(fromJSON("donnees/bloc4_consignes.json"))</code>
+        <code>consignes &lt;- as_tibble(fromJSON("donnees/experience4_consignes.json"))</code>
         <code>cat(consignes$utilisateur[2])</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>La consigne système décrit la tâche et impose le format de la réponse : le mot seul, avec des traits d'union entre les composants, et sans changer aucune lettre. Suivent six exemples : trois en allemand, trois en français, avec un mot non composé pour chaque langue. Le gabarit du message, lui, ne contient que la langue et le mot.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Lançons le modèle sur vingt mots tirés au hasard. La démarche est celle du bloc 3 : une conversation de départ avec la consigne système ; les questions, obtenues en remplissant le gabarit ; puis <code>parallel_chat_text</code>.</p>
+        <p>Lançons le modèle sur vingt mots tirés au hasard. La démarche est celle de l'expérience 3 : une conversation de départ avec la consigne système ; les questions, obtenues en remplissant le gabarit ; puis <code>parallel_chat_text</code>.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>set.seed(1)</code>
@@ -270,13 +270,13 @@ cp |&gt;
         <p class="fr">Comparez les colonnes <code>segmentation</code> et <code>reponse</code>. Sur combien de mots, parmi vingt, le modèle est-il d'accord avec la référence chez vous ?</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Ces questions sont très courtes. Comparez la durée par mot avec celle du bloc 3.</p>
+        <p>Ces questions sont très courtes. Comparez la durée par mot avec celle de l'expérience 3.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>duree / 20   # en secondes par mot</code>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b">
-        <p>The notebook's "À vous" (rewrite the system prompt, for example in German) is the accordion of this bloc. Give it 4 minutes only if it is before 15h00. Otherwise read the line below.</p>
+        <p>The notebook's "À vous" (rewrite the system prompt, for example in German) is the accordion of this expérience. Give it 4 minutes only if it is before 15h00. Otherwise read the line below.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Vous pourrez modifier la consigne après la formation : la rédiger en allemand, par exemple, ou changer les exemples, puis relancer sur les mêmes vingt mots.</p>
@@ -291,10 +291,10 @@ cp |&gt;
         <p>Voici les réponses calculées à l'avance, pour les quatre cents mots, deux modèles et deux consignes. Nous les joignons à l'échantillon, pour retrouver le mot et sa segmentation de référence.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>reponses &lt;- read_csv("donnees/bloc4_reponses.csv", show_col_types = FALSE)</code>
+        <code>reponses &lt;- read_csv("donnees/experience4_reponses.csv", show_col_types = FALSE)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le nettoyage est plus simple qu'au bloc 3, puisque le modèle répond par un seul mot. Nous enlevons les espaces autour de la réponse, et nous ignorons la différence entre majuscules et minuscules.</p>
+        <p>Le nettoyage est plus simple qu'à l'expérience 3, puisque le modèle répond par un seul mot. Nous enlevons les espaces autour de la réponse, et nous ignorons la différence entre majuscules et minuscules.</p>
         <p>Nous calculons deux mesures. <code>exact</code> : la réponse est identique à la colonne <code>segmentation</code>. Et <code>lettres</code> : en retirant les traits d'union, on retrouve bien le mot de départ. Si ce n'est pas le cas, le modèle n'a pas respecté la consigne : il a changé des lettres.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
@@ -316,7 +316,7 @@ cp |&gt;
         <p class="fr">Imaginez un « modèle » qui recopierait toujours le mot, sans jamais le découper. Quel score aurait-il sur les mots non composés ? Et sur l'ensemble ?</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Il aurait 1 sur les mots non composés, 0 sur les composés, et donc 0,5 sur l'ensemble. Comme au bloc 3, une moyenne globale cacherait l'essentiel.</p>
+        <p>Il aurait 1 sur les mots non composés, 0 sur les composés, et donc 0,5 sur l'ensemble. Comme à l'expérience 3, une moyenne globale cacherait l'essentiel.</p>
       </div></div>
     </div>
   </section>
@@ -366,7 +366,7 @@ table(decisions)</code></pre>
         <p>Verified: ma|ison · Z|it|ron|en|baum · aut|re|fois · ant|icon|stitution|nel|lement.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>« Maison » fait deux tokens : « ma » et « ison ». « Anticonstitutionnellement » en fait cinq, et aucun ne correspond à une syllabe. Souvenez-vous du bloc 2 : nous demandions au modèle de compter des syllabes qu'il ne voit pas.</p>
+        <p>« Maison » fait deux tokens : « ma » et « ison ». « Anticonstitutionnellement » en fait cinq, et aucun ne correspond à une syllabe. Souvenez-vous de l'expérience 1 : nous demandions au modèle une rime, c'est-à-dire des sons qu'il ne voit pas.</p>
       </div></div>
       <div class="cue turn"><span class="tag">Their turn · 3 min</span><div class="b">
         <p class="fr">À vous : trois minutes. Tokenisez votre prénom, le nom de votre ville, un mot rare de votre spécialité. Collez le résultat le plus surprenant dans la discussion.</p>
@@ -377,7 +377,7 @@ table(decisions)</code></pre>
         <p class="en">Verified: Taylor (one token) · Rich|mond · ling|u|istique.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Regardez « linguistique » : « ling », « u », « istique ». Au bloc 1, quand nous demandions une rime, le modèle répondait « istique ». Ce n'était pas un mot : c'était un token.</p>
+        <p>Regardez « linguistique » : « ling », « u », « istique ». À l'expérience 1, quand nous demandions une rime, le modèle répondait « istique ». Ce n'était pas un mot : c'était un token.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>La colonne <code>tokens</code> de notre échantillon a été calculée de cette façon. Combien de tokens par mot ? Il suffit de compter les barres verticales, et d'ajouter un.</p>
@@ -443,7 +443,7 @@ table(decisions)</code></pre>
         <p><code>qwen3:8b</code> with <code>exemples</code>, compounds: German .91 (exact .73), French .46 (exact .36). For 9.2: 53 answers change letters, and 17% of those equal <code>norm</code>.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les exercices de ce bloc sont pour vous, après la formation. Je vous recommande le premier : un score moins sévère, qui regarde seulement si le modèle a pris la bonne décision, découper ou ne pas découper.</p>
+        <p>Les exercices de cette expérience sont pour vous, après la formation. Je vous recommande le premier : un score moins sévère, qui regarde seulement si le modèle a pris la bonne décision, découper ou ne pas découper.</p>
       </div></div>
     </div>
   </section>
@@ -458,7 +458,7 @@ table(decisions)</code></pre>
         <p>Trois. Le modèle voit des tokens, pas des lettres. Cela aide à comprendre certaines erreurs. Mais une corrélation avec la tokenisation n'est pas une explication : d'autres propriétés des mots varient en même temps.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous faisons une pause de quinze minutes. Nous reprenons à quinze heures cinquante, pour le dernier bloc.</p>
+        <p>Nous faisons une pause de quinze minutes. Nous reprenons à quinze heures cinquante, pour la dernière expérience.</p>
       </div></div>
     </div>
   </section>

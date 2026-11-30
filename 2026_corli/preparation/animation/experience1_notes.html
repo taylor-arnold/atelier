@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Bloc 1 speaker notes</title>
+<title>Expérience 1 speaker notes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: one narrow prompter column. Left gutter holds the cue tag, right holds the words.
@@ -90,15 +90,15 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
 
 <div class="wrap">
   <div class="bar">
-    <strong>Bloc 1</strong>
+    <strong>Expérience 1</strong>
     <nav aria-label="Sections">
       <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8–9</a><a href="#s10">10</a><a href="#secours">Phrases</a>
     </nav>
     <div class="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="bigger" aria-label="Larger text">A+</button></div>
   </div>
 
-  <h1>Bloc 1 : Point de départ</h1>
-  <p class="lede">Read from this page only. It follows <code>bloc1_depart.Rmd</code> from top to bottom, with the same section numbers; the notebook on your shared screen is for participants to look at. Target: 75 minutes, 9h00 to 10h15.</p>
+  <h1>Expérience 1 : Point de départ</h1>
+  <p class="lede">Read from this page only. It follows <code>experience1_depart.Rmd</code> from top to bottom, with the same section numbers; the notebook on your shared screen is for participants to look at. Target: 75 minutes, 9h00 to 10h15.</p>
   <dl class="key">
     <dt>Say</dt><dd>French, large type: read it aloud. It replaces the notebook's prose.</dd>
     <dt>Run</dt><dd>The chunk that starts with this line. Run it, then wait for thumbs.</dd>
@@ -110,25 +110,39 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
   <section id="s0">
     <div class="head"><h2>0. Ouverture</h2><span class="clock">9h00 · +0</span><label class="done"><input type="checkbox" id="done-s0">done</label></div>
     <div class="cues">
-      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Your own welcome and introductions first.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Quelques mots sur le déroulement. Vous avez le fichier <code>bloc1_depart.Rmd</code> ouvert dans RStudio. Je partage mon écran et j'exécute le code bloc par bloc. Faites la même chose sur votre machine, en même temps que moi.</p>
-        <p>Comme je ne vous vois pas, j'ai besoin de vous. Quand un bloc de code a fini de tourner chez vous, mettez un pouce levé dans les réactions Zoom. J'attends les pouces avant de continuer.</p>
-        <p>Si quelque chose ne marche pas, écrivez-le dans la discussion, avec le message d'erreur. Et si une de mes phrases n'est pas claire, dites-le-moi : le français n'est pas ma langue maternelle.</p>
+        <p>Bonjour à toutes et à tous. Je suis ravi de vous accueillir aujourd'hui à la formation « R pour les petits modèles de langue ».</p>
+        <p>Nous allons étudier des modèles de langue locaux, à travers cinq expériences liées à des études récentes.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Then share your screen with the workshop page open in the browser.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Je ne vois pas vos écrans. Si quelque chose ne marche pas chez vous, dites-le dans la discussion, ou levez la main dans Zoom.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Dans ce premier bloc, je vous présente le package <code>ellmer</code>, qui permet de dialoguer avec un modèle de langue depuis R. Nous l'utilisons avec des modèles qui tournent sur votre propre machine, grâce au logiciel Ollama. Rien de ce que vous écrivez ne quitte votre ordinateur, et rien n'est facturé.</p>
-        <p>Nous partons de l'échange le plus simple : une question, une réponse. Et nous arrivons à ce qui nous servira toute la journée : poser la même question à des centaines d'items, et ranger les réponses dans un tableau.</p>
+        <p>Voici la page de la formation. Vous devriez avoir téléchargé l'archive, avec le bouton « Télécharger le matériel », l'avoir décompressée, et avoir ouvert le fichier <code>experience1_depart.Rmd</code> dans RStudio.</p>
+        <p>Je fais la même chose maintenant. Ensuite, nous avançons ensemble, pas à pas : j'exécute le code sur mon écran, et vous faites de même sur votre machine.</p>
       </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Do it live: click the button, unzip, open the <code>corli2026</code> folder, double-click <code>corli2026.Rproj</code>, then open <code>experience1_depart.Rmd</code>. Opening the project first keeps the paths to <code>donnees/</code> right.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les modèles tournent grâce au logiciel Ollama. Il faut qu'il soit démarré : lancez l'application Ollama, comme n'importe quelle autre application. Une petite icône en forme de lama apparaît en haut ou en bas de votre écran.</p>
+        <p>Pour télécharger un modèle, ouvrez un terminal, et tapez <code>ollama pull</code>, suivi du nom du modèle. Pour voir les modèles déjà installés, tapez <code>ollama list</code>.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>ollama list</code><p>In a terminal, not in R. Show the Ollama icon, then type <code>ollama pull qwen3:8b</code> and let it finish at once: the model is already on your machine.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le modèle pèse environ cinq gigaoctets. Si vous ne l'avez pas encore téléchargé, ou si Ollama n'est pas installé, ne le faites pas maintenant : ce serait trop long. Utilisez plutôt notre serveur de secours.</p>
+        <p>Pour cela, regardez le deuxième bloc de code du fichier. Deux lignes commencent par un dièse. Enlevez ces deux dièses, et collez, entre les guillemets de <code>CLE_DACCES</code>, la clé d'accès que je mets maintenant dans la discussion. Tout le reste du code est identique.</p>
+        <p>Il faudra refaire la même chose au début de chaque expérience.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Paste the access key in the chat now, and show the edit on your own screen (then undo it). Do not help anyone install Ollama live: point them to the key.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Avant de commencer, une question : pourquoi des modèles locaux ? Les modèles d'aujourd'hui sont des modèles à poids ouverts. Leurs paramètres sont publiés : chacun peut les télécharger, et les faire tourner sur sa machine ou sur le serveur de son laboratoire. Ils sont en général moins performants que les grands modèles commerciaux. Mais pour la recherche, ils ont cinq avantages.</p>
         <p>Un : la protection des données. Les textes ne quittent pas la machine. Pensez aux copies d'étudiants, aux entretiens, aux données personnelles.</p>
         <p>Deux : l'accès à long terme et la réplication. Un fournisseur commercial modifie ses modèles, puis les retire. Un fichier de poids ne change pas : on peut refaire l'expérience dans cinq ans, avec exactement le même modèle.</p>
         <p>Trois : le contrôle de l'échantillonnage. Nous choisissons nous-mêmes comment le texte est tiré au sort. Les services commerciaux ne donnent souvent qu'une partie de ces réglages.</p>
         <p>Quatre : le coût. Rien n'est facturé au token. On peut relancer une expérience autant de fois qu'il le faut.</p>
-        <p>Cinq : l'ajustement, <i>fine-tuning</i> en anglais. Avec les poids, on peut poursuivre l'entraînement sur ses propres données. Nous ne le ferons pas aujourd'hui.</p>
+        <p>Cinq : l'affinage, ou ajustement, <i>fine-tuning</i> en anglais. Avec les poids, on peut poursuivre l'entraînement sur ses propres données. Nous ne le ferons pas aujourd'hui.</p>
       </div></div>
-      <div class="cue note"><span class="tag">Note</span><div class="b"><p>This is the unnumbered section « Pourquoi des modèles locaux et ouverts ? » at the top of the notebook. It adds about two minutes; the clocks below were not shifted.</p></div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>This is the unnumbered section « Pourquoi des modèles locaux et ouverts ? » at the top of the notebook. With the setup above, section 0 now takes about eight minutes rather than four; the clocks below were not shifted.</p></div></div>
     </div>
   </section>
 
@@ -149,10 +163,10 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p class="fr">Est-ce que tout le monde voit <code>qwen3:8b</code> dans le tableau ? Un pouce si oui. Sinon, écrivez dans la discussion ce que vous voyez.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le nom d'un modèle se lit en deux parties : la famille, <code>qwen3</code>, puis la taille, <code>8b</code>, pour huit milliards de paramètres. S'il vous manque un modèle, ouvrez un terminal et tapez <code>ollama pull qwen3:8b</code>.</p>
-        <p>Et si Ollama ne répond pas du tout, pas de panique. Enlevez le dièse de la deuxième ligne et utilisez le serveur de secours. Je mets le jeton dans la discussion.</p>
+        <p>Le nom d'un modèle se lit en deux parties : la famille, <code>qwen3</code>, puis la taille, <code>8b</code>, pour huit milliards de paramètres.</p>
+        <p>Si le tableau ne s'affiche pas, c'est qu'Ollama n'est pas démarré : passez au serveur de secours, avec la clé d'accès qui est dans la discussion.</p>
       </div></div>
-      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Paste the token in the chat now. <code>qwen3:4b-instruct</code> is the smaller option for weak machines; <code>qwen3-vl:8b</code> is only needed in section 6. Do not debug one person for more than two or three minutes; use: « On regardera ça ensemble à la pause. En attendant, suivez sur mon écran. »</p></div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p><code>qwen3:4b-instruct</code> is the smaller option for weak machines; <code>qwen3-vl:8b</code> is only needed in section 6. Do not debug one person for more than two or three minutes; use: « On regardera ça ensemble à la pause. En attendant, suivez sur mon écran. »</p></div></div>
     </div>
   </section>
 
@@ -172,14 +186,14 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre… »")</code><p>Reasoning is on here, so this takes a while (about 1,500 output tokens in your notes).</p></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Lisez la transcription chez vous. Avons-nous tous la même ? Est-elle juste ? Écrivez dans la discussion une erreur que vous voyez.</p>
-        <p class="en">Your notes: <code>/pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/</code>. Expected, roughly: <code>/pɑ̃se sɑ̃z‿ɔʁdʁ kɔ̃sɛʁnɑ̃ lamuʁ də djø/</code>. Errors in your notes: wrong nasal in « Pensées », no liaison in « sans ordre », a final vowel on « ordre », a nasal vowel in « l'amour », <code>dju</code> for « Dieu », and a stress mark in the middle of « concernant ». The live answer will differ; check it before reading the next line.</p>
+        <p class="en">Your notes: <code>[pɑ̃.se sɑ̃.ɔʁ.dʁe kɔ̃.sɛʁ.nɑ̃ lə.a.muʁ də.djo]</code>. Expected, roughly: <code>/pɑ̃se sɑ̃z‿ɔʁdʁ kɔ̃sɛʁnɑ̃ lamuʁ də djø/</code>. Errors in your notes: no liaison in « sans ordre », a final vowel on « ordre », « l'amour » transcribed as « le amour », and <code>djo</code> for « Dieu ». The live answer will differ; check it before reading the next line.</p>
       </div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Chez moi, la transcription a la bonne forme, mais elle contient plusieurs erreurs : il manque la liaison dans « sans ordre », et « Dieu » est transcrit comme « diou ». Retenez ce moment. Le modèle répond avec assurance, et c'est à nous de vérifier.</p></div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Remarquez que nous n'avons pas enregistré la réponse. L'objet <code>conv</code> a été modifié par l'appel : il garde la mémoire de la conversation. Faisons donc une demande qui n'a de sens que grâce à la précédente. Nous ne répétons ni la phrase, ni la transcription. Un groupe rythmique est une suite de mots prononcée d'un seul tenant, qui se termine par une syllabe accentuée.</p></div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Ajoute les frontières de groupes rythmiques, avec des barres verticales.")</code></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Chez moi, la transcription a la bonne forme, mais elle contient plusieurs erreurs : il manque la liaison dans « sans ordre », et « Dieu » est transcrit comme « dio ». Retenez ce moment. Le modèle répond avec assurance, et c'est à nous de vérifier.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Remarquez que nous n'avons pas enregistré la réponse. L'objet <code>conv</code> a été modifié par l'appel : il garde la mémoire de la conversation. Faisons donc une demande qui n'a de sens que grâce à la précédente. Nous ne répétons ni la phrase, ni la transcription. Une liaison, c'est la prononciation, devant une voyelle, d'une consonne finale habituellement muette : ici, le s de « sans », devant « ordre ».</p></div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Tu as oublié les liaisons. Ajoute-les à la transcription.")</code></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Où le modèle a-t-il placé les barres chez vous ? Et où les auriez-vous placées ?</p>
-        <p class="en">Your notes: <code>/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/</code>, a bar inside every word or word pair, which are not rhythmic groups. One reasonable answer: « Pensées sans ordre | concernant l'amour de Dieu ». What matters for the next line: the model reused the phrase and its own transcription without being given them again.</p>
+        <p class="fr">Le modèle a-t-il ajouté la liaison dans « sans ordre » chez vous ? En a-t-il inventé d'autres ?</p>
+        <p class="en">Your notes: the model says it has added the liaisons, but gives back exactly the same transcription, still <code>sɑ̃.ɔʁ.dʁe</code> with no [z], and it describes "liaisons" between consonants (the t of « concernant » and the l of « l'amour ») that do not exist. Expected: <code>sɑ̃z‿ɔʁdʁ</code>, the only liaison in the phrase. What matters for the next line: the model reused the phrase and its own transcription without being given them again.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b"><p>Cette mémoire n'est pas dans le modèle. Un modèle de langue ne se souvient de rien d'un appel à l'autre. C'est <code>ellmer</code> qui, à chaque nouveau message, renvoie toute la conversation depuis le début. Affichons l'objet pour le voir.</p></div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv</code><p>Point at the token counts beside each assistant turn.</p></div></div>
@@ -234,15 +248,15 @@ conv2$chat("Écris la prononciation, en alphabet phonétique international, de l
 }</code></pre>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b"><p>Le fichier suivant contient la même expérience, pour cinq graines et deux températures, calculée avant la formation. Nous ferons souvent ainsi aujourd'hui : quelques appels au modèle pour comprendre ce que l'on fait, puis la lecture de résultats déjà calculés, pour ne pas attendre.</p></div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b"><code>variabilite &lt;- read_csv("donnees/bloc1_variabilite.csv", …)</code><p>File contents: temperature 0 gives "istique" five times; temperature 1 gives "istiques", "istique", "istique", "istiquien", "istique".</p></div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>variabilite &lt;- read_csv("donnees/experience1_variabilite.csv", …)</code><p>File contents: temperature 0 gives "istique" five times; temperature 1 gives "istiques", "istique", "istique", "istiquien", "istique".</p></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b"><p class="fr">Regardez la colonne <code>reponse</code>. Ces réponses sont-elles des mots du français ?</p></div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Aucune de ces réponses n'est un mot. Pour nous, la tâche est facile : statistique, logistique. Mais le modèle ne voit pas des lettres, il voit des tokens. Nous y reviendrons au bloc 4.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Aucune de ces réponses n'est un mot. Pour nous, la tâche est facile : statistique, logistique. Mais le modèle ne voit pas des lettres, il voit des tokens. Nous y reviendrons à l'expérience 4.</p></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Pour que quelqu'un puisse refaire votre expérience, que faut-il noter ? Proposez une chose chacun dans la discussion.</p>
         <p class="en">Looking for: exact model name and size, system prompt, temperature, seed, reasoning mode, date, software versions. If the chat stays quiet, read the next line.</p>
         <p class="fr">Je vous propose une liste : le nom exact du modèle, la consigne, la température, la graine, la date. Est-ce qu'il manque quelque chose ?</p>
       </div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Dans tous les blocs suivants, sauf mention contraire, la température est à zéro et la graine à 1.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Dans toutes les expériences suivantes, sauf mention contraire, la température est à zéro et la graine à 1.</p></div></div>
     </div>
   </section>
 
@@ -328,7 +342,7 @@ res$professions</code></pre>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>res &lt;- conv_img$chat_structured(</code><p>Tens of seconds per card.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Lire une image demande beaucoup plus de calcul que lire une phrase. C'est le bloc le plus lent de la matinée. Si votre machine a du mal, ou si vous n'avez pas le modèle <code>qwen3-vl</code>, regardez simplement mon écran.</p>
+        <p>Lire une image demande beaucoup plus de calcul que lire une phrase. C'est le bloc de code le plus lent de la matinée. Si votre machine a du mal, ou si vous n'avez pas le modèle <code>qwen3-vl</code>, regardez simplement mon écran.</p>
         <p>Pour traiter les quatre fiches, nous écrivons une boucle. La fonction <code>dir</code> donne la liste des fichiers. Pour chaque fiche, nous vidons d'abord la conversation : sans cela, chaque image serait envoyée avec toutes les précédentes, et le modèle risquerait de les confondre. Chaque réponse devient un tableau d'une ligne, et <code>bind_rows</code> les empile à la fin.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>images &lt;- dir("../wwi-draft-cards")</code><p>Four cards, one to two minutes. Fill the wait with the question below.</p></div></div>
@@ -338,7 +352,7 @@ res$professions</code></pre>
       <div class="cue ask"><span class="tag">Ask</span><div class="b"><p class="fr">Comparez avec mon tableau. Avez-vous les mêmes noms, lettre pour lettre ?</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Les années, écrites en chiffres bien séparés, sont généralement bien lues. Un nom manuscrit est plus difficile : le modèle propose alors la suite de lettres qui lui paraît la plus plausible, sans signaler son hésitation.</p>
-        <p>Avec quatre mille fiches, il faudrait tirer un échantillon au hasard, le corriger à la main, et mesurer le taux d'erreur. C'est exactement la démarche des blocs suivants.</p>
+        <p>Avec quatre mille fiches, il faudrait tirer un échantillon au hasard, le corriger à la main, et mesurer le taux d'erreur. C'est exactement la démarche des expériences suivantes.</p>
       </div></div>
     </div>
   </section>
@@ -347,7 +361,7 @@ res$professions</code></pre>
     <div class="head"><h2>7. Plusieurs questions à la fois</h2><span class="clock">10h02 · +62</span><label class="done"><input type="checkbox" id="done-s7">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>La boucle fonctionne, mais elle demande plusieurs lignes pour une opération que nous répéterons dans tous les blocs : poser la même question à une série d'items, sans mémoire d'un item à l'autre, et récupérer un tableau.</p>
+        <p>La boucle fonctionne, mais elle demande plusieurs lignes pour une opération que nous répéterons dans toutes les expériences : poser la même question à une série d'items, sans mémoire d'un item à l'autre, et récupérer un tableau.</p>
         <p><code>ellmer</code> fournit trois fonctions pour cela. Regardez le tableau à l'écran. <code>parallel_chat_text</code> renvoie un vecteur de réponses. <code>parallel_chat_structured</code> renvoie un tableau, avec une ligne par question. Et <code>parallel_chat</code> renvoie les conversations entières, quand on veut tout garder : la trace, les tokens, la durée.</p>
         <p>Toutes prennent une conversation de départ et une liste de questions. Chaque question est posée dans une copie neuve de la conversation, avec la même consigne système et les mêmes réglages.</p>
         <p>Le mot <i>parallel</i> vient de ce que ces fonctions savent envoyer plusieurs questions en même temps. C'est utile avec un service distant. Un modèle local ne répond qu'à une question à la fois : nous ajoutons donc toujours <code>max_active = 1</code>.</p>
@@ -367,7 +381,7 @@ res$professions</code></pre>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>questions_img &lt;- lapply(images, function(fichier) {</code><p>This reruns the four cards (another one to two minutes). If you are past 10h07, do not run it and read the first line below.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Je ne relance pas ce bloc : il refait le même calcul que la boucle, avec moins de code. Vous pourrez l'essayer à la pause.</p>
-        <p>Le résultat est le même que celui de la boucle, et nous n'avons plus à vider la conversation nous-mêmes. La troisième fonction, <code>parallel_chat</code>, nous servira au bloc 2.</p>
+        <p>Le résultat est le même que celui de la boucle, et nous n'avons plus à vider la conversation nous-mêmes. La troisième fonction, <code>parallel_chat</code>, nous servira à l'expérience 2.</p>
       </div></div>
     </div>
   </section>
@@ -378,14 +392,14 @@ res$professions</code></pre>
       <div class="cue note"><span class="tag">Note</span><div class="b"><p>Show, do not run. Scroll slowly through section 8 while reading; stop on <code>chat_anthropic(</code>.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Tout ce que nous venons de voir ne dépend pas d'Ollama. Certains fournisseurs ont leur propre format, et <code>ellmer</code> propose alors une fonction pour chacun : <code>chat_anthropic</code> pour Claude, <code>chat_mistral</code> pour Mistral, et ainsi de suite. L'objet obtenu a les mêmes méthodes, et s'utilise avec les mêmes fonctions. Changer de modèle revient donc à changer une seule ligne.</p>
-        <p>Je ne lance pas ces blocs : il faut un compte et une clé d'API. L'usage est payant, au nombre de tokens, et distinct d'un abonnement à l'application. Et surtout, cette fois, vos textes et vos images quittent votre machine. Avec des données personnelles ou des copies d'étudiants, cela demande réflexion.</p>
+        <p>Je ne lance pas ces blocs de code : il faut un compte et une clé d'API. L'usage est payant, au nombre de tokens, et distinct d'un abonnement à l'application. Et surtout, cette fois, vos textes et vos images quittent votre machine. Avec des données personnelles ou des copies d'étudiants, cela demande réflexion.</p>
         <p>La clé d'API est un mot de passe. On ne l'écrit pas dans un script que l'on partage : on la range dans le fichier <code>.Renviron</code>, et <code>ellmer</code> la retrouve seul.</p>
         <p>Comme les questions partent vers un service distant, on peut retirer <code>max_active = 1</code> : par défaut, dix questions partent en même temps. Et la fonction <code>token_usage</code> fait le compte des tokens consommés, avec une estimation du coût.</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b"><p>Scroll to section 9; stop on the three lines that change (address, key, model name).</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Pour les modèles d'OpenAI, on garde la même fonction qu'avec Ollama, et l'on change trois choses : l'adresse du serveur, le nom du modèle, et cette fois une vraie clé. Le même schéma vaut pour le serveur de calcul de votre laboratoire : une adresse, une clé, un nom de modèle.</p>
-        <p>Cette symétrie est utile pour la recherche. On met au point une expérience sur un petit modèle local, gratuitement, sans rien envoyer à l'extérieur. Puis on la relance telle quelle sur un grand modèle commercial. Les blocs suivants font le chemin inverse : ils reprennent des expériences publiées sur de grands modèles, et les refont sur un ordinateur portable.</p>
+        <p>Cette symétrie est utile pour la recherche. On met au point une expérience sur un petit modèle local, gratuitement, sans rien envoyer à l'extérieur. Puis on la relance telle quelle sur un grand modèle commercial. Les expériences suivantes font le chemin inverse : elles reprennent des travaux publiés sur de grands modèles, et les refont sur un ordinateur portable.</p>
       </div></div>
     </div>
   </section>
@@ -394,11 +408,11 @@ res$professions</code></pre>
     <div class="head"><h2>10. À retenir</h2><span class="clock">10h13 · +73</span><label class="done"><input type="checkbox" id="done-s10">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Pour résumer ce premier bloc, cinq idées.</p>
+        <p>Pour résumer cette première expérience, cinq idées.</p>
         <p>Un. Une conversation est un objet R. Elle fixe le modèle, la consigne système et les réglages, et toute la conversation est renvoyée au modèle à chaque message.</p>
         <p>Deux. Pour une expérience que l'on veut pouvoir refaire, on fixe la température à zéro et la graine, et on note le nom exact du modèle.</p>
         <p>Trois. Le mode raisonnement produit une trace que l'on peut lire, au prix de beaucoup de tokens.</p>
-        <p>Quatre. La sortie structurée garantit la forme de la réponse, pas son exactitude.</p>
+        <p>Quatre. La sortie structurée garantit la forme de la réponse, pas sa précision.</p>
         <p>Cinq. Les fonctions <code>parallel_chat</code> posent une série de questions indépendantes, de la même façon avec un modèle local et avec un modèle commercial.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b"><p class="fr">Avez-vous des questions avant de continuer ? Je vous laisse trente secondes pour les écrire dans la discussion.</p><p class="en">Count to ten silently before speaking again.</p></div></div>

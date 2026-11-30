@@ -1,5 +1,5 @@
 ---
-title: "Bloc 1 : Point de départ"
+title: "Expérience 1 : Point de départ"
 output: html_document
 ---
 
@@ -7,17 +7,17 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
 ```
 
-Dans ce bloc d'introduction, nous présentons le package `ellmer`, qui
+Dans cette expérience d'introduction, nous présentons le package `ellmer`, qui
 permet de dialoguer avec un modèle de langue depuis R. Nous l'utilisons
 avec des modèles qui tournent sur notre propre machine, grâce au logiciel
 Ollama : rien de ce que nous écrivons ne quitte l'ordinateur, et rien
 n'est facturé. Les fonctions sont les mêmes pour un modèle commercial ;
-nous le verrons à la fin du bloc.
+nous le verrons à la fin de l'expérience.
 
 Nous avançons pas à pas, en partant de l'échange le plus simple (une
 question, une réponse) pour arriver à ce dont nous aurons besoin dans les
-quatre blocs suivants : poser la même question à des centaines d'items et
-ranger les réponses dans un tableau. À la fin de ce bloc, vous saurez :
+quatre expériences suivantes : poser la même question à des centaines d'items et
+ranger les réponses dans un tableau. À la fin de cette expérience, vous saurez :
 
 - créer une conversation, lui donner une consigne système et lui envoyer
   un message ;
@@ -54,7 +54,7 @@ les préférer pour la recherche :
 - **Le coût.** Rien n'est facturé au token. Le coût est celui du matériel
   et du temps de calcul, ce qui permet de relancer une expérience autant
   de fois qu'il le faut.
-- **L'ajustement (*fine-tuning*).** Quand on dispose des poids, on peut
+- **L'affinage, ou ajustement (*fine-tuning*).** Quand on dispose des poids, on peut
   poursuivre l'entraînement du modèle sur ses propres données pour le
   spécialiser dans une tâche. Nous ne le ferons pas aujourd'hui.
 
@@ -83,7 +83,7 @@ des messages à Ollama et de lire ses réponses.
 
 Pour que deux programmes se comprennent, il leur faut un format commun.
 Celui qu'OpenAI a défini pour ses propres modèles est devenu, de fait, le
-format que presque tous les serveurs de modèles savent parler : Ollama,
+format que presque tous les serveurs de modèles savent utiliser : Ollama,
 mais aussi llama.cpp, LM Studio, vLLM, et la plupart des serveurs de
 calcul des universités. Ollama le propose à l'adresse ci-dessous, qui se
 termine par `/v1`. Nous utilisons ce format dans toute la formation : le
@@ -92,13 +92,14 @@ ces serveurs, en changeant seulement cette adresse.
 
 Si Ollama ne fonctionne pas sur votre machine, un serveur de secours
 répond au même format. Enlevez alors le `#` des deux dernières lignes et
-collez, entre les guillemets de `JETON`, le jeton communiqué ce matin.
+collez, entre les guillemets de `CLE_DACCES`, la clé d'accès communiquée
+ce matin.
 La fonction `sprintf()` l'insère dans l'adresse, à la place de `%s`.
 
 ```{r}
 adresse <- "http://localhost:11434/v1"
-# JETON <- ""
-# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", JETON)
+# CLE_DACCES <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 ```
 
 Le code suivant vérifie que le serveur répond et liste les modèles
@@ -171,11 +172,13 @@ Notez que nous n'avons pas eu besoin d'enregistrer la réponse : l'objet
 `conv` a été modifié par l'appel. Il garde la mémoire de la conversation,
 si bien que la demande suivante, qui n'a de sens que grâce à la
 précédente, reçoit bien une réponse : nous ne répétons ni la phrase ni
-la transcription. Un groupe rythmique est une suite de mots prononcée
-d'un seul tenant, qui se termine par une syllabe accentuée.
+la transcription. Une liaison est la prononciation, devant une voyelle,
+d'une consonne finale habituellement muette : ici, le *s* de « sans »
+devant « ordre », que la première transcription a toutes les chances
+d'avoir oublié.
 
 ```{r}
-conv$chat("Ajoute les frontières de groupes rythmiques, avec des barres verticales.")
+conv$chat("Tu as oublié les liaisons. Ajoute-les à la transcription.")
 ```
 
 Cette mémoire n'est pas dans le modèle. Un modèle de langue ne se souvient
@@ -190,7 +193,7 @@ conv
 Chaque échange s'appelle un **tour** (*turn*) : la consigne système, puis
 en alternance un tour de l'utilisateur et un tour de l'assistant. À côté
 de chaque tour de l'assistant figure le nombre de *tokens*, les morceaux
-de mots que le modèle lit et produit (nous y reviendrons au bloc 4). Le
+de mots que le modèle lit et produit (nous y reviendrons à l'expérience 4). Le
 nombre de tokens lus augmente à chaque tour, puisque toute la
 conversation est renvoyée à chaque fois : une longue conversation coûte
 donc de plus en plus cher, en temps pour un modèle local et en argent
@@ -267,12 +270,12 @@ graines donnent-elles encore des réponses différentes ?
 
 Le fichier ci-dessous contient le résultat de la même expérience pour
 cinq graines et deux températures, calculé avant la formation. Dans les
-blocs suivants, nous procéderons souvent ainsi : quelques appels au modèle
+expériences suivantes, nous procéderons souvent ainsi : quelques appels au modèle
 pour comprendre ce que l'on fait, puis la lecture d'un fichier de
 résultats déjà calculés, pour ne pas attendre.
 
 ```{r}
-variabilite <- read_csv("donnees/bloc1_variabilite.csv", show_col_types = FALSE)
+variabilite <- read_csv("donnees/experience1_variabilite.csv", show_col_types = FALSE)
 select(variabilite, temperature, graine, reponse)
 ```
 
@@ -282,7 +285,7 @@ Questions pour la discussion :
 - Pour répliquer une expérience publiée, quelle température choisir ? Que
   faut-il noter d'autre pour que quelqu'un puisse refaire votre expérience ?
 
-Dans tous les blocs suivants, sauf mention contraire, nous fixons la
+Dans toutes les expériences suivantes, sauf mention contraire, nous fixons la
 température à 0 et la graine à 1.
 
 ## 4. Le mode « raisonnement »
@@ -290,11 +293,11 @@ température à 0 et la graine à 1.
 Qwen3 peut « réfléchir » avant de répondre : il écrit d'abord un brouillon,
 que l'on appelle la trace du raisonnement, puis sa réponse. Ce brouillon
 n'a rien de mystérieux : c'est du texte, produit token après token comme
-le reste, mais que l'interface sépare de la réponse. Par défaut ce mode
+le reste, mais que l'interface sépare de la réponse. Par défaut, ce mode
 est activé. On le désactive avec `reasoning_effort = "none"`.
 
 Posons d'abord une question avec le raisonnement activé. Elle est tirée
-du thème du bloc 3 : une action en cours qui est interrompue a-t-elle eu
+du thème de l'expérience 3 : un procès en cours qui est interrompu a-t-il eu
 lieu ?
 
 ```{r}
@@ -351,7 +354,7 @@ Le raisonnement a un coût : tous les tokens de la trace sont produits un
 par un avant le premier mot de la réponse. Pour une question, la
 différence se compte en secondes ; pour un jeu de test de plusieurs
 centaines d'items, en dizaines de minutes. C'est pourquoi nous le
-désactivons dans la plupart des expériences des blocs suivants, et
+désactivons dans la plupart des expériences suivantes, et
 mesurons à part ce qu'il apporte.
 
 ## 5. La sortie structurée
@@ -496,13 +499,13 @@ manuscrit est plus difficile, et le modèle propose alors la suite de
 lettres qui lui paraît la plus plausible, sans signaler son hésitation.
 Avec quatre fiches, on vérifie d'un coup d'œil. Avec quatre mille, il
 faudrait tirer un échantillon au hasard, le corriger à la main et mesurer
-le taux d'erreur : c'est exactement la démarche des blocs suivants.
+le taux d'erreur : c'est exactement la démarche des expériences suivantes.
 
 ## 7. Plusieurs questions à la fois
 
 La boucle de la section précédente fonctionne, mais elle demande
-plusieurs lignes de code pour une opération que nous répéterons dans tous
-les blocs : poser la même question à une série d'items, sans mémoire d'un
+plusieurs lignes de code pour une opération que nous répéterons dans toutes
+les expériences : poser la même question à une série d'items, sans mémoire d'un
 item à l'autre, et récupérer un tableau. Le package `ellmer` fournit
 trois fonctions pour cela. Toutes prennent une conversation de départ et
 une liste de questions ; chaque question est posée dans une copie neuve
@@ -588,7 +591,7 @@ mutate(res, image = images)
 Le résultat est le même que celui de la boucle, à ceci près que nous
 n'avons plus à vider la conversation nous-mêmes. La troisième fonction,
 `parallel_chat()`, renvoie les conversations entières ; nous nous en
-servirons au bloc 2 pour conserver la trace du raisonnement et la durée
+servirons à l'expérience 2 pour conserver la trace du raisonnement et la durée
 de chaque réponse.
 
 ## 8. Changer de modèle : l'exemple de Claude
@@ -679,14 +682,14 @@ Cette symétrie a une conséquence pratique pour la recherche. On peut
 mettre au point une expérience sur un petit modèle local, gratuitement et
 sans rien envoyer à l'extérieur, puis la relancer telle quelle sur un
 grand modèle commercial pour comparer les résultats. C'est ce que font,
-dans l'autre sens, les blocs suivants : ils reprennent des expériences
-publiées sur de grands modèles et les refont avec des modèles qui
+dans l'autre sens, les expériences suivantes : elles reprennent des travaux
+publiés sur de grands modèles et les refont avec des modèles qui
 tiennent sur un ordinateur portable.
 
 ## 9. Le même code avec l'API d'OpenAI
 
-Nous avons dit à la section 1 que le format utilisé depuis le début de ce
-bloc est celui d'OpenAI. Il reste à le vérifier : pour interroger les
+Nous avons dit à la section 1 que le format utilisé depuis le début de cette
+expérience est celui d'OpenAI. Il reste à le vérifier : pour interroger les
 modèles d'OpenAI eux-mêmes, on garde la fonction
 `chat_openai_compatible()`, et l'on ne change que trois choses : l'adresse
 du serveur, le nom du modèle et, cette fois, une vraie clé d'accès.
@@ -769,8 +772,8 @@ une adresse, une clé, un nom de modèle.
   température à 0 et la graine, et on note le nom exact du modèle.
 - Le mode « raisonnement » produit une trace que l'on peut lire, au prix
   de beaucoup de tokens.
-- La sortie structurée garantit la forme de la réponse, pas son
-  exactitude.
+- La sortie structurée garantit la forme de la réponse, pas sa
+  précision.
 - Les fonctions `parallel_chat_*()` posent une série de questions
   indépendantes et renvoient un vecteur, un tableau ou une liste de
   conversations. Elles fonctionnent de la même façon avec un modèle local

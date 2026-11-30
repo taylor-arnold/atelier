@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Bloc 5 speaker notes</title>
+<title>Expérience 5 speaker notes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: one narrow prompter column. Left gutter holds the cue tag, right holds the words.
@@ -91,15 +91,15 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
 
 <div class="wrap">
   <div class="bar">
-    <strong>Bloc 5</strong>
+    <strong>Expérience 5</strong>
     <nav aria-label="Sections">
-      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a><a href="#s13">13</a><a href="#s14">Fin</a><a href="#secours">Phrases</a>
+      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a><a href="#s13">13</a><a href="#s14">14</a><a href="#s15">15</a><a href="#s16">Fin</a><a href="#secours">Phrases</a>
     </nav>
     <div class="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="bigger" aria-label="Larger text">A+</button></div>
   </div>
 
-  <h1>Bloc 5 : Prédire le niveau CECRL d&#x27;un texte d&#x27;étudiant</h1>
-  <p class="lede">Read from this page only. It follows <code>bloc5_cecrl.Rmd</code> from top to bottom, with the same section numbers. Target: 70 minutes, 15h50 to 17h00, and it is tight: if you are behind at section 9, skip the accordion notes and shorten section 11 to its last two cues. Numbers quoted in the notes were recomputed from the data files.</p>
+  <h1>Expérience 5 : Prédire le niveau CECRL d&#x27;un texte d&#x27;étudiant</h1>
+  <p class="lede">Read from this page only. It follows <code>experience5_cecrl.Rmd</code> from top to bottom, with the same section numbers. Target: 70 minutes, 15h50 to 17h00. As written it ends near 17h09: sections 11 to 13 are new and the clock marks from 13 on run past 17h00. To finish on time, skip the accordion notes, drop one « Their turn » before section 9, and do not wait for the model chunk in section 11. Numbers quoted in the notes were recomputed from the data files.</p>
   <dl class="key">
     <dt>Say</dt><dd>French, large type: read it aloud. It replaces the notebook's prose.</dd>
     <dt>Run</dt><dd>The chunk that starts with this line. Run it, then wait for thumbs.</dd>
@@ -112,12 +112,12 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>0. Ouverture</h2><span class="clock">15h50 · +0</span><label class="done"><input type="checkbox" id="done-b5-s0">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous reprenons pour le dernier bloc. Ouvrez le fichier <code>bloc5_cecrl.Rmd</code>.</p>
-        <p>Dans ce bloc, nous demandons à un modèle d'attribuer un niveau du Cadre européen, de A1 à C2, à des textes écrits en anglais par des étudiants français. Et nous comparons ses réponses à celles d'experts humains.</p>
+        <p>Nous reprenons pour la dernière expérience. Ouvrez le fichier <code>experience5_cecrl.Rmd</code>.</p>
+        <p>Dans cette expérience, nous demandons à un modèle d'attribuer un niveau du Cadre européen, de A1 à C2, à des textes écrits en anglais par des étudiants français. Et nous comparons ses réponses à celles d'experts humains.</p>
         <p>Le corpus s'appelle CELVA.SP. Il a été collecté à Rennes, dans le cadre du projet ANR A4LL, et il est déposé sur Nakala. La méthode reprend celle d'un article de Corsi et de ses collègues, paru en 2026, sur l'accord entre machines et humains dans la notation de copies d'étudiants. Les copies de cet article ne sont pas distribuées : nous appliquons donc sa méthode à un autre corpus.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Ce bloc diffère des deux précédents sur un point essentiel. Aux blocs 3 et 4, une réponse était juste ou fausse. Ici, les réponses sont sur une échelle ordonnée : répondre B2 pour un texte de niveau B1, ce n'est pas la même erreur que répondre C2.</p>
+        <p>Cette expérience diffère des deux précédentes sur un point essentiel. Aux expériences 3 et 4, une réponse était juste ou fausse. Ici, les réponses sont sur une échelle ordonnée : répondre B2 pour un texte de niveau B1, ce n'est pas la même erreur que répondre C2.</p>
         <p>Il n'y a pas non plus de « bonne réponse » au sens strict : deux évaluateurs humains ne donnent pas toujours le même niveau au même texte. La question n'est donc plus : « le modèle a-t-il raison ? » Mais : « le modèle est-il d'accord avec les experts, et autant que les experts le sont entre eux ? »</p>
         <p>Une remarque. Ces textes sont publics et pseudonymisés. Avec vos propres copies d'étudiants, la situation serait différente. C'est le cas où un modèle local a le plus d'intérêt, puisque les textes ne quittent pas votre machine.</p>
       </div></div>
@@ -128,7 +128,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>1. Mise en route</h2><span class="clock">15h53 · +3</span><label class="done"><input type="checkbox" id="done-b5-s1">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>La mise en route est la même qu'aux blocs précédents. Nous rangeons en plus les six niveaux du Cadre européen dans un vecteur, dans l'ordre. Il servira à déclarer la forme des réponses, à convertir les niveaux en nombres, et à ordonner les tableaux.</p>
+        <p>La mise en route est la même qu'aux expériences précédentes. Nous rangeons en plus les six niveaux du Cadre européen dans un vecteur, dans l'ordre. Il servira à déclarer la forme des réponses, à convertir les niveaux en nombres, et à ordonner les tableaux.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>library(tidyverse)</code>
@@ -157,11 +157,11 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <code>celva &lt;- celva |&gt; filter(!is.na(CECRL)) |&gt;</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le fichier <code>bloc5_partition.csv</code> donne à chaque texte un identifiant court, et le range dans l'une de trois parties, tirées au hasard : <code>calibration</code>, deux cents textes ; <code>test</code>, quatre cents textes ; et <code>reserve</code>, le reste. Nous verrons à la section 6 pourquoi cette séparation est nécessaire.</p>
+        <p>Le fichier <code>experience5_partition.csv</code> donne à chaque texte un identifiant court, et le range dans l'une de trois parties, tirées au hasard : <code>calibration</code>, deux cents textes ; <code>test</code>, quatre cents textes ; et <code>reserve</code>, le reste. Nous verrons à la section 6 pourquoi cette séparation est nécessaire.</p>
         <p>La fonction <code>inner_join</code> associe les deux tableaux par la colonne <code>pseudo</code>, que nous retirons ensuite.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>partition &lt;- read_csv("donnees/bloc5_partition.csv", show_col_types = FALSE)</code>
+        <code>partition &lt;- read_csv("donnees/experience5_partition.csv", show_col_types = FALSE)</code>
         <p>calibration 200 · test 400 · reserve 385.</p>
       </div></div>
     </div>
@@ -171,7 +171,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>3. Explorer</h2><span class="clock">16h01 · +11</span><label class="done"><input type="checkbox" id="done-b5-s3">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Comme au bloc 4, nous regardons les données avant de nous en servir. Commençons par la répartition des niveaux.</p>
+        <p>Comme à l'expérience 4, nous regardons les données avant de nous en servir. Commençons par la répartition des niveaux.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>celva |&gt; count(niveau) |&gt; mutate(proportion = n / sum(n)) |&gt; ggplot(</code>
@@ -184,7 +184,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>A1 85 texts (105 words) · A2 311 (170) · B1 335 (213) · B2 198 (268) · C1 48 (340) · C2 8 (338).</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Quel est le niveau le plus fréquent ? Et quelle exactitude obtiendrait un « modèle » qui répondrait toujours ce niveau ?</p>
+        <p class="fr">Quel est le niveau le plus fréquent ? Et quelle précision obtiendrait un « modèle » qui répondrait toujours ce niveau ?</p>
         <p class="en">B1: 335 of 985, so 34%.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
@@ -205,7 +205,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>4. À vous de noter</h2><span class="clock">16h06 · +16</span><label class="done"><input type="checkbox" id="done-b5-s4">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Comme au bloc 3, nous commençons par faire la tâche nous-mêmes. Voici quatre textes du corpus, tirés dans la partie <code>reserve</code>, dont nous ne nous servirons pas autrement. La fonction <code>stri_wrap</code> coupe chaque texte en lignes de quatre-vingts caractères, pour qu'il se lise sans faire défiler la fenêtre.</p>
+        <p>Comme à l'expérience 3, nous commençons par faire la tâche nous-mêmes. Voici quatre textes du corpus, tirés dans la partie <code>reserve</code>, dont nous ne nous servirons pas autrement. La fonction <code>stri_wrap</code> coupe chaque texte en lignes de quatre-vingts caractères, pour qu'il se lise sans faire défiler la fenêtre.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>set.seed(11)</code>
@@ -287,13 +287,13 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>Passons aux consignes. Corsi et ses collègues ne testent pas une consigne, mais vingt-sept, construites en croisant trois propriétés. Nous en reprenons deux, pour obtenir deux fois trois, soit six consignes.</p>
         <p>Attention : dans cette section, A1, A2, B1 et B2 désignent des consignes, et non des niveaux de langue.</p>
         <p>Premier facteur, A : la précision des critères. A1 : aucun critère, seulement le nom des niveaux. A2 : une description condensée de chaque niveau.</p>
-        <p>Second facteur, B : la calibration. B1 : aucune. B2 : on donne au modèle la répartition des niveaux observée dans un échantillon de calibration. B3 : la même chose, plus une phrase qui lui demande de ne pas resserrer ses notes vers le milieu de l'échelle.</p>
+        <p>Second facteur, B : le calibrage. B1 : aucune. B2 : on donne au modèle la répartition des niveaux observée dans un échantillon de calibrage. B3 : la même chose, plus une phrase qui lui demande de ne pas resserrer ses notes vers le milieu de l'échelle.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>L'intérêt d'un plan factoriel est de pouvoir séparer l'effet de chaque propriété. En comparant les consignes deux à deux, on voit ce que change l'ajout des critères, à calibration égale ; et inversement. Le fichier des consignes a la même forme qu'aux blocs 3 et 4, avec deux colonnes de plus pour les facteurs.</p>
+        <p>L'intérêt d'un plan factoriel est de pouvoir séparer l'effet de chaque propriété. En comparant les consignes deux à deux, on voit ce que change l'ajout des critères, à calibrage égal ; et inversement. Le fichier des consignes a la même forme qu'aux expériences 3 et 4, avec deux colonnes de plus pour les facteurs.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>consignes &lt;- as_tibble(fromJSON("donnees/bloc5_consignes.json"))</code>
+        <code>consignes &lt;- as_tibble(fromJSON("donnees/experience5_consignes.json"))</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Voici la consigne la plus complète, A2-B3, qui réunit les critères, la répartition des niveaux, et la mise en garde.</p>
@@ -302,7 +302,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <code>cat(consignes$systeme[consignes$consigne == "A2-B3"])</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>La répartition donnée au modèle dans B2 et B3 vient des deux cents textes de calibration. Vérifions-le.</p>
+        <p>La répartition donnée au modèle dans B2 et B3 vient des deux cents textes de calibrage. Vérifions-le.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>celva |&gt; filter(partie == "calibration") |&gt; count(niveau) |&gt;</code>
@@ -322,7 +322,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>7. Interroger le modèle</h2><span class="clock">16h29 · +39</span><label class="done"><input type="checkbox" id="done-b5-s7">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Interrogeons le modèle. Nous prenons les dix premiers textes de la partie <code>test</code>, et la consigne la plus simple, A1-B1. La démarche est celle des blocs 3 et 4 : une conversation de départ avec la consigne système ; les questions, obtenues en insérant chaque texte dans le gabarit ; puis <code>parallel_chat_text</code>.</p>
+        <p>Interrogeons le modèle. Nous prenons les dix premiers textes de la partie <code>test</code>, et la consigne la plus simple, A1-B1. La démarche est celle des expériences 3 et 4 : une conversation de départ avec la consigne système ; les questions, obtenues en insérant chaque texte dans le gabarit ; puis <code>parallel_chat_text</code>.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>dix &lt;- celva |&gt; filter(partie == "test") |&gt; slice(1:10)</code>
@@ -336,19 +336,19 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <code>duree / 10   # en secondes par texte</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Jusqu'ici, nous avons nettoyé les réponses après coup. On peut aussi imposer au modèle le format de sa réponse : c'est la sortie structurée, vue au bloc 1. Nous déclarons, avec <code>type_enum</code>, que la réponse doit être l'un des six niveaux. Le modèle ne peut alors rien produire d'autre.</p>
+        <p>Jusqu'ici, nous avons nettoyé les réponses après coup. On peut aussi imposer au modèle le format de sa réponse : c'est la sortie structurée, vue à l'expérience 1. Nous déclarons, avec <code>type_enum</code>, que la réponse doit être l'un des six niveaux. Le modèle ne peut alors rien produire d'autre.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>conv$chat_structured(</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Pour les dix textes à la fois, nous utilisons <code>parallel_chat_structured</code>, comme au bloc 2. Le résultat est un tableau, sans nettoyage à faire. Nous vidons d'abord la conversation, comme au bloc 1 : sinon, l'essai précédent serait transmis avec chacune des dix questions.</p>
+        <p>Pour les dix textes à la fois, nous utilisons <code>parallel_chat_structured</code>, comme à l'expérience 1. Le résultat est un tableau, sans nettoyage à faire. Nous vidons d'abord la conversation, comme à l'expérience 1 : sinon, l'essai précédent serait transmis avec chacune des dix questions.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>conv$set_turns(list())</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Regardez les colonnes de tokens. Le nombre de tokens lus par le modèle est la somme de <code>input_tokens</code> et de <code>cached_input_tokens</code> : Ollama garde en mémoire le début d'une question qu'il a déjà lue, et le compte à part. Ici, à l'inverse du bloc 3, la question est longue, et la réponse très courte.</p>
+        <p>Regardez les colonnes de tokens. Le nombre de tokens lus par le modèle est la somme de <code>input_tokens</code> et de <code>cached_input_tokens</code> : Ollama garde en mémoire le début d'une question qu'il a déjà lue, et le compte à part. Ici, à l'inverse de l'expérience 3, la question est longue, et la réponse très courte.</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b">
         <p>Accordion: the "À vous" (add a justification field). Give it 3 minutes only if it is before 16h35; otherwise read the line below. Solution (not run live by me):</p>
@@ -374,7 +374,7 @@ conv$chat_structured(
         <p>Voici les réponses calculées à l'avance pour les quatre cents textes de test : deux modèles et six consignes, plus trois tirages à température 1 pour <code>qwen3:8b</code> avec la consigne A2-B1.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>reponses &lt;- read_csv("donnees/bloc5_reponses.csv", show_col_types = FALSE)</code>
+        <code>reponses &lt;- read_csv("donnees/experience5_reponses.csv", show_col_types = FALSE)</code>
         <p>15 series of 400, so 6,000 answers.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
@@ -471,69 +471,175 @@ conv$chat_structured(
   </section>
 
   <section id="s11">
-    <div class="head"><h2>11. Sur quoi le modèle s'appuie-t-il ?</h2><span class="clock">16h53 · +63</span><label class="done"><input type="checkbox" id="done-b5-s11">done</label></div>
+    <div class="head"><h2>11. Noter par critères</h2><span class="clock">16h53 · +63</span><label class="done"><input type="checkbox" id="done-b5-s11">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Dernière question : sur quoi le modèle s'appuie-t-il ? Nous avons vu que les textes de niveau élevé sont plus longs. Un évaluateur humain ne note pas la longueur. Un modèle le fait-il davantage ? Nous comparons la corrélation entre la longueur du texte et le niveau, pour les experts, puis pour le modèle.</p>
+        <p>Jusqu'ici, nous avons demandé au modèle une seule chose : un niveau, sans explication. Un examinateur humain ne travaille pas ainsi. Il regarde séparément le vocabulaire, la grammaire, la construction du texte, puis il en tire un niveau d'ensemble.</p>
+        <p>La sortie structurée permet de demander la même démarche au modèle. Nous déclarons quatre champs : trois critères, puis le niveau global, chacun pris parmi les six niveaux. L'ordre des champs compte : le modèle les remplit dans l'ordre où ils sont déclarés. Il doit donc se prononcer sur chaque critère avant de donner le niveau.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>cor(log(une$n_mots), en_nombre(une$niveau), method = "spearman")</code>
-        <p>0.467 for the experts, 0.456 for the model.</p>
+        <code>type_criteres &lt;- type_object(</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les deux corrélations sont presque identiques, autour de 0,46. Cela ne dit pas encore si le modèle tient compte de la longueur en plus de ce que voient les experts. Une régression permet de poser la question plus précisément : à niveau d'expert égal, un texte plus long reçoit-il un niveau plus élevé du modèle ?</p>
+        <p>Pour la consigne système, nous reprenons A2-B1, celle qui décrit les niveaux, en retirant sa dernière phrase : elle demandait de répondre par le niveau seul, ce qui n'a plus de sens ici.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>modele_lm &lt;- lm(en_nombre(prediction) ~ en_nombre(niveau) + log(n_mots), data = une)</code>
-        <p><code>log(n_mots)</code>: estimate 0.17, p about 7e-09. <code>en_nombre(niveau)</code>: 0.12.</p>
+        <code>consigne_criteres &lt;- consignes$systeme[consignes$consigne == "A2-B1"] |&gt;</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le coefficient de la longueur est positif, 0,17, et très nettement différent de zéro. À niveau d'expert égal, un texte plus long reçoit donc un niveau un peu plus élevé du modèle.</p>
+        <p>Essayons sur les dix textes de la section 7.</p>
       </div></div>
-      <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Peut-on en conclure que le modèle « compte les mots » ? Quelle autre explication est possible ?</p>
-        <p class="en">Looking for: length may carry real information about proficiency that a single expert level does not capture; the experts are not always right.</p>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>conv_criteres &lt;- chat_openai_compatible(</code>
+        <p>Ten texts, four fields each. If you are behind, do not wait for it: say « je vous laisse le lancer » and go to the file.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Pas forcément. La longueur peut aussi refléter une compétence réelle, que le niveau des experts ne résume pas entièrement. Une fois encore : nous avons une corrélation, pas une explication.</p>
+        <p>Le fichier suivant contient le résultat pour les quatre cents textes de test, et pour les deux modèles. Nous renommons la colonne <code>niveau</code>, qui est ici la réponse du modèle, pour ne pas la confondre avec le niveau des experts.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>criteres &lt;- read_csv("donnees/experience5_criteres.csv", show_col_types = FALSE) |&gt;</code>
+        <p>Notebook text: kappa .41 for <code>qwen3:8b</code>, against .30 at best with the six prompts.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Pour <code>qwen3:8b</code>, le kappa passe à 0,41, contre 0,30 au mieux avec les six consignes précédentes. C'est un progrès. Mais regardez la répartition des niveaux donnés par le modèle.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>count(criteres, modele, prediction) |&gt;</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le niveau global reste enfermé dans les mêmes deux cases.</p>
       </div></div>
     </div>
   </section>
 
   <section id="s12">
-    <div class="head"><h2>12. Exercices</h2><span class="clock">16h56 · +66</span><label class="done"><input type="checkbox" id="done-b5-s12">done</label></div>
+    <div class="head"><h2>12. Classer plutôt que noter</h2><span class="clock">16h57 · +67</span><label class="done"><input type="checkbox" id="done-b5-s12">done</label></div>
     <div class="cues">
-      <div class="cue note"><span class="tag">Note</span><div class="b">
-        <p>No exercises in class. Verified answers in case of questions. 12.1, mean kappa by factor A: <code>qwen3:8b</code> A1 .01, A2 .26; <code>qwen3:4b-instruct</code> A1 .14, A2 .01. 12.2: the same level in all three draws for 93% of texts; kappa between draws 1 and 2 is .95; kappa of draw 1 with the experts is .23. 12.3: the median of the six prompts for <code>qwen3:8b</code> gives kappa .19, below the best single prompt (.30).</p>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les trois critères nous donnent pourtant plus d'information qu'un niveau seul. Additionnons-les, après les avoir convertis en nombres. Nous obtenons un score, de 3, pour trois fois A1, à 18, pour trois fois C2.</p>
+        <p>Ce score n'est pas un niveau. C'est une façon de ranger les textes, du plus faible au plus fort, selon le modèle.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>criteres &lt;- criteres |&gt;</code>
+        <p>Notebook text: six values, 7 to 12, for <code>qwen3:8b</code>; 9 or 12 for almost every text with <code>qwen3:4b-instruct</code>.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les exercices de ce bloc sont pour vous. Je vous en signale un, le 12.2. Avec trois tirages à température 1, le modèle donne le même niveau au même texte dans quatre-vingt-treize pour cent des cas. Il est donc très d'accord avec lui-même, bien plus qu'avec les experts. Être constant, ce n'est pas être juste.</p>
+        <p>Le score de <code>qwen3:8b</code> prend six valeurs, de 7 à 12. C'est peu, mais c'est déjà trois fois plus que les deux niveaux de tout à l'heure. Celui du petit modèle vaut 9 ou 12 pour presque tous les textes : il donne en pratique le même niveau aux trois critères.</p>
+        <p>Ce score suit-il le jugement des experts ? Calculons sa moyenne, pour chaque niveau attribué par les experts.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>criteres |&gt; group_by(modele, niveau) |&gt;</code>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Regardez la ligne de <code>qwen3:8b</code>, de gauche à droite. Que remarquez-vous ?</p>
+        <p class="en">The mean score rises at every level, from about 8 for A1 to nearly 12 for C2.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le score moyen augmente à chaque niveau. Le modèle distingue donc bien les textes faibles des textes forts. Ce qu'il ne sait pas faire, c'est poser ces différences au bon endroit de l'échelle : pour lui, un texte A1 est « un peu en dessous de B1 ».</p>
+        <p>Pour mesurer un accord sur l'ordre, sans tenir compte de l'échelle, on utilise la corrélation de Spearman. Elle compare les rangs. Elle vaut 1 si les deux notations classent les textes exactement dans le même ordre, et 0 s'il n'y a aucun lien entre les deux ordres.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>criteres |&gt; group_by(modele) |&gt; summarise(spearman = …</code>
+        <p>Notebook text: .66 for <code>qwen3:8b</code>, .41 for <code>qwen3:4b-instruct</code>.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Et, pour comparaison, la même mesure entre les experts et le test Dialang.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>cor(en_nombre(test_dialang$niveau), en_nombre(test_dialang$dialang), method = "spearman")</code>
+        <p>Notebook text: .46.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le score de <code>qwen3:8b</code> est plus proche de l'ordre des experts, 0,66, que ne l'est le test Dialang, 0,46. Le petit modèle fait un peu moins bien que Dialang.</p>
+        <p>Autrement dit : le modèle qui répondait B1 à presque tous les textes les classe aussi bien que deux mesures humaines s'accordent entre elles.</p>
       </div></div>
     </div>
   </section>
 
   <section id="s13">
-    <div class="head"><h2>13. À retenir</h2><span class="clock">16h57 · +67</span><label class="done"><input type="checkbox" id="done-b5-s13">done</label></div>
+    <div class="head"><h2>13. Calibrer</h2><span class="clock">17h00 · +70</span><label class="done"><input type="checkbox" id="done-b5-s13">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Quatre idées à retenir de ce dernier bloc.</p>
-        <p>Un. Un chiffre d'accord n'a de sens qu'à côté de deux autres : celui d'une référence triviale, et celui de l'accord entre humains.</p>
-        <p>Deux. L'accord dépend du modèle et de la consigne. Une consigne choisie parce qu'elle marche sur vos données de test n'est plus évaluée honnêtement : gardez un jeu de calibration séparé.</p>
-        <p>Trois. Un bon accord global peut cacher une erreur systématique. Regardez la distribution des prédictions, et l'erreur selon le niveau.</p>
-        <p>Quatre. Avec un modèle local, les copies restent sur votre machine. Cela règle la question de la confidentialité, pas celle de la validité.</p>
+        <p>Il reste à transformer ce classement en niveaux. C'est ici que sert le jeu de calibrage, mis de côté à la section 2. Grâce à lui, nous savons comment les experts répartissent les textes de cette population : environ cinq pour cent de A1, trente-six pour cent de A2, trente-six pour cent de B1, et ainsi de suite.</p>
+        <p>L'idée est simple. Nous rangeons les textes de test selon le score du modèle. Puis nous donnons A1 aux cinq pour cent les plus faibles, A2 aux trente-six pour cent suivants, et nous continuons jusqu'en haut de l'échelle. Commençons par les proportions cumulées.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>proportions &lt;- celva |&gt;</code>
+        <p>The filter value is still <code>"calibration"</code>: it is the name stored in the data file.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>La fonction suivante fait le reste. Elle calcule la position de chaque texte dans le classement, entre 0 et 1. Puis <code>cut</code> découpe cet intervalle aux proportions cumulées, et donne à chaque morceau le nom d'un niveau.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>calibrer &lt;- function(score) {</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Notez ce que cette fonction n'utilise pas : elle ne regarde jamais le niveau que les experts ont donné aux textes de test. Elle ne se sert que du score du modèle, et de la répartition observée sur d'autres textes. Mesurons maintenant l'accord entre ces niveaux calibrés et les experts.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>criteres |&gt; group_by(modele) |&gt; summarise(exact = mean(calibre == niveau), …</code>
+        <p>Notebook text for <code>qwen3:8b</code>: exact .45, within one level .92, weighted kappa .63.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Pour <code>qwen3:8b</code>, l'accord exact monte à 0,45, l'accord à un niveau près à 0,92, et le kappa pondéré à 0,63. Rappelez-vous les points de comparaison : 0,30 pour la meilleure des six consignes, et 0,48 entre les experts et le test Dialang. Voici le tableau croisé, à comparer avec celui de la section 10.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>une_calibree &lt;- filter(criteres, modele == "qwen3:8b")</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les effectifs sont maintenant répartis le long de la diagonale, de A1 à B2. Les niveaux C1 et C2 restent hors d'atteinte : le score ne prend que six valeurs, et les meilleurs textes sont trop nombreux à égalité.</p>
+        <p>Sur les seuls textes qui ont un niveau Dialang, la comparaison est directe.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b">
+        <code>avec_dialang &lt;- filter(une_calibree, !is.na(dialang))</code>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Sur les mêmes textes, le modèle calibré est plus proche des experts que ne l'est le test Dialang. Ce résultat ne vaut pas pour le petit modèle : son score, presque réduit à deux valeurs, ne classe pas assez finement, et le calibrage ne peut rien y ajouter.</p>
+      </div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Nous sommes partis d'un kappa proche de 0,3 pour arriver à 0,63, avec le même modèle et les mêmes textes. Qu'est-ce qui a changé : ce que le modèle « sait », ou la question que nous lui posons ?</p>
+        <p class="en">Looking for: the question. If there is time, the second one from the notebook: what happens with a class of a very different level, or with a single text to grade? The method needs a population that resembles the calibrage set.</p>
       </div></div>
     </div>
   </section>
 
   <section id="s14">
-    <div class="head"><h2>Clôture de la journée</h2><span class="clock">16h58 · +68</span><label class="done"><input type="checkbox" id="done-b5-s14">done</label></div>
+    <div class="head"><h2>14. Exercices</h2><span class="clock">17h05 · +75</span><label class="done"><input type="checkbox" id="done-b5-s14">done</label></div>
+    <div class="cues">
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>No exercises in class. Verified answers in case of questions. 14.1, mean kappa by factor A: <code>qwen3:8b</code> A1 .01, A2 .26; <code>qwen3:4b-instruct</code> A1 .14, A2 .01. 14.2: the same level in all three draws for 93% of texts; kappa between draws 1 and 2 is .95; kappa of draw 1 with the experts is .23. 14.3 (word count as a score) is new and has no verified answer here.</p>
+      </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Les exercices de cette expérience sont pour vous. Je vous en signale deux. Le 14.2 : avec trois tirages à température 1, le modèle donne le même niveau au même texte dans quatre-vingt-treize pour cent des cas. Il est donc très d'accord avec lui-même, bien plus qu'avec les experts. Être constant, ce n'est pas être juste.</p>
+        <p>Et le 14.3 : appliquez la même fonction <code>calibrer</code> au nombre de mots, comme si c'était le score d'un modèle. C'est la référence très simple à laquelle il faut toujours comparer un modèle de langue.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s15">
+    <div class="head"><h2>15. À retenir</h2><span class="clock">17h06 · +76</span><label class="done"><input type="checkbox" id="done-b5-s15">done</label></div>
+    <div class="cues">
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Six idées à retenir de cette dernière expérience.</p>
+        <p>Un. Un chiffre d'accord n'a de sens qu'à côté de deux autres : celui d'une référence triviale, et celui de l'accord entre humains.</p>
+        <p>Deux. L'accord dépend du modèle et de la consigne. Une consigne choisie parce qu'elle marche sur vos données de test n'est plus évaluée honnêtement : gardez un jeu de calibrage séparé.</p>
+        <p>Trois. Un bon accord global peut cacher une erreur systématique. Regardez la distribution des prédictions avant de calculer quoi que ce soit.</p>
+        <p>Quatre. Un modèle peut être mauvais pour situer un texte sur une échelle, et bon pour classer des textes entre eux. Lui demander plusieurs jugements simples, puis régler l'échelle sur un jeu de calibrage, a ici doublé l'accord avec les experts, sans changer de modèle.</p>
+        <p>Cinq. Ce qui vaut pour un modèle ne vaut pas pour un autre, même de la même famille. Une méthode se vérifie sur chaque modèle, et se compare toujours à une référence très simple, comme la longueur du texte.</p>
+        <p>Six. Avec un modèle local, les copies restent sur votre machine. Cela règle la question de la confidentialité, pas celle de la validité.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="s16">
+    <div class="head"><h2>Clôture de la journée</h2><span class="clock">17h07 · +77</span><label class="done"><input type="checkbox" id="done-b5-s16">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Nous arrivons à la fin de la journée. Si je devais la résumer en une phrase : avant de croire un score, lisez les données, lisez les réponses, et cherchez un point de comparaison.</p>
         <p>Tous les fichiers restent disponibles sur la page de la formation, avec les notes complètes et tous les résultats. Les exercices que nous n'avons pas faits sont pour vous.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Avez-vous des questions, sur ce bloc ou sur l'ensemble de la journée ? Vous pouvez écrire dans la discussion, ou ouvrir votre micro.</p>
+        <p class="fr">Avez-vous des questions, sur cette expérience ou sur l'ensemble de la journée ? Vous pouvez écrire dans la discussion, ou ouvrir votre micro.</p>
         <p class="en">Count to ten silently.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">

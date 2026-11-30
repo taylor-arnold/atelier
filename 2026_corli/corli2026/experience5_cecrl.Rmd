@@ -1,5 +1,5 @@
 ---
-title: "Bloc 5 : Prédire le niveau CECRL d'un texte d'étudiant"
+title: "Expérience 5 : Prédire le niveau CECRL d'un texte d'étudiant"
 output: html_document
 ---
 
@@ -7,7 +7,7 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, comment = "")
 ```
 
-Dans ce dernier bloc, nous demandons à un modèle d'attribuer un niveau du
+Dans cette dernière expérience, nous demandons à un modèle d'attribuer un niveau du
 Cadre européen (A1 à C2) à des textes écrits en anglais par des étudiants
 français, et nous comparons ses réponses à celles d'experts humains.
 
@@ -22,7 +22,7 @@ français, et nous comparons ses réponses à celles d'experts humains.
   Les copies de cet article ne sont pas distribuées : nous appliquons sa
   méthode à un autre corpus.
 
-Ce bloc diffère des deux précédents sur un point essentiel. Aux blocs 3
+Cette expérience diffère des deux précédentes sur un point essentiel. Aux expériences 3
 et 4, une réponse était juste ou fausse. Ici, les réponses sont sur une
 échelle ordonnée, et répondre B2 pour un texte de niveau B1 n'est pas la
 même erreur que répondre C2. Il n'y a pas non plus de « bonne réponse »
@@ -31,7 +31,7 @@ niveau au même texte. La question n'est donc plus « le modèle a-t-il
 raison ? » mais « le modèle est-il d'accord avec les experts, et autant
 que les experts le sont entre eux ? ».
 
-À la fin du bloc, vous saurez :
+À la fin de l'expérience, vous saurez :
 
 - mesurer l'accord entre deux notations sur une échelle ordonnée (accord
   exact, accord à un niveau près, kappa pondéré) ;
@@ -41,7 +41,7 @@ que les experts le sont entre eux ? ».
 - repérer la tendance d'un modèle à ramener les notes vers le milieu de
   l'échelle ;
 - distinguer ce qu'un modèle sait *classer* de ce qu'il sait *situer* sur
-  une échelle, et corriger l'échelle à l'aide d'un jeu de calibration.
+  une échelle, et corriger l'échelle à l'aide d'un jeu de calibrage.
 
 Ces textes sont publics et pseudonymisés. Avec vos propres copies
 d'étudiants, la situation serait différente : c'est le cas où un modèle
@@ -50,7 +50,7 @@ machine.
 
 ## 1. Mise en route
 
-La mise en route est la même qu'aux blocs précédents. Nous rangeons en
+La mise en route est la même qu'aux expériences précédentes. Nous rangeons en
 plus les six niveaux du Cadre européen dans un vecteur, dans l'ordre : il
 servira à déclarer la forme des réponses, à convertir les niveaux en
 nombres et à ordonner les tableaux.
@@ -63,8 +63,8 @@ library(jsonlite)
 
 adresse <- "http://localhost:11434/v1"
 # serveur de secours :
-# JETON <- ""
-# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", JETON)
+# CLE_DACCES <- ""
+# adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 
 ollama_ok <- tryCatch({
   models_openai(base_url = adresse, credentials = function() "ollama")
@@ -121,7 +121,7 @@ celva <- celva |>
          tache = tache_ecrit, domaine = Domaine_de_specialite, texte, n_mots)
 ```
 
-Le fichier `bloc5_partition.csv` donne à chaque texte un identifiant
+Le fichier `experience5_partition.csv` donne à chaque texte un identifiant
 court et le range dans l'une de trois parties, tirées au hasard :
 `calibration` (200 textes), `test` (400 textes) et `reserve` (le reste).
 Nous verrons à la section 6 pourquoi cette séparation est nécessaire. La
@@ -129,7 +129,7 @@ fonction `inner_join()` associe les deux tableaux par la colonne
 `pseudo`, que nous retirons ensuite.
 
 ```{r}
-partition <- read_csv("donnees/bloc5_partition.csv", show_col_types = FALSE)
+partition <- read_csv("donnees/experience5_partition.csv", show_col_types = FALSE)
 celva <- celva |>
   inner_join(partition, by = "pseudo") |>
   select(-pseudo) |>
@@ -139,7 +139,7 @@ celva
 
 ## 3. Explorer
 
-Comme au bloc 4, nous regardons les données avant de nous en servir.
+Comme à l'expérience 4, nous regardons les données avant de nous en servir.
 Commençons par la répartition des niveaux.
 
 ```{r, fig.width=5, fig.height=3}
@@ -167,7 +167,7 @@ fait une centaine de mots, un texte de niveau C1 plus de trois cents.
 
 Questions pour la discussion :
 
-- Quel est le niveau le plus fréquent ? Quelle exactitude obtiendrait un
+- Quel est le niveau le plus fréquent ? Quelle précision obtiendrait un
   « modèle » qui répondrait toujours ce niveau ?
 - La longueur du texte varie-t-elle avec le niveau ? Qu'est-ce que cela
   permet à un modèle paresseux ?
@@ -181,7 +181,7 @@ d'études (`domaine`) ? Le niveau varie-t-il selon le domaine ?
 
 ## 4. À vous de noter
 
-Comme au bloc 3, nous commençons par faire la tâche nous-mêmes. Voici
+Comme à l'expérience 3, nous commençons par faire la tâche nous-mêmes. Voici
 quatre textes du corpus, tirés dans la partie `reserve`, dont nous ne
 nous servirons pas autrement. La fonction `stri_wrap()` coupe chaque
 texte en lignes de 80 caractères, pour qu'il se lise sans faire défiler
@@ -300,22 +300,22 @@ consignes.
 - `A1` : aucun critère, seulement le nom des niveaux ;
 - `A2` : une description condensée de chaque niveau.
 
-**B. Calibration**
+**B. Calibrage**
 
 - `B1` : aucune ;
 - `B2` : on donne au modèle la répartition des niveaux observée dans un
-  échantillon de calibration ;
+  échantillon de calibrage ;
 - `B3` : la même chose, plus une phrase qui lui demande de ne pas
   resserrer ses notes vers le milieu de l'échelle.
 
 L'intérêt d'un plan factoriel est de pouvoir séparer l'effet de chaque
 propriété : en comparant les consignes deux à deux, on voit ce que change
-l'ajout des critères, à calibration égale, et inversement. Le fichier des
-consignes a la même forme qu'aux blocs 3 et 4, avec deux colonnes de plus
+l'ajout des critères, à calibrage égal, et inversement. Le fichier des
+consignes a la même forme qu'aux expériences 3 et 4, avec deux colonnes de plus
 pour les facteurs.
 
 ```{r}
-consignes <- as_tibble(fromJSON("donnees/bloc5_consignes.json"))
+consignes <- as_tibble(fromJSON("donnees/experience5_consignes.json"))
 select(consignes, consigne, A, B)
 ```
 
@@ -342,7 +342,7 @@ des textes différents de ceux qui servent à évaluer le modèle ?
 ## 7. Interroger le modèle
 
 Nous prenons les dix premiers textes de la partie `test` et la consigne
-la plus simple, `A1-B1`. La démarche est celle des blocs 3 et 4 : une
+la plus simple, `A1-B1`. La démarche est celle des expériences 3 et 4 : une
 conversation de départ avec la consigne système, les questions obtenues
 en insérant chaque texte dans le gabarit, puis `parallel_chat_text()`.
 **[modèle]**
@@ -378,7 +378,7 @@ duree / 10   # en secondes par texte
 
 Jusqu'ici, nous avons nettoyé les réponses après coup. On peut aussi
 imposer au modèle le format de sa réponse : c'est la **sortie
-structurée**, vue au bloc 1. On déclare que la réponse doit être l'un des
+structurée**, vue à l'expérience 1. On déclare que la réponse doit être l'un des
 six niveaux, et le modèle ne peut rien produire d'autre. **[modèle]**
 
 ```{r, eval=ollama_ok}
@@ -389,8 +389,8 @@ conv$chat_structured(
 ```
 
 Pour les dix textes à la fois, on utilise `parallel_chat_structured()`,
-comme au bloc 2. Le résultat est un tableau, sans nettoyage à faire. On
-vide d'abord la conversation, comme au bloc 1 : sinon l'essai précédent
+comme à l'expérience 1. Le résultat est un tableau, sans nettoyage à faire. On
+vide d'abord la conversation, comme à l'expérience 1 : sinon l'essai précédent
 serait transmis avec chacune des dix questions. **[modèle]**
 
 ```{r, eval=ollama_ok}
@@ -411,7 +411,7 @@ Le nombre de tokens lus par le modèle est la somme de `input_tokens` et
 de `cached_input_tokens` : Ollama garde en mémoire le début d'une question
 qu'il a déjà lue (ici la consigne système, et souvent le texte, lu une
 première fois juste au-dessus) et le compte à part. Comparez cette somme,
-`output_tokens` et la durée par texte avec les blocs précédents : ici, la
+`output_tokens` et la durée par texte avec les expériences précédentes : ici, la
 question est longue et la réponse très courte.
 
 **À vous.** Demandez au modèle, par la sortie structurée, un niveau *et*
@@ -429,7 +429,7 @@ six consignes, plus trois tirages à température 1 pour `qwen3:8b` avec la
 consigne `A2-B1`.
 
 ```{r}
-reponses <- read_csv("donnees/bloc5_reponses.csv", show_col_types = FALSE)
+reponses <- read_csv("donnees/experience5_reponses.csv", show_col_types = FALSE)
 count(reponses, modele, consigne, temperature, graine)
 ```
 
@@ -518,7 +518,7 @@ mesures |>
   facet_wrap(~modele) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   coord_cartesian(ylim = c(-0.05, 0.6)) +
-  labs(x = "Calibration", y = "Kappa pondéré", color = "Critères") +
+  labs(x = "Calibrage", y = "Kappa pondéré", color = "Critères") +
   theme_minimal()
 ```
 
@@ -630,7 +630,7 @@ réponse du modèle, pour ne pas la confondre avec le niveau des experts
 que nous joignons ensuite.
 
 ```{r}
-criteres <- read_csv("donnees/bloc5_criteres.csv", show_col_types = FALSE) |>
+criteres <- read_csv("donnees/experience5_criteres.csv", show_col_types = FALSE) |>
   rename(prediction = niveau) |>
   left_join(select(celva, id, niveau, dialang, n_mots), by = "id")
 
@@ -691,7 +691,7 @@ est « un peu en dessous de B1 ».
 
 Pour mesurer un accord sur l'ordre, sans tenir compte de l'échelle, on
 utilise la **corrélation de Spearman**. Elle compare les rangs : elle
-vaut 1 si les deux notations rangent les textes exactement dans le même
+vaut 1 si les deux notations classent les textes exactement dans le même
 ordre, et 0 s'il n'y a aucun lien entre les deux ordres.
 
 ```{r}
@@ -716,14 +716,14 @@ les classe aussi bien que deux mesures humaines s'accordent entre elles.
 ## 13. Calibrer
 
 Il reste à transformer ce classement en niveaux. C'est ici que sert le
-jeu de calibration mis de côté à la section 2. Nous savons, grâce à lui,
+jeu de calibrage mis de côté à la section 2. Nous savons, grâce à lui,
 comment les experts répartissent les textes de cette population : environ
 5 % de A1, 36 % de A2, 36 % de B1, et ainsi de suite. L'idée est simple :
 ranger les textes de test selon le score du modèle, puis donner A1 aux
 5 % les plus faibles, A2 aux 36 % suivants, et continuer jusqu'en haut de
 l'échelle.
 
-Commençons par les proportions cumulées dans le jeu de calibration.
+Commençons par les proportions cumulées dans le jeu de calibrage.
 
 ```{r}
 proportions <- celva |>
@@ -796,15 +796,15 @@ kappa_pondere(avec_dialang$niveau, avec_dialang$dialang)
 Sur les mêmes textes, le modèle calibré est plus proche des experts que
 ne l'est le test Dialang. Le résultat ne vaut pas pour le plus petit
 modèle : son score, presque réduit à deux valeurs, ne classe pas assez
-finement, et la calibration ne peut rien y ajouter.
+finement, et le calibrage ne peut rien y ajouter.
 
 Questions pour la discussion :
 
 - Nous sommes partis d'un kappa proche de 0,3 pour arriver à 0,63, avec
   le même modèle et les mêmes textes. Qu'est-ce qui a changé : ce que le
   modèle « sait », ou la question que nous lui posons ?
-- La calibration suppose que les textes à noter ressemblent à ceux du jeu
-  de calibration. Que se passerait-il avec une classe de niveau très
+- Le calibrage suppose que les textes à noter ressemblent à ceux du jeu
+  de calibrage. Que se passerait-il avec une classe de niveau très
   différent ? Et si l'on n'avait qu'un seul texte à noter ?
 - Un kappa de 0,63 suffit-il pour confier la notation à un modèle ?
   Regardez la ligne B1 du tableau croisé.
@@ -881,12 +881,12 @@ aux mêmes 40 textes dans `reponses`. **[modèle]**
   référence triviale et celui de l'accord entre humains.
 - L'accord dépend du modèle et de la consigne. Une consigne choisie parce
   qu'elle marche sur vos données de test n'est plus évaluée
-  honnêtement : gardez un jeu de calibration séparé.
+  honnêtement : gardez un jeu de calibrage séparé.
 - Un bon accord global peut cacher une erreur systématique. Regardez la
   distribution des prédictions avant de calculer quoi que ce soit.
 - Un modèle peut être mauvais pour situer un texte sur une échelle et bon
   pour classer des textes entre eux. Lui demander plusieurs jugements
-  simples, puis régler l'échelle sur un jeu de calibration, a ici doublé
+  simples, puis régler l'échelle sur un jeu de calibrage, a ici doublé
   l'accord avec les experts, sans changer de modèle.
 - Ce qui vaut pour un modèle ne vaut pas pour un autre, même de la même
   famille. Une méthode se vérifie sur chaque modèle, et se compare
