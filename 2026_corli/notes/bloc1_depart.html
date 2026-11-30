@@ -2793,6 +2793,38 @@ envoyer un message ;</li>
 <li>poser une série de questions en un seul appel ;</li>
 <li>remplacer le modèle local par un modèle commercial.</li>
 </ul>
+<div id="pourquoi-des-modèles-locaux-et-ouverts" class="section level2">
+<h2>Pourquoi des modèles locaux et ouverts ?</h2>
+<p>Les modèles de cette formation sont des modèles à <strong>poids
+ouverts</strong> (<em>open-weight</em>) : leurs paramètres sont publiés,
+et chacun peut les télécharger pour les faire tourner sur sa propre
+machine ou sur le serveur de son laboratoire. Ils sont en général moins
+performants que les grands modèles commerciaux. Plusieurs raisons
+peuvent pourtant conduire à les préférer pour la recherche :</p>
+<ul>
+<li><strong>La protection des données.</strong> Les textes ne quittent
+pas la machine. C’est souvent une condition pour travailler sur des
+copies d’étudiants, des entretiens, des données personnelles ou un
+corpus dont la licence interdit la diffusion.</li>
+<li><strong>L’accès à long terme et la réplication.</strong> Un
+fournisseur commercial modifie ses modèles et finit par les retirer. Un
+fichier de poids que l’on a téléchargé ne change pas : on peut refaire
+l’expérience dans cinq ans avec exactement le même modèle, et d’autres
+peuvent la refaire aussi.</li>
+<li><strong>Le contrôle de l’échantillonnage.</strong> Nous choisissons
+nous-mêmes la façon dont le texte est tiré au sort (température, graine
+et autres réglages, voir la section 3), et nous pouvons lire les
+probabilités que le modèle attribue à chaque token. Les services
+commerciaux n’exposent souvent qu’une partie de ces réglages.</li>
+<li><strong>Le coût.</strong> Rien n’est facturé au token. Le coût est
+celui du matériel et du temps de calcul, ce qui permet de relancer une
+expérience autant de fois qu’il le faut.</li>
+<li><strong>L’ajustement (<em>fine-tuning</em>).</strong> Quand on
+dispose des poids, on peut poursuivre l’entraînement du modèle sur ses
+propres données pour le spécialiser dans une tâche. Nous ne le ferons
+pas aujourd’hui.</li>
+</ul>
+</div>
 <div id="mise-en-route" class="section level2">
 <h2>1. Mise en route</h2>
 <p>Nous commençons par charger les packages. Le package
@@ -2885,74 +2917,193 @@ sur cette conversation-là et pas sur une autre. Elle envoie notre
 message, attend la réponse du modèle et la renvoie sous la forme d’une
 chaîne de caractères. La première question est toujours un peu plus
 lente : Ollama doit d’abord charger le modèle en mémoire.</p>
-<pre class="r"><code>conv$chat(&quot;Qui a écrit Les Pensées environ l&#39;année 1670 ?&quot;)</code></pre>
-<pre><code>**Blaise Pascal** a écrit *Les Pensées* (ou *Pensées* en français) vers 
-**1654-1662**, bien que l&#39;œuvre ait été publiée posthume en **1662** (et non en
-1670). 
+<p>Pour ce premier essai, nous ne demandons pas au modèle de retrouver
+un fait qu’il aurait mémorisé, mais de travailler sur un texte que nous
+lui donnons : transcrire en alphabet phonétique international le titre
+sous lequel Pascal rangeait une partie de ses <em>Pensées</em>.</p>
+<pre class="r"><code>conv$chat(&quot;Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l&#39;amour de Dieu » en français standard.&quot;)</code></pre>
+<pre><code>Voici la prononciation de la phrase « **Pensées sans ordre concernant l&#39;amour 
+de Dieu** » en français standard, écrite en **alphabet phonétique international
+(IPA)** :
 
-Voici les détails clés :
-- **Date de composition** : Pascal a commencé à écrire *Les Pensées* en 
-**1654**, lorsqu&#39;il était en convalescence après une maladie. Il travailla sur 
-ce projet jusqu&#39;à sa mort en **1662**.
-- **Publication** : L&#39;œuvre fut publiée pour la première fois en **1662**, 
-après la mort de Pascal, grâce à l&#39;effort de son frère Gilbert.
-- **Contenu** : *Les Pensées* sont une réflexion sur la foi, la morale, la 
-nature humaine, la religion chrétienne et la philosophie. Elles sont rédigées 
-sous forme de fragments, souvent aphoristiques, et révèlent la pensée profonde 
-et complexe de Pascal.
+**/pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/**  
 
-L&#39;année **1670** n&#39;est pas associée à la création de *Les Pensées* ; elle 
-correspond à une période postérieure à la publication de l&#39;œuvre. Si vous avez 
-un doute sur une autre œuvre ou une date spécifique, n&#39;hésitez pas à préciser !</code></pre>
+### Décomposition :
+- **Pensées** : /pɛ̃.sɛ/  
+  - *Pensée* (singulier) : /pɛ̃.sɛ/ (avec une voyelle nasale *ɛ̃* et une 
+voyelle ouverte *ɛ*).  
+- **sans ordre** : /sɑ̃.ɔʁdʁe/  
+  - *sans* : /sɑ̃/ (voyelle nasale *ɑ̃*).  
+  - *ordre* : /ɔʁdʁe/ (voyelle ouverte *ɔ*, consonne *ʁ* uvulaire, et voyelle 
+fermée *e*).  
+- **concernant** : /kɔ̃.sɛʁ.ˈnɑ̃/  
+  - *concernant* : /kɔ̃.sɛʁ.ˈnɑ̃/ (avec stress sur la syllabe *sɛʁ*).  
+- **l&#39;amour** : /lɑ̃.mur/  
+  - *l&#39;* : /lə/ (silence suivant la voyelle), *amour* : /lɑ̃.mur/ (voyelle 
+nasale *ɑ̃* et voyelle fermée *u*).  
+- **de Dieu** : /də.dju/  
+  - *de* : /də/ (consonne *d* et voyelle ouverte *ə*), *Dieu* : /dju/ (consonne
+*d* et voyelle fermée *u*).  
+
+### Notes :
+- Les voyelles nasales (comme *ɑ̃*, *ɛ̃*) sont marquées par des signes 
+diacritiques (̃).  
+- La consonne *ʁ* (uvulaire) est utilisée pour représenter le &quot;r&quot; français.  
+- Le stress est indiqué par le signe diacritique (ˈ) sur la syllabe *sɛʁ* de 
+*concernant*.  
+
+Cette transcription reflète la prononciation standard du français en France.</code></pre>
 <p>Notez que nous n’avons pas eu besoin d’enregistrer la réponse :
 l’objet <code>conv</code> a été modifié par l’appel. Il garde la mémoire
-de la conversation, si bien que la question suivante, qui n’a de sens
-que grâce à la précédente, reçoit bien une réponse.</p>
-<pre class="r"><code>conv$chat(&quot;Il est français ?&quot;)</code></pre>
-<pre><code>Oui, **Blaise Pascal** est bel et bien **français**. Il est né le **19 juin 
-1623** à **Clermont-Ferrand** (aujourd&#39;hui en Auvergne, en France), et est 
-considéré comme l&#39;une des figures majeures de la pensée française. Ses 
-contributions à la philosophie, aux mathématiques (comme la **géométrie 
-projective** et le **théorème de Pascal**), à la physique et à la littérature 
-(notamment *Les Pensées*) en font un personnage emblématique de la culture et 
-de l&#39;intellectualisme français.</code></pre>
+de la conversation, si bien que la demande suivante, qui n’a de sens que
+grâce à la précédente, reçoit bien une réponse : nous ne répétons ni la
+phrase ni la transcription. Un groupe rythmique est une suite de mots
+prononcée d’un seul tenant, qui se termine par une syllabe
+accentuée.</p>
+<pre class="r"><code>conv$chat(&quot;Ajoute les frontières de groupes rythmiques, avec des barres verticales.&quot;)</code></pre>
+<pre><code>Voici la transcription avec les **frontières de groupes rythmiques** indiquées 
+par des **barres verticales** (|) :
+
+**/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/**  
+
+### Explication des groupes rythmiques :
+1. **/pɛ̃|sɛ/** :  
+   - *Pensées* → &quot;pɛ̃&quot; (groupe 1) et &quot;sɛ&quot; (groupe 2).  
+2. **/sɑ̃|ɔʁdʁe/** :  
+   - *sans ordre* → &quot;sɑ̃&quot; (groupe 1) et &quot;ɔʁdʁe&quot; (groupe 2).  
+3. **/kɔ̃|sɛʁˈnɑ̃/** :  
+   - *concernant* → &quot;kɔ̃&quot; (groupe 1) et &quot;sɛʁˈnɑ̃&quot; (groupe 2, avec stress sur 
+*sɛʁ*).  
+4. **/lɑ̃|mur/** :  
+   - *l&#39;amour* → &quot;lɑ̃&quot; (groupe 1) et &quot;mur&quot; (groupe 2).  
+5. **/də|dju/** :  
+   - *de Dieu* → &quot;də&quot; (groupe 1) et &quot;dju&quot; (groupe 2, avec stress sur *dju*).  
+
+### Notes :
+- Les groupes rythmiques correspondent aux **unités prosodiques** en français, 
+souvent alignées sur les **stresses** ou les **pauses**.  
+- Les barres verticales séparent les groupes, indiquant une **transition 
+prosodique** entre les syllabes.  
+
+Cette transcription reflète la **rhythmique naturelle** du français standard.</code></pre>
 <p>Cette mémoire n’est pas dans le modèle. Un modèle de langue ne se
 souvient de rien d’un appel à l’autre : c’est <code>ellmer</code> qui, à
 chaque nouveau message, renvoie toute la conversation depuis le début.
 Affichons de nouveau l’objet pour le voir.</p>
 <pre class="r"><code>conv</code></pre>
-<pre><code>&lt;Chat OpenAI-compatible/qwen3:8b turns=5 input=365+31 output=993&gt;
+<pre><code>&lt;Chat OpenAI-compatible/qwen3:8b turns=5 input=642+51 output=3123&gt;
 ── system ──────────────────────────────────────────────────────────────────────
 Vous êtes assistant de recherche.
 ── user ────────────────────────────────────────────────────────────────────────
-Qui a écrit Les Pensées environ l&#39;année 1670 ?
-── assistant [input=36+1 output=640] ───────────────────────────────────────────
+Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l&#39;amour de Dieu » en français standard.
+── assistant [input=58 output=1530] ────────────────────────────────────────────
 &lt;thinking&gt;
-Okay, the user is asking who wrote &quot;Les Pensées&quot; around 1670. First, I need to recall that &quot;Les Pensées&quot; is a collection of philosophical and religious reflections by Blaise Pascal. But wait, when was it actually written? I remember that Pascal started writing them in the 1650s, maybe around 1654, and they were published posthumously in 1662. So the user mentioned 1670, which is a bit later than when he was actively writing them. Maybe they confused the publication date with the composition date. I should clarify that the work was written in the 1650s but published in 1662. Also, the user might be mixing up the dates. I need to make sure to correct that and provide the correct information about Pascal as the author. Additionally, it&#39;s important to mention that the original manuscripts were lost and the work was published after his death. I should also note that the title &quot;Les Pensées&quot; means &quot;Thoughts&quot; in French, which is a common translation. Let me double-check the dates to confirm. Yes, Pascal wrote them between 1654 and 1662, so 1670 is after the publication. The user might have a misunderstanding about when the work was created. I&#39;ll explain that the writing started in the 1650s, with the first part written in 1654, and the full collection was published in 1662. That should resolve the confusion.
+Okay, the user wants the pronunciation of the French phrase &quot;Pensées sans ordre concernant l&#39;amour de Dieu&quot; using the International Phonetic Alphabet (IPA). Let me start by breaking down the sentence into individual words to make sure I get each part right.
+
+First, &quot;Pensées&quot; – the pronunciation here is &quot;PEN-say&quot; with the &quot;s&quot; being a soft &quot;s&quot; sound, so in IPA that would be /pɛ̃sɛ/. Then &quot;sans ordre&quot; – &quot;sans&quot; is /sɑ̃/ and &quot;ordre&quot; is /ɔʁdʁe/. Wait, &quot;ordre&quot; has a nasal &quot;r&quot; sound, which in French is represented by the letter &quot;r&quot; but with a nasal quality. So maybe /ɔʁdʁe/ is correct.
+
+Next, &quot;concernant&quot; – that&#39;s /kɔ̃.sɛʁ.ˈnɑ̃/. I need to check the stress here. The stress is on the &quot;s&quot; syllable, so the &quot;con&quot; part is /kɔ̃/, then &quot;cern&quot; is /sɛʁ/, and &quot;ant&quot; is /nɑ̃/. So putting it together, /kɔ̃.sɛʁ.ˈnɑ̃/.
+
+Then &quot;l&#39;amour&quot; – &quot;l&#39;&quot; is a silent &quot;l&quot; followed by a vowel, so in IPA that&#39;s /lə/ but since it&#39;s &quot;l&#39;amour&quot;, it&#39;s /lɑ̃.mur/. The &quot;a&quot; is nasalized here, so /ɑ̃/ for &quot;amour&quot; which is /ɑ̃.mur/.
+
+Finally, &quot;de Dieu&quot; – &quot;de&quot; is /də/ and &quot;Dieu&quot; is /dju/. So combined, /də.dju/.
+
+Putting all together: &quot;Pensées sans ordre concernant l&#39;amour de Dieu&quot; would be /pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/. Wait, I need to make sure about the nasalization in &quot;Pensées&quot; – the &quot;s&quot; is nasalized? Wait, &quot;Pensées&quot; is /pɛ̃sɛ/, so the &quot;s&quot; is pronounced as /s/ but the &quot;e&quot; at the end is nasalized? Wait, no. Let me check again. In &quot;Pensées&quot;, the &quot;e&quot; is at the end of the word, so the &quot;s&quot; is pronounced as /s/, and the &quot;e&quot; is a regular &quot;e&quot; sound. Wait, no. Wait, &quot;Pensées&quot; is a plural of &quot;pensée&quot;, which is pronounced /pɛ̃.sɛ/. So the &quot;s&quot; is pronounced as /s/, and the &quot;e&quot; is /ɛ/. So maybe the correct IPA is /pɛ̃.sɛ/. Then &quot;sans ordre&quot; is /sɑ̃.ɔʁdʁe/. Then &quot;concernant&quot; is /kɔ̃.sɛʁ.ˈnɑ̃/. &quot;l&#39;amour&quot; is /lɑ̃.mur/, and &quot;de Dieu&quot; is /də.dju/. 
+
+Wait, but in &quot;concernant&quot;, the stress is on the &quot;s&quot; syllable, so maybe /kɔ̃.sɛʁ.ˈnɑ̃/ with the stress on the &quot;s&quot;. Also, in &quot;l&#39;amour&quot;, the &quot;a&quot; is nasalized, so /lɑ̃.mur/ is correct. 
+
+I should also check if the &quot;r&quot; in &quot;ordre&quot; is pronounced as a uvular /ʁ/ or a regular /r/. In standard French, it&#39;s /ʁ/, so /ɔʁdʁe/. Similarly, in &quot;concernant&quot;, the &quot;r&quot; is /ʁ/, so /sɛʁ/. 
+
+So the final IPA would be:
+
+/pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/
+
+I need to make sure about the spacing between syllables and the stress marks. The user might appreciate the exact stress on the &quot;s&quot; in &quot;concernant&quot;, so adding the stress mark on the &quot;s&quot; syllable. Also, verifying the nasal vowels: /ɑ̃/, /ɛ̃/, etc. Yes, that&#39;s correct. So I think that&#39;s the accurate IPA transcription.
 
 &lt;/thinking&gt;
 
-**Blaise Pascal** a écrit *Les Pensées* (ou *Pensées* en français) vers **1654-1662**, bien que l&#39;œuvre ait été publiée posthume en **1662** (et non en 1670). 
+Voici la prononciation de la phrase « **Pensées sans ordre concernant l&#39;amour de Dieu** » en français standard, écrite en **alphabet phonétique international (IPA)** :
 
-Voici les détails clés :
-- **Date de composition** : Pascal a commencé à écrire *Les Pensées* en **1654**, lorsqu&#39;il était en convalescence après une maladie. Il travailla sur ce projet jusqu&#39;à sa mort en **1662**.
-- **Publication** : L&#39;œuvre fut publiée pour la première fois en **1662**, après la mort de Pascal, grâce à l&#39;effort de son frère Gilbert.
-- **Contenu** : *Les Pensées* sont une réflexion sur la foi, la morale, la nature humaine, la religion chrétienne et la philosophie. Elles sont rédigées sous forme de fragments, souvent aphoristiques, et révèlent la pensée profonde et complexe de Pascal.
+**/pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/**  
 
-L&#39;année **1670** n&#39;est pas associée à la création de *Les Pensées* ; elle correspond à une période postérieure à la publication de l&#39;œuvre. Si vous avez un doute sur une autre œuvre ou une date spécifique, n&#39;hésitez pas à préciser !
+### Décomposition :
+- **Pensées** : /pɛ̃.sɛ/  
+  - *Pensée* (singulier) : /pɛ̃.sɛ/ (avec une voyelle nasale *ɛ̃* et une voyelle ouverte *ɛ*).  
+- **sans ordre** : /sɑ̃.ɔʁdʁe/  
+  - *sans* : /sɑ̃/ (voyelle nasale *ɑ̃*).  
+  - *ordre* : /ɔʁdʁe/ (voyelle ouverte *ɔ*, consonne *ʁ* uvulaire, et voyelle fermée *e*).  
+- **concernant** : /kɔ̃.sɛʁ.ˈnɑ̃/  
+  - *concernant* : /kɔ̃.sɛʁ.ˈnɑ̃/ (avec stress sur la syllabe *sɛʁ*).  
+- **l&#39;amour** : /lɑ̃.mur/  
+  - *l&#39;* : /lə/ (silence suivant la voyelle), *amour* : /lɑ̃.mur/ (voyelle nasale *ɑ̃* et voyelle fermée *u*).  
+- **de Dieu** : /də.dju/  
+  - *de* : /də/ (consonne *d* et voyelle ouverte *ə*), *Dieu* : /dju/ (consonne *d* et voyelle fermée *u*).  
+
+### Notes :
+- Les voyelles nasales (comme *ɑ̃*, *ɛ̃*) sont marquées par des signes diacritiques (̃).  
+- La consonne *ʁ* (uvulaire) est utilisée pour représenter le &quot;r&quot; français.  
+- Le stress est indiqué par le signe diacritique (ˈ) sur la syllabe *sɛʁ* de *concernant*.  
+
+Cette transcription reflète la prononciation standard du français en France.
 ── user ────────────────────────────────────────────────────────────────────────
-Il est français ?
-── assistant [input=329+30 output=353] ─────────────────────────────────────────
+Ajoute les frontières de groupes rythmiques, avec des barres verticales.
+── assistant [input=584+51 output=1593] ────────────────────────────────────────
 &lt;thinking&gt;
-Okay, the user asked &quot;Il est français ?&quot; which translates to &quot;Is he French?&quot; in English. They&#39;re probably referring to Blaise Pascal, since the previous conversation was about &quot;Les Pensées&quot; and its author.
+Okay, the user wants the rhythmic group boundaries added to the IPA transcription of the French sentence. Let me recall how rhythmic groups work in French. In French, syllables are grouped into rhythmic units, which are typically stressed syllables and the following unstressed ones. Each group is separated by a vertical bar.
 
-I need to confirm if Blaise Pascal was French. Yes, he was a French philosopher, mathematician, and writer. Born in 1623 in Clermont-Ferrand, France. His contributions to mathematics, like Pascal&#39;s theorem, and his work in probability are well-known. Also, his religious writings, including &quot;Pensées,&quot; are significant in French literature and philosophy.
+First, I need to break down the original IPA transcription into syllables. The original phrase was: /pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/. Let me split this into individual syllables. 
 
-Wait, the user might be confused if there&#39;s another person with the same name. But in this context, it&#39;s definitely Blaise Pascal. So the answer is straightforward. Just need to state that he was French, mention his birthplace, and perhaps his notable works to reinforce the answer. Also, maybe add a bit about his significance in French culture to make it more comprehensive.
+Starting with &quot;Pensées&quot;: /pɛ̃.sɛ/ → &quot;pɛ̃&quot; and &quot;sɛ&quot;. Next, &quot;sans ordre&quot;: /sɑ̃.ɔʁdʁe/ → &quot;sɑ̃&quot;, &quot;ɔʁ&quot;, &quot;dʁe&quot;. Then &quot;concernant&quot;: /kɔ̃.sɛʁ.ˈnɑ̃/ → &quot;kɔ̃&quot;, &quot;sɛʁ&quot;, &quot;ˈnɑ̃&quot;. &quot;l&#39;amour&quot;: /lɑ̃.mur/ → &quot;lɑ̃&quot;, &quot;mur&quot;. Finally, &quot;de Dieu&quot;: /də.dju/ → &quot;də&quot;, &quot;dju&quot;.
+
+Now, I need to group these syllables into rhythmic groups. The stressed syllables are usually the ones with the primary stress, which in French are often the last syllable of a word. Let me check each word:
+
+- &quot;Pensées&quot; (pɛ̃.sɛ): The stress is on the first syllable &quot;pɛ̃&quot; because in French, words ending in -ées often have stress on the first syllable. So the group would be &quot;pɛ̃&quot; followed by &quot;sɛ&quot;.
+- &quot;sans ordre&quot; (sɑ̃.ɔʁdʁe): &quot;sɑ̃&quot; is unstressed, &quot;ɔʁ&quot; is the stressed syllable (since &quot;ordre&quot; has the stress on the second syllable), and &quot;dʁe&quot; is unstressed. So the group would be &quot;sɑ̃.ɔʁ&quot; and &quot;dʁe&quot;.
+- &quot;concernant&quot; (kɔ̃.sɛʁ.ˈnɑ̃): The stress is on &quot;sɛʁ&quot; (the third syllable), so the group would be &quot;kɔ̃.sɛʁ&quot; and &quot;ˈnɑ̃&quot;.
+- &quot;l&#39;amour&quot; (lɑ̃.mur): The stress is on &quot;mur&quot;, so the group is &quot;lɑ̃&quot; and &quot;mur&quot;.
+- &quot;de Dieu&quot; (də.dju): &quot;də&quot; is unstressed, &quot;dju&quot; is stressed. So the group is &quot;də&quot; and &quot;dju&quot;.
+
+Putting it all together with vertical bars between groups. Let me make sure each group is correctly separated. Also, need to check if the stress is correctly placed. For example, in &quot;ordre&quot;, the stress is on &quot;ɔʁ&quot;, so the group would be &quot;sɑ̃.ɔʁ&quot; and &quot;dʁe&quot;. Similarly, &quot;concernant&quot; has stress on &quot;sɛʁ&quot;, so &quot;kɔ̃.sɛʁ&quot; and &quot;ˈnɑ̃&quot;. 
+
+Wait, in &quot;concernant&quot;, the stress is on the third syllable &quot;sɛʁ&quot;, so the first group is &quot;kɔ̃.sɛʁ&quot; and the second is &quot;ˈnɑ̃&quot;. For &quot;l&#39;amour&quot;, the stress is on &quot;mur&quot;, so &quot;lɑ̃&quot; is the first group and &quot;mur&quot; is the second. &quot;de Dieu&quot; is &quot;də&quot; and &quot;dju&quot;. 
+
+So the final transcription with vertical bars would be:
+
+/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/
+
+Wait, but the user might expect the groups to be separated by vertical bars between the groups, not within the same word. Let me check again. Each rhythmic group is a cluster of syllables, so between each group, there&#39;s a bar. So the structure would be:
+
+[pɛ̃|sɛ] [sɑ̃|ɔʁdʁe] [kɔ̃|sɛʁˈnɑ̃] [lɑ̃|mur] [də|dju]
+
+But the user wants the vertical bars added to the existing IPA transcription. The original was: /pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/
+
+So inserting the bars between the groups. Let me make sure each group is separated properly. For example, &quot;Pensées&quot; is two syllables, so one group. &quot;sans ordre&quot; is three syllables, so two groups. &quot;concernant&quot; is three syllables, two groups. &quot;l&#39;amour&quot; is two syllables, two groups. &quot;de Die&#39; is two syllables, two groups. So the final answer would have vertical bars between these groups. 
+
+I think that&#39;s it. Let me present the final answer with the vertical bars separating the rhythmic groups.
 
 &lt;/thinking&gt;
 
-Oui, **Blaise Pascal** est bel et bien **français**. Il est né le **19 juin 1623** à **Clermont-Ferrand** (aujourd&#39;hui en Auvergne, en France), et est considéré comme l&#39;une des figures majeures de la pensée française. Ses contributions à la philosophie, aux mathématiques (comme la **géométrie projective** et le **théorème de Pascal**), à la physique et à la littérature (notamment *Les Pensées*) en font un personnage emblématique de la culture et de l&#39;intellectualisme français.</code></pre>
+Voici la transcription avec les **frontières de groupes rythmiques** indiquées par des **barres verticales** (|) :
+
+**/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/**  
+
+### Explication des groupes rythmiques :
+1. **/pɛ̃|sɛ/** :  
+   - *Pensées* → &quot;pɛ̃&quot; (groupe 1) et &quot;sɛ&quot; (groupe 2).  
+2. **/sɑ̃|ɔʁdʁe/** :  
+   - *sans ordre* → &quot;sɑ̃&quot; (groupe 1) et &quot;ɔʁdʁe&quot; (groupe 2).  
+3. **/kɔ̃|sɛʁˈnɑ̃/** :  
+   - *concernant* → &quot;kɔ̃&quot; (groupe 1) et &quot;sɛʁˈnɑ̃&quot; (groupe 2, avec stress sur *sɛʁ*).  
+4. **/lɑ̃|mur/** :  
+   - *l&#39;amour* → &quot;lɑ̃&quot; (groupe 1) et &quot;mur&quot; (groupe 2).  
+5. **/də|dju/** :  
+   - *de Dieu* → &quot;də&quot; (groupe 1) et &quot;dju&quot; (groupe 2, avec stress sur *dju*).  
+
+### Notes :
+- Les groupes rythmiques correspondent aux **unités prosodiques** en français, souvent alignées sur les **stresses** ou les **pauses**.  
+- Les barres verticales séparent les groupes, indiquant une **transition prosodique** entre les syllabes.  
+
+Cette transcription reflète la **rhythmique naturelle** du français standard.</code></pre>
 <p>Chaque échange s’appelle un <strong>tour</strong> (<em>turn</em>) :
 la consigne système, puis en alternance un tour de l’utilisateur et un
 tour de l’assistant. À côté de chaque tour de l’assistant figure le
@@ -2968,13 +3119,13 @@ là qu’il faut regarder quand on veut savoir ce qui a réellement été
 échangé.</p>
 <pre class="r"><code>conv$last_turn()@json</code></pre>
 <pre><code>$id
-[1] &quot;chatcmpl-726&quot;
+[1] &quot;chatcmpl-670&quot;
 
 $object
 [1] &quot;chat.completion.chunk&quot;
 
 $created
-[1] 1795990316
+[1] 1796026699
 
 $model
 [1] &quot;qwen3:8b&quot;
@@ -2992,10 +3143,10 @@ $choices[[1]]$delta$role
 [1] &quot;assistant&quot;
 
 $choices[[1]]$delta$content
-[1] &quot;Oui, **Blaise Pascal** est bel et bien **français**. Il est né le **19 juin 1623** à **Clermont-Ferrand** (aujourd&#39;hui en Auvergne, en France), et est considéré comme l&#39;une des figures majeures de la pensée française. Ses contributions à la philosophie, aux mathématiques (comme la **géométrie projective** et le **théorème de Pascal**), à la physique et à la littérature (notamment *Les Pensées*) en font un personnage emblématique de la culture et de l&#39;intellectualisme français.&quot;
+[1] &quot;Voici la transcription avec les **frontières de groupes rythmiques** indiquées par des **barres verticales** (|) :\n\n**/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/**  \n\n### Explication des groupes rythmiques :\n1. **/pɛ̃|sɛ/** :  \n   - *Pensées* → \&quot;pɛ̃\&quot; (groupe 1) et \&quot;sɛ\&quot; (groupe 2).  \n2. **/sɑ̃|ɔʁdʁe/** :  \n   - *sans ordre* → \&quot;sɑ̃\&quot; (groupe 1) et \&quot;ɔʁdʁe\&quot; (groupe 2).  \n3. **/kɔ̃|sɛʁˈnɑ̃/** :  \n   - *concernant* → \&quot;kɔ̃\&quot; (groupe 1) et \&quot;sɛʁˈnɑ̃\&quot; (groupe 2, avec stress sur *sɛʁ*).  \n4. **/lɑ̃|mur/** :  \n   - *l&#39;amour* → \&quot;lɑ̃\&quot; (groupe 1) et \&quot;mur\&quot; (groupe 2).  \n5. **/də|dju/** :  \n   - *de Dieu* → \&quot;də\&quot; (groupe 1) et \&quot;dju\&quot; (groupe 2, avec stress sur *dju*).  \n\n### Notes :\n- Les groupes rythmiques correspondent aux **unités prosodiques** en français, souvent alignées sur les **stresses** ou les **pauses**.  \n- Les barres verticales séparent les groupes, indiquant une **transition prosodique** entre les syllabes.  \n\nCette transcription reflète la **rhythmique naturelle** du français standard.&quot;
 
 $choices[[1]]$delta$reasoning
-[1] &quot;Okay, the user asked \&quot;Il est français ?\&quot; which translates to \&quot;Is he French?\&quot; in English. They&#39;re probably referring to Blaise Pascal, since the previous conversation was about \&quot;Les Pensées\&quot; and its author.\n\nI need to confirm if Blaise Pascal was French. Yes, he was a French philosopher, mathematician, and writer. Born in 1623 in Clermont-Ferrand, France. His contributions to mathematics, like Pascal&#39;s theorem, and his work in probability are well-known. Also, his religious writings, including \&quot;Pensées,\&quot; are significant in French literature and philosophy.\n\nWait, the user might be confused if there&#39;s another person with the same name. But in this context, it&#39;s definitely Blaise Pascal. So the answer is straightforward. Just need to state that he was French, mention his birthplace, and perhaps his notable works to reinforce the answer. Also, maybe add a bit about his significance in French culture to make it more comprehensive.\n&quot;
+[1] &quot;Okay, the user wants the rhythmic group boundaries added to the IPA transcription of the French sentence. Let me recall how rhythmic groups work in French. In French, syllables are grouped into rhythmic units, which are typically stressed syllables and the following unstressed ones. Each group is separated by a vertical bar.\n\nFirst, I need to break down the original IPA transcription into syllables. The original phrase was: /pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/. Let me split this into individual syllables. \n\nStarting with \&quot;Pensées\&quot;: /pɛ̃.sɛ/ → \&quot;pɛ̃\&quot; and \&quot;sɛ\&quot;. Next, \&quot;sans ordre\&quot;: /sɑ̃.ɔʁdʁe/ → \&quot;sɑ̃\&quot;, \&quot;ɔʁ\&quot;, \&quot;dʁe\&quot;. Then \&quot;concernant\&quot;: /kɔ̃.sɛʁ.ˈnɑ̃/ → \&quot;kɔ̃\&quot;, \&quot;sɛʁ\&quot;, \&quot;ˈnɑ̃\&quot;. \&quot;l&#39;amour\&quot;: /lɑ̃.mur/ → \&quot;lɑ̃\&quot;, \&quot;mur\&quot;. Finally, \&quot;de Dieu\&quot;: /də.dju/ → \&quot;də\&quot;, \&quot;dju\&quot;.\n\nNow, I need to group these syllables into rhythmic groups. The stressed syllables are usually the ones with the primary stress, which in French are often the last syllable of a word. Let me check each word:\n\n- \&quot;Pensées\&quot; (pɛ̃.sɛ): The stress is on the first syllable \&quot;pɛ̃\&quot; because in French, words ending in -ées often have stress on the first syllable. So the group would be \&quot;pɛ̃\&quot; followed by \&quot;sɛ\&quot;.\n- \&quot;sans ordre\&quot; (sɑ̃.ɔʁdʁe): \&quot;sɑ̃\&quot; is unstressed, \&quot;ɔʁ\&quot; is the stressed syllable (since \&quot;ordre\&quot; has the stress on the second syllable), and \&quot;dʁe\&quot; is unstressed. So the group would be \&quot;sɑ̃.ɔʁ\&quot; and \&quot;dʁe\&quot;.\n- \&quot;concernant\&quot; (kɔ̃.sɛʁ.ˈnɑ̃): The stress is on \&quot;sɛʁ\&quot; (the third syllable), so the group would be \&quot;kɔ̃.sɛʁ\&quot; and \&quot;ˈnɑ̃\&quot;.\n- \&quot;l&#39;amour\&quot; (lɑ̃.mur): The stress is on \&quot;mur\&quot;, so the group is \&quot;lɑ̃\&quot; and \&quot;mur\&quot;.\n- \&quot;de Dieu\&quot; (də.dju): \&quot;də\&quot; is unstressed, \&quot;dju\&quot; is stressed. So the group is \&quot;də\&quot; and \&quot;dju\&quot;.\n\nPutting it all together with vertical bars between groups. Let me make sure each group is correctly separated. Also, need to check if the stress is correctly placed. For example, in \&quot;ordre\&quot;, the stress is on \&quot;ɔʁ\&quot;, so the group would be \&quot;sɑ̃.ɔʁ\&quot; and \&quot;dʁe\&quot;. Similarly, \&quot;concernant\&quot; has stress on \&quot;sɛʁ\&quot;, so \&quot;kɔ̃.sɛʁ\&quot; and \&quot;ˈnɑ̃\&quot;. \n\nWait, in \&quot;concernant\&quot;, the stress is on the third syllable \&quot;sɛʁ\&quot;, so the first group is \&quot;kɔ̃.sɛʁ\&quot; and the second is \&quot;ˈnɑ̃\&quot;. For \&quot;l&#39;amour\&quot;, the stress is on \&quot;mur\&quot;, so \&quot;lɑ̃\&quot; is the first group and \&quot;mur\&quot; is the second. \&quot;de Dieu\&quot; is \&quot;də\&quot; and \&quot;dju\&quot;. \n\nSo the final transcription with vertical bars would be:\n\n/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/\n\nWait, but the user might expect the groups to be separated by vertical bars between the groups, not within the same word. Let me check again. Each rhythmic group is a cluster of syllables, so between each group, there&#39;s a bar. So the structure would be:\n\n[pɛ̃|sɛ] [sɑ̃|ɔʁdʁe] [kɔ̃|sɛʁˈnɑ̃] [lɑ̃|mur] [də|dju]\n\nBut the user wants the vertical bars added to the existing IPA transcription. The original was: /pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/\n\nSo inserting the bars between the groups. Let me make sure each group is separated properly. For example, \&quot;Pensées\&quot; is two syllables, so one group. \&quot;sans ordre\&quot; is three syllables, so two groups. \&quot;concernant\&quot; is three syllables, two groups. \&quot;l&#39;amour\&quot; is two syllables, two groups. \&quot;de Die&#39; is two syllables, two groups. So the final answer would have vertical bars between these groups. \n\nI think that&#39;s it. Let me present the final answer with the vertical bars separating the rhythmic groups.\n&quot;
 
 
 $choices[[1]]$finish_reason
@@ -3005,53 +3156,53 @@ $choices[[1]]$finish_reason
 
 $usage
 $usage$prompt_tokens
-[1] 359
+[1] 635
 
 $usage$prompt_tokens_details
 $usage$prompt_tokens_details$cached_tokens
-[1] 30
+[1] 51
 
 
 $usage$completion_tokens
-[1] 353
+[1] 1593
 
 $usage$total_tokens
-[1] 712
+[1] 2228
 
 
 $timings
 $timings$prompt_n
-[1] 359
+[1] 635
 
 $timings$prompt_ms
-[1] 220
+[1] 301
 
 $timings$prompt_per_token_ms
-[1] 0.6128134
+[1] 0.4740157
 
 $timings$prompt_per_second
-[1] 1631.818
+[1] 2109.635
 
 $timings$predicted_n
-[1] 353
+[1] 1593
 
 $timings$predicted_ms
-[1] 4561
+[1] 19386
 
 $timings$predicted_per_token_ms
-[1] 12.92068
+[1] 12.16949
 
 $timings$predicted_per_second
-[1] 77.39531</code></pre>
+[1] 82.1727</code></pre>
 <p>Enfin, <code>$set_turns(list())</code> remplace les tours de la
 conversation par une liste vide. La consigne système et les réglages
-sont conservés, mais le modèle n’a plus aucune trace des deux questions
+sont conservés, mais le modèle n’a plus aucune trace des deux demandes
 précédentes. Nous nous en servirons chaque fois que nous voudrons poser
 une question indépendante des autres.</p>
 <pre class="r"><code>conv$set_turns(list())</code></pre>
 <p><strong>À vous.</strong> Créez une nouvelle conversation avec une
-consigne système de votre choix et posez la même question. Qu’est-ce qui
-change ?</p>
+consigne système de votre choix et demandez la même transcription.
+Qu’est-ce qui change ?</p>
 </div>
 <div id="température-et-graine" class="section level2">
 <h2>3. Température et graine</h2>
@@ -3154,9 +3305,9 @@ tour@contents</code></pre>
  @ text: chr &quot;non&quot;</code></pre>
 <pre class="r"><code>tour@tokens</code></pre>
 <pre><code>       input       output cached_input 
-           6         1025           42 </code></pre>
+          45         1025            3 </code></pre>
 <pre class="r"><code>tour@duration</code></pre>
-<pre><code>[1] 13.19</code></pre>
+<pre><code>[1] 12.427</code></pre>
 <p>La trace est un long texte. La fonction <code>cat()</code> l’affiche
 avec ses sauts de ligne, ce qui la rend plus facile à lire.</p>
 <pre class="r"><code>cat(tour@contents[[1]]@thinking)</code></pre>
@@ -3192,7 +3343,7 @@ conv_nr$chat(&quot;Marie était en train de traverser la rue quand un bus l&#39;
 <pre><code>       input       output cached_input 
           12            2           42 </code></pre>
 <pre class="r"><code>conv_nr$last_turn()@duration</code></pre>
-<pre><code>[1] 0.234</code></pre>
+<pre><code>[1] 0.331</code></pre>
 <p>Questions pour la discussion :</p>
 <ul>
 <li>La réponse est-elle la même dans les deux cas ? Et la vôtre ?</li>
@@ -3249,7 +3400,7 @@ $an_mort
 [1] 1662
 
 $ou
-[1] &quot;Clairmont (Clermont-Ferrand, Auvergne) et Paris&quot;</code></pre>
+[1] &quot;France&quot;</code></pre>
 <p>Le résultat n’est plus un texte mais une liste R, avec un élément par
 champ, chacun du type demandé : les années sont des nombres, avec
 lesquels on peut calculer directement. Une liste de ce genre se
@@ -3257,7 +3408,7 @@ transforme en tableau d’une ligne avec <code>as_tibble()</code>.</p>
 <pre class="r"><code>as_tibble(res)</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["an_ne"],"name":[2],"type":["int"],"align":["right"]},{"label":["an_mort"],"name":[3],"type":["int"],"align":["right"]},{"label":["ou"],"name":[4],"type":["chr"],"align":["left"]}],"data":[{"1":"Blaise Pascal","2":"1623","3":"1662","4":"Clairmont (Clermont-Ferrand, Auvergne) et Paris"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["an_ne"],"name":[2],"type":["int"],"align":["right"]},{"label":["an_mort"],"name":[3],"type":["int"],"align":["right"]},{"label":["ou"],"name":[4],"type":["chr"],"align":["left"]}],"data":[{"1":"Blaise Pascal","2":"1623","3":"1662","4":"France"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>La contrainte porte sur la forme, pas sur le fond. Le modèle ne peut
@@ -3338,7 +3489,7 @@ res &lt;- bind_rows(res)</code></pre>
 <pre class="r"><code>arrange(res, annee_naissance)</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Robert Frost","2":"1874"},{"1":"Charles Spencer Chaplin","2":"1889"},{"1":"Louis Armstrong","2":"1896"},{"1":"Frederik Austere Gustaire","2":"1899"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Robert Frost","2":"1874"},{"1":"Charles Spencer Chaplin","2":"1889"},{"1":"Lewie Armstrong","2":"1890"},{"1":"Frederick Austery Aistaire","2":"1899"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>Comparez avec ce que vous savez de ces quatre personnes. Les années
@@ -3411,9 +3562,9 @@ questions &lt;- list(
 )
 
 parallel_chat_text(conv, questions, max_active = 1)</code></pre>
-<pre><code>[1] &quot;**Les Pensées** a été écrite par **Blaise Pascal**, un philosophe, mathématicien et écrivain français du XVIIe siècle. Ce recueil de réflexions, publié posthume en 1662, contient des méditations sur la religion, la philosophie, l&#39;humain, la nature et la société. Il est considéré comme l&#39;une des œuvres les plus importantes de Pascal, marquant une synthèse de ses réflexions sur la foi, la misère humaine et la recherche de sens. Le texte est célèbre pour son style profondément spirituel et sa réflexion sur la dualité entre la raison et la foi.&quot;
-[2] &quot;**Les Misérables** a été écrit par **Victor Hugo**, un écrivain français du XIXe siècle. Publié pour la première fois en **1862**, ce roman est l&#39;un des chefs-d&#39;œuvre de la littérature mondiale. Il raconte l&#39;histoire de Jean Valjean, un ex-convict qui cherche à redémarrer sa vie après avoir été libéré de la prison, tout en abordant des thèmes universels comme la justice, la rédemption et la pauvreté.&quot;                                                                                                                                               
-[3] &quot;**Candide** a été écrit par **Voltaire**, dont le vrai nom est **François-Marie Arouet** (1694–1778). Publié en 1759, ce roman satirique est l&#39;une des œuvres les plus célèbres de l&#39;auteur, qui y critique l&#39;optimisme philosophique et les absurdités du monde. Le personnage principal, **Candide**, est un jeune homme naïf dont les aventures illustrent les paradoxes de la vie.&quot;                                                                                                                                                                            </code></pre>
+<pre><code>[1] &quot;**\&quot;Les Pensées\&quot;** a été écrit par **Blaise Pascal** (1623–1662), un philosophe, mathématicien, physicien et écrivain français du XVIIe siècle. Ce recueil de réflexions, composé de fragments et de notes, a été publié posthume en 1664 (et réédité en 1665). Il exprime des idées profondes sur la foi, la religion, l&#39;humain, la nature, et la condition existentielle, souvent en dialogue avec la théologie chrétienne. \n\nPascal est notamment connu pour son œuvre **\&quot;Pensées\&quot;** (ou \&quot;Pensées et mémorial sur la religion et la religion naturelle\&quot;), qui reste un des textes les plus influents de la philosophie chrétienne et de la littérature française.&quot;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+[2] &quot;**Les Misérables** a été écrit par **Victor Hugo**, un écrivain français du XIXe siècle. Publié en plusieurs volumes entre 1845 et 1862, ce roman épique aborde des thèmes universels comme la justice sociale, la rédemption et la lutte contre l&#39;inégalité. Il est considéré comme l&#39;une des œuvres les plus importantes de la littérature mondiale.&quot;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+[3] &quot;**Candide** a été écrit par **Voltaire** (François-Marie Arouet, 1694–1778), un écrivain, philosophe et dramaturge français de la période de l&#39;Âge des Lumières. Publié en 1759, ce roman satirique est l&#39;une des œuvres les plus célèbres de Voltaire. \n\n**Contexte** :  \n- **Titre original** : *Candide, ou l&#39;Optimisme*  \n- **Genre** : Roman philosophique, satire, roman à clé  \n- **Thème principal** : La critique de l&#39;optimisme philosophique (notamment la doctrine de Leibniz) et l&#39;absurdité des malheurs humains.  \n- **Style** : Le roman est écrit dans un style ironique et allégorique, avec une structure narrative rapide et des personnages typiques de la littérature de voyage.\n\n**Notes importantes** :  \n- Voltaire a publié *Candide* sous son pseudonyme, **Voltaire**, qui devient célèbre pour ses œuvres critiques et ses combats pour la liberté de pensée.  \n- L&#39;œuvre est souvent associée à l&#39;histoire de **Candide**, un jeune homme naïf qui voyage à travers le monde, subissant une série de catastrophes pour finalement arriver à une conclusion sceptique sur l&#39;optimisme.\n\nSi vous souhaitez des informations supplémentaires (comme l&#39;analyse du texte, les personnages, ou l&#39;influence de l&#39;œuvre), n&#39;hésitez pas à me le dire !&quot;</code></pre>
 <p>Nous obtenons un vecteur de trois réponses, dans l’ordre des
 questions. La conversation <code>conv</code> elle-même n’a pas été
 modifiée : ce sont ses copies qui ont reçu les questions.</p>
@@ -3433,7 +3584,7 @@ colonne par champ : il n’y a plus ni boucle, ni
 )</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["auteur"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Blaise Pascal","2":"1657"},{"1":"Victor Hugo","2":"1862"},{"1":"Voltaire","2":"1759"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["auteur"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Blaise Pascal","2":"1664"},{"1":"Victor Hugo","2":"1862"},{"1":"Voltaire","2":"1759"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>Une question n’est pas forcément un texte seul. Pour reprendre les
@@ -3461,7 +3612,7 @@ res &lt;- parallel_chat_structured(
 mutate(res, image = images)</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
-{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]},{"label":["image"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"Lewel Armstrong","2":"1900","3":"armstrong.jpg"},{"1":"Frederick Gustav Dustaire","2":"1899","3":"astaire.jpg"},{"1":"Charles Spencer Chaplin","2":"1889","3":"chaplin.jpg"},{"1":"Robert Frost","2":"1874","3":"frost.jpg"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["nom"],"name":[1],"type":["chr"],"align":["left"]},{"label":["annee_naissance"],"name":[2],"type":["int"],"align":["right"]},{"label":["image"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"Lewel Armstrong","2":"1890","3":"armstrong.jpg"},{"1":"Frederic Quastaire","2":"1899","3":"astaire.jpg"},{"1":"Charles Spencer Chaplin","2":"1889","3":"chaplin.jpg"},{"1":"Robert Frost","2":"1874","3":"frost.jpg"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 <p>Le résultat est le même que celui de la boucle, à ceci près que nous
@@ -3508,7 +3659,7 @@ Claude, qui suffit largement pour des questions de ce genre.</p>
   model = &quot;claude-haiku-5-5&quot;
 )
 
-conv_claude$chat(&quot;Qui a écrit Les Pensées environ l&#39;année 1670 ?&quot;)</code></pre>
+conv_claude$chat(&quot;Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l&#39;amour de Dieu » en français standard.&quot;)</code></pre>
 <p>Les fonctions de la section précédente s’appliquent sans changement.
 Comme les questions partent vers un service distant, on peut retirer
 <code>max_active = 1</code> : par défaut, dix questions sont envoyées en
@@ -3581,7 +3732,7 @@ clé.</p>
   model = &quot;gpt-4.1-mini&quot;
 )
 
-conv_openai$chat(&quot;Qui a écrit Les Pensées environ l&#39;année 1670 ?&quot;)</code></pre>
+conv_openai$chat(&quot;Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l&#39;amour de Dieu » en français standard.&quot;)</code></pre>
 <p>Tout le reste est inchangé. Voici, pour finir, les trois questions et
 les quatre fiches de conscription de la section 7, envoyées telles
 quelles à ce nouveau modèle.</p>

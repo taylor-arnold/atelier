@@ -120,6 +120,15 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>Dans ce premier bloc, je vous présente le package <code>ellmer</code>, qui permet de dialoguer avec un modèle de langue depuis R. Nous l'utilisons avec des modèles qui tournent sur votre propre machine, grâce au logiciel Ollama. Rien de ce que vous écrivez ne quitte votre ordinateur, et rien n'est facturé.</p>
         <p>Nous partons de l'échange le plus simple : une question, une réponse. Et nous arrivons à ce qui nous servira toute la journée : poser la même question à des centaines d'items, et ranger les réponses dans un tableau.</p>
       </div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Avant de commencer, une question : pourquoi des modèles locaux ? Les modèles d'aujourd'hui sont des modèles à poids ouverts. Leurs paramètres sont publiés : chacun peut les télécharger, et les faire tourner sur sa machine ou sur le serveur de son laboratoire. Ils sont en général moins performants que les grands modèles commerciaux. Mais pour la recherche, ils ont cinq avantages.</p>
+        <p>Un : la protection des données. Les textes ne quittent pas la machine. Pensez aux copies d'étudiants, aux entretiens, aux données personnelles.</p>
+        <p>Deux : l'accès à long terme et la réplication. Un fournisseur commercial modifie ses modèles, puis les retire. Un fichier de poids ne change pas : on peut refaire l'expérience dans cinq ans, avec exactement le même modèle.</p>
+        <p>Trois : le contrôle de l'échantillonnage. Nous choisissons nous-mêmes comment le texte est tiré au sort. Les services commerciaux ne donnent souvent qu'une partie de ces réglages.</p>
+        <p>Quatre : le coût. Rien n'est facturé au token. On peut relancer une expérience autant de fois qu'il le faut.</p>
+        <p>Cinq : l'ajustement, <i>fine-tuning</i> en anglais. Avec les poids, on peut poursuivre l'entraînement sur ses propres données. Nous ne le ferons pas aujourd'hui.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>This is the unnumbered section « Pourquoi des modèles locaux et ouverts ? » at the top of the notebook. It adds about two minutes; the clocks below were not shifted.</p></div></div>
     </div>
   </section>
 
@@ -159,14 +168,19 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>Pour l'instant, la conversation ne contient que la consigne système.</p>
         <p>Pour envoyer un message, nous utilisons la méthode <code>chat</code>, précédée d'un dollar. Le dollar signifie que la fonction appartient à l'objet <code>conv</code> : elle agit sur cette conversation-là, et pas sur une autre. La première réponse est un peu lente : Ollama doit d'abord charger le modèle en mémoire.</p>
       </div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Qui a écrit Les Pensées environ l'année 1670 ?")</code></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Pour ce premier essai, nous ne demandons pas au modèle de retrouver un fait qu'il aurait mémorisé. Nous lui demandons de travailler sur un texte que nous lui donnons : transcrire en alphabet phonétique international un titre de Pascal, « Pensées sans ordre concernant l'amour de Dieu ».</p></div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre… »")</code><p>Reasoning is on here, so this takes a while (about 1,500 output tokens in your notes).</p></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Lisez la réponse chez vous. Avons-nous tous la même ? Et que dit le modèle à propos de la date ? Écrivez-le dans la discussion.</p>
-        <p class="en">In your rendered notes the model says the Pensées were published in 1662 and that 1670 is "une confusion". It is the model that is wrong: the first edition (Port-Royal) is 1670. Check what your live run says before reading the next line.</p>
+        <p class="fr">Lisez la transcription chez vous. Avons-nous tous la même ? Est-elle juste ? Écrivez dans la discussion une erreur que vous voyez.</p>
+        <p class="en">Your notes: <code>/pɛ̃.sɛ sɑ̃.ɔʁdʁe kɔ̃.sɛʁ.ˈnɑ̃ lɑ̃.mur də.dju/</code>. Expected, roughly: <code>/pɑ̃se sɑ̃z‿ɔʁdʁ kɔ̃sɛʁnɑ̃ lamuʁ də djø/</code>. Errors in your notes: wrong nasal in « Pensées », no liaison in « sans ordre », a final vowel on « ordre », a nasal vowel in « l'amour », <code>dju</code> for « Dieu », and a stress mark in the middle of « concernant ». The live answer will differ; check it before reading the next line.</p>
       </div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Chez moi, le modèle affirme que la date de 1670 est une erreur. Or c'est lui qui se trompe : la première édition des Pensées date bien de 1670. Retenez ce moment. Le modèle corrige, avec assurance, une question qui était juste.</p></div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Remarquez que nous n'avons pas enregistré la réponse. L'objet <code>conv</code> a été modifié par l'appel : il garde la mémoire de la conversation. Posons donc une question qui n'a de sens que grâce à la précédente.</p></div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Il est français ?")</code></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Chez moi, la transcription a la bonne forme, mais elle contient plusieurs erreurs : il manque la liaison dans « sans ordre », et « Dieu » est transcrit comme « diou ». Retenez ce moment. Le modèle répond avec assurance, et c'est à nous de vérifier.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Remarquez que nous n'avons pas enregistré la réponse. L'objet <code>conv</code> a été modifié par l'appel : il garde la mémoire de la conversation. Faisons donc une demande qui n'a de sens que grâce à la précédente. Nous ne répétons ni la phrase, ni la transcription. Un groupe rythmique est une suite de mots prononcée d'un seul tenant, qui se termine par une syllabe accentuée.</p></div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$chat("Ajoute les frontières de groupes rythmiques, avec des barres verticales.")</code></div></div>
+      <div class="cue ask"><span class="tag">Ask</span><div class="b">
+        <p class="fr">Où le modèle a-t-il placé les barres chez vous ? Et où les auriez-vous placées ?</p>
+        <p class="en">Your notes: <code>/pɛ̃|sɛ sɑ̃|ɔʁdʁe kɔ̃|sɛʁˈnɑ̃ lɑ̃|mur də|dju/</code>, a bar inside every word or word pair, which are not rhythmic groups. One reasonable answer: « Pensées sans ordre | concernant l'amour de Dieu ». What matters for the next line: the model reused the phrase and its own transcription without being given them again.</p>
+      </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b"><p>Cette mémoire n'est pas dans le modèle. Un modèle de langue ne se souvient de rien d'un appel à l'autre. C'est <code>ellmer</code> qui, à chaque nouveau message, renvoie toute la conversation depuis le début. Affichons l'objet pour le voir.</p></div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv</code><p>Point at the token counts beside each assistant turn.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
@@ -175,19 +189,19 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>La méthode <code>last_turn</code> renvoie le dernier tour. Son champ <code>json</code> contient la réponse brute d'Ollama, avant la mise en forme. C'est là qu'il faut regarder quand on veut savoir ce qui a réellement été échangé.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$last_turn()@json</code><p>Long output. Show the top only and move on.</p></div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Enfin, <code>set_turns</code>, avec une liste vide, efface les tours. La consigne système et les réglages sont conservés, mais le modèle n'a plus aucune trace de nos deux questions. Nous nous en servirons chaque fois que nous voudrons poser une question indépendante des autres.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Enfin, <code>set_turns</code>, avec une liste vide, efface les tours. La consigne système et les réglages sont conservés, mais le modèle n'a plus aucune trace de nos deux demandes. Nous nous en servirons chaque fois que nous voudrons poser une question indépendante des autres.</p></div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv$set_turns(list())</code></div></div>
       <div class="cue turn"><span class="tag">Their turn · 3 min</span><div class="b">
-        <p class="fr">À vous maintenant. Vous avez trois minutes. Créez une nouvelle conversation, avec une consigne système de votre choix : un pirate, un poète, un professeur très sévère. Posez la même question, et collez la réponse dans la discussion.</p>
+        <p class="fr">À vous maintenant. Vous avez trois minutes. Créez une nouvelle conversation, avec une consigne système de votre choix : un pirate, un poète, un professeur très sévère. Demandez la même transcription, et collez la réponse dans la discussion.</p>
         <p class="en">Stay silent for the full three minutes. Then read two or three answers aloud from the chat. Have your own ready:</p>
 <pre><code>conv2 &lt;- chat_openai_compatible(
   base_url = adresse,
   system_prompt = "Vous répondez toujours en alexandrins.",
   model = "qwen3:8b"
 )
-conv2$chat("Qui a écrit Les Pensées environ l'année 1670 ?")</code></pre>
+conv2$chat("Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l'amour de Dieu » en français standard.")</code></pre>
       </div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Merci. Je lis quelques réponses. On voit que la consigne système change le ton, parfois la longueur, mais pas forcément les faits.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Merci. Je lis quelques réponses. On voit que la consigne système change le ton, parfois la longueur, mais elle ne rend pas la transcription plus juste.</p></div></div>
     </div>
   </section>
 
@@ -257,7 +271,7 @@ conv2$chat("Qui a écrit Les Pensées environ l'année 1670 ?")</code></pre>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>conv_nr &lt;- chat_openai_compatible(</code></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Quelle réponse avez-vous avec raisonnement, et sans ? Et combien de tokens produits dans chaque cas ?</p>
-        <p class="en">Your notes: with reasoning "non", 1,025 output tokens, 11.9 s. Without: "oui", 2 tokens, 0.24 s.</p>
+        <p class="en">Your notes: with reasoning "non", 1,025 output tokens, 12.4 s. Without: "oui", 2 tokens, 0.33 s.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Chez moi : « non » avec raisonnement, « oui » sans. Mille tokens contre deux. Douze secondes contre un quart de seconde. Pour quatre cents questions, cela fait une heure vingt contre moins de deux minutes.</p>
@@ -280,7 +294,7 @@ conv2$chat("Qui a écrit Les Pensées environ l'année 1670 ?")</code></pre>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>as_tibble(res)</code></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Regardez le champ <code>ou</code>. La phrase donne deux noms pour le lieu de naissance. Lequel le modèle a-t-il retenu chez vous : Clairmont, Clermont-Ferrand, ou les deux ?</p>
-        <p class="en">Your notes: "Clairmont (devenu Clermont-Ferrand, Auvergne)".</p>
+        <p class="en">Your notes: "France", so neither of the two names. This conversation has no fixed seed, so the answer changes from run to run.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b"><p>La contrainte porte sur la forme, pas sur le fond. Le modèle ne peut pas répondre par une phrase, ni mettre un mot là où l'on attend un nombre. Mais rien ne garantit que les valeurs soient justes.</p></div></div>
       <div class="cue turn"><span class="tag">Their turn · 3 min</span><div class="b">

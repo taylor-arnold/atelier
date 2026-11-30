@@ -173,7 +173,7 @@ résultat attendu.
 - Poser une série de questions en un seul appel, et remplacer le modèle
   local par un modèle commercial (Claude) sans changer le reste du code.
 
-### Bloc 2 : Dialoguer avec un modèle depuis R (utiliser un modèle débridé, explorer le mode délibératif)
+### Bloc 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)
 
 [Notes du bloc 2 : code et résultats](notes/bloc2_dialogue.html)
 

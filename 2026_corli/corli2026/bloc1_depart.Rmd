@@ -28,6 +28,36 @@ ranger les réponses dans un tableau. À la fin de ce bloc, vous saurez :
 - poser une série de questions en un seul appel ;
 - remplacer le modèle local par un modèle commercial.
 
+## Pourquoi des modèles locaux et ouverts ?
+
+Les modèles de cette formation sont des modèles à **poids ouverts**
+(*open-weight*) : leurs paramètres sont publiés, et chacun peut les
+télécharger pour les faire tourner sur sa propre machine ou sur le
+serveur de son laboratoire. Ils sont en général moins performants que les
+grands modèles commerciaux. Plusieurs raisons peuvent pourtant conduire à
+les préférer pour la recherche :
+
+- **La protection des données.** Les textes ne quittent pas la machine.
+  C'est souvent une condition pour travailler sur des copies d'étudiants,
+  des entretiens, des données personnelles ou un corpus dont la licence
+  interdit la diffusion.
+- **L'accès à long terme et la réplication.** Un fournisseur commercial
+  modifie ses modèles et finit par les retirer. Un fichier de poids que
+  l'on a téléchargé ne change pas : on peut refaire l'expérience dans cinq
+  ans avec exactement le même modèle, et d'autres peuvent la refaire
+  aussi.
+- **Le contrôle de l'échantillonnage.** Nous choisissons nous-mêmes la
+  façon dont le texte est tiré au sort (température, graine et autres
+  réglages, voir la section 3), et nous pouvons lire les probabilités que
+  le modèle attribue à chaque token. Les services commerciaux n'exposent
+  souvent qu'une partie de ces réglages.
+- **Le coût.** Rien n'est facturé au token. Le coût est celui du matériel
+  et du temps de calcul, ce qui permet de relancer une expérience autant
+  de fois qu'il le faut.
+- **L'ajustement (*fine-tuning*).** Quand on dispose des poids, on peut
+  poursuivre l'entraînement du modèle sur ses propres données pour le
+  spécialiser dans une tâche. Nous ne le ferons pas aujourd'hui.
+
 ## 1. Mise en route
 
 Nous commençons par charger les packages. Le package `tidyverse` regroupe
@@ -128,17 +158,24 @@ message, attend la réponse du modèle et la renvoie sous la forme d'une
 chaîne de caractères. La première question est toujours un peu plus
 lente : Ollama doit d'abord charger le modèle en mémoire.
 
+Pour ce premier essai, nous ne demandons pas au modèle de retrouver un
+fait qu'il aurait mémorisé, mais de travailler sur un texte que nous lui
+donnons : transcrire en alphabet phonétique international le titre sous
+lequel Pascal rangeait une partie de ses *Pensées*.
+
 ```{r}
-conv$chat("Qui a écrit Les Pensées environ l'année 1670 ?")
+conv$chat("Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l'amour de Dieu » en français standard.")
 ```
 
 Notez que nous n'avons pas eu besoin d'enregistrer la réponse : l'objet
 `conv` a été modifié par l'appel. Il garde la mémoire de la conversation,
-si bien que la question suivante, qui n'a de sens que grâce à la
-précédente, reçoit bien une réponse.
+si bien que la demande suivante, qui n'a de sens que grâce à la
+précédente, reçoit bien une réponse : nous ne répétons ni la phrase ni
+la transcription. Un groupe rythmique est une suite de mots prononcée
+d'un seul tenant, qui se termine par une syllabe accentuée.
 
 ```{r}
-conv$chat("Il est français ?")
+conv$chat("Ajoute les frontières de groupes rythmiques, avec des barres verticales.")
 ```
 
 Cette mémoire n'est pas dans le modèle. Un modèle de langue ne se souvient
@@ -170,7 +207,7 @@ conv$last_turn()@json
 
 Enfin, `$set_turns(list())` remplace les tours de la conversation par
 une liste vide. La consigne système et les réglages sont conservés, mais
-le modèle n'a plus aucune trace des deux questions précédentes. Nous nous
+le modèle n'a plus aucune trace des deux demandes précédentes. Nous nous
 en servirons chaque fois que nous voudrons poser une question
 indépendante des autres.
 
@@ -179,7 +216,7 @@ conv$set_turns(list())
 ```
 
 **À vous.** Créez une nouvelle conversation avec une consigne système de
-votre choix et posez la même question. Qu'est-ce qui change ?
+votre choix et demandez la même transcription. Qu'est-ce qui change ?
 
 ```{r}
 
@@ -597,7 +634,7 @@ conv_claude <- chat_anthropic(
   model = "claude-haiku-5-5"
 )
 
-conv_claude$chat("Qui a écrit Les Pensées environ l'année 1670 ?")
+conv_claude$chat("Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l'amour de Dieu » en français standard.")
 ```
 
 Les fonctions de la section précédente s'appliquent sans changement.
@@ -692,7 +729,7 @@ conv_openai <- chat_openai_compatible(
   model = "gpt-4.1-mini"
 )
 
-conv_openai$chat("Qui a écrit Les Pensées environ l'année 1670 ?")
+conv_openai$chat("Écris la prononciation, en alphabet phonétique international, de la phrase « Pensées sans ordre concernant l'amour de Dieu » en français standard.")
 ```
 
 Tout le reste est inchangé. Voici, pour finir, les trois questions et les
