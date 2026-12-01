@@ -124,11 +124,13 @@ Dans `ellmer`, tout passe par un objet que nous appellerons une
 **conversation**. La fonction `chat_openai_compatible()` en crée une,
 auprès de n'importe quel serveur qui parle le format décrit plus haut.
 Elle ne pose encore aucune question : elle note seulement à quel modèle
-nous voulons parler, et avec quels réglages. Nous lui donnons ici trois
+nous voulons parler, et avec quels réglages. Nous lui donnons ici quatre
 arguments :
 
 - `base_url` : l'adresse du serveur, que nous venons de ranger dans
   l'objet `adresse` ;
+- `credentials` : la clé d'accès, sous la forme d'un mot quelconque,
+  comme pour `models_openai()` ci-dessus ;
 - `model` : le nom du modèle, tel qu'il apparaît dans le tableau
   ci-dessus ;
 - `system_prompt` : la **consigne système** (*system prompt*), un texte
@@ -140,6 +142,7 @@ arguments :
 ```{r}
 conv <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   system_prompt = "Vous êtes assistant de recherche.",
   model = "qwen3:8b"
 )
@@ -250,6 +253,7 @@ question <- "Propose un seul mot français qui rime avec « linguistique ». Ré
 for (g in 1:3) {
   conv_g <- chat_openai_compatible(
     base_url = adresse,
+    credentials = function() "ollama",
     model = "qwen3:8b",
     params = params(temperature = 1, seed = g, reasoning_effort = "none")
   )
@@ -303,6 +307,7 @@ lieu ?
 ```{r}
 conv_r <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = "qwen3:8b",
   params = params(temperature = 0, seed = 1)
 )
@@ -335,6 +340,7 @@ identique : même modèle, même température, même graine.
 ```{r}
 conv_nr <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = "qwen3:8b",
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
 )
@@ -426,6 +432,7 @@ modèle.
 ```{r}
 conv_img <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = "qwen3-vl:8b"
 )
 ```
@@ -722,7 +729,7 @@ models_openai(base_url = adresse_openai, credentials = function() cle_openai)
 Choisissez un nom dans la colonne `id` de ce tableau. Les noms changent
 souvent ; celui qui figure ci-dessous est un exemple à remplacer s'il
 n'apparaît plus dans la liste. La création de la conversation est celle
-de la section 2, avec un argument de plus pour la clé.
+de la section 2, avec cette fois la vraie clé.
 
 ```{r, eval=FALSE}
 conv_openai <- chat_openai_compatible(

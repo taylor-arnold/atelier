@@ -193,7 +193,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Qu'est-ce que cela permet à un modèle paresseux ?</p>
-        <p class="en">Looking for: grade by length. Section 11 tests this.</p>
+        <p class="en">Looking for: grade by length. Exercise 14.3 tests this.</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b">
         <p>The notebook's "À vous" (texts per task and per field) is skipped live. Verified: Tache_1 619, Tache_2 310, Tache_3 56. Largest fields: Information Communication 380, Informatique 113, Sciences de la vie 113. The mean level is highest in Médecine and Informatique.</p>
@@ -451,21 +451,14 @@ conv$chat_structured(
         <code>bind_rows(une |&gt; count(niveau) |&gt; mutate(source = "experts"), …</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Corsi et ses collègues observent que les modèles surnotent les copies faibles, et sous-notent les copies fortes. Pour le voir, nous calculons l'erreur moyenne, c'est-à-dire la prédiction moins le niveau des experts, pour chaque niveau attribué par les experts.</p>
-      </div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>principal |&gt; mutate(erreur = en_nombre(prediction) - en_nombre(niveau)) |&gt;</code>
+        <p>Corsi et ses collègues observent que les modèles surnotent les copies faibles, et sous-notent les copies fortes : ils resserrent leurs notes vers le milieu de l'échelle. Nous retrouvons ce résultat, sous une forme extrême. Le modèle ne resserre pas l'échelle : il l'ignore presque entièrement.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Les courbes descendent de gauche à droite. Qu'est-ce que cela signifie ?</p>
-        <p class="en">Weak texts are over-rated, strong texts under-rated.</p>
-      </div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les textes faibles sont surnotés, les textes forts sont sous-notés : nous retrouvons le résultat de l'article. Mais attention : une partie de cette pente est mécanique. Un texte A1 ne peut être que surnoté ; un texte C2, que sous-noté.</p>
-        <p>Pour distinguer cet effet d'une vraie compression, on compare la dispersion des notes. L'écart-type des niveaux des experts est de 1,1 ; celui des prédictions du modèle, de 0,36. Le modèle utilise une échelle trois fois plus étroite.</p>
+        <p class="fr">Faut-il en conclure que le modèle ne fait aucune différence entre un texte faible et un texte fort ? Que faudrait-il regarder pour le savoir ?</p>
+        <p class="en">Let two or three answers come in and leave it open: sections 11 and 12 answer it.</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b">
-        <p>The standard deviations are not in the notebook. If you want to show them, type <code>sd(en_nombre(une$niveau))</code> (1.12) and <code>sd(en_nombre(une$prediction))</code> (0.36). The B3 sentence does not fix the compression for <code>qwen3:8b</code>: its kappa falls from .28 to .20.</p>
+        <p>For the notebook's other question: the B3 sentence does not fix the compression for <code>qwen3:8b</code>; its kappa falls from .28 to .20. If someone asks how narrow the model's scale is, type <code>sd(en_nombre(une$niveau))</code> (1.12) and <code>sd(en_nombre(une$prediction))</code> (0.36); these are not in the notebook.</p>
       </div></div>
     </div>
   </section>

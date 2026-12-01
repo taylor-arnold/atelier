@@ -124,16 +124,10 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b"><p>Do it live: click the button, unzip, open the <code>corli2026</code> folder, double-click <code>corli2026.Rproj</code>, then open <code>experience1_depart.Rmd</code>. Opening the project first keeps the paths to <code>donnees/</code> right.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les modèles tournent grâce au logiciel Ollama. Il faut qu'il soit démarré : lancez l'application Ollama, comme n'importe quelle autre application. Une petite icône en forme de lama apparaît en haut ou en bas de votre écran.</p>
-        <p>Pour télécharger un modèle, ouvrez un terminal, et tapez <code>ollama pull</code>, suivi du nom du modèle. Pour voir les modèles déjà installés, tapez <code>ollama list</code>.</p>
+        <p>Dans cette première expérience, je vous présente le package <code>ellmer</code>, qui permet de dialoguer avec un modèle de langue depuis R. Nous l'utilisons avec des modèles qui tournent sur notre propre machine, grâce au logiciel Ollama : rien de ce que nous écrivons ne quitte l'ordinateur, et rien n'est facturé. Les fonctions sont les mêmes pour un modèle commercial : nous le verrons à la fin de l'expérience.</p>
+        <p>Nous partons de l'échange le plus simple, une question, une réponse, pour arriver à ce dont nous aurons besoin dans les quatre expériences suivantes : poser la même question à des centaines d'items, et ranger les réponses dans un tableau.</p>
+        <p>En chemin, nous verrons comment créer une conversation et lui donner une consigne système ; régler la température et la graine ; lire la trace du raisonnement ; imposer la forme de la réponse ; envoyer une image ; et poser une série de questions en un seul appel.</p>
       </div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b"><code>ollama list</code><p>In a terminal, not in R. Show the Ollama icon, then type <code>ollama pull qwen3:8b</code> and let it finish at once: the model is already on your machine.</p></div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le modèle pèse environ cinq gigaoctets. Si vous ne l'avez pas encore téléchargé, ou si Ollama n'est pas installé, ne le faites pas maintenant : ce serait trop long. Utilisez plutôt notre serveur de secours.</p>
-        <p>Pour cela, regardez le deuxième bloc de code du fichier. Deux lignes commencent par un dièse. Enlevez ces deux dièses, et collez, entre les guillemets de <code>CLE_DACCES</code>, la clé d'accès que je mets maintenant dans la discussion. Tout le reste du code est identique.</p>
-        <p>Il faudra refaire la même chose au début de chaque expérience.</p>
-      </div></div>
-      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Paste the access key in the chat now, and show the edit on your own screen (then undo it). Do not help anyone install Ollama live: point them to the key.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Avant de commencer, une question : pourquoi des modèles locaux ? Les modèles d'aujourd'hui sont des modèles à poids ouverts. Leurs paramètres sont publiés : chacun peut les télécharger, et les faire tourner sur sa machine ou sur le serveur de son laboratoire. Ils sont en général moins performants que les grands modèles commerciaux. Mais pour la recherche, ils ont cinq avantages.</p>
         <p>Un : la protection des données. Les textes ne quittent pas la machine. Pensez aux copies d'étudiants, aux entretiens, aux données personnelles.</p>
@@ -142,7 +136,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>Quatre : le coût. Rien n'est facturé au token. On peut relancer une expérience autant de fois qu'il le faut.</p>
         <p>Cinq : l'affinage, ou ajustement, <i>fine-tuning</i> en anglais. Avec les poids, on peut poursuivre l'entraînement sur ses propres données. Nous ne le ferons pas aujourd'hui.</p>
       </div></div>
-      <div class="cue note"><span class="tag">Note</span><div class="b"><p>This is the unnumbered section « Pourquoi des modèles locaux et ouverts ? » at the top of the notebook. With the setup above, section 0 now takes about eight minutes rather than four; the clocks below were not shifted.</p></div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>The two Say cues above are the notebook's opening paragraphs and its unnumbered section « Pourquoi des modèles locaux et ouverts ? ». Starting Ollama and the backup server now come in section 1, where the notebook has them, so section 1 runs longer than its seven minutes; the clocks were not shifted.</p></div></div>
     </div>
   </section>
 
@@ -153,9 +147,17 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>library(tidyverse)</code><p>Wait for thumbs. A missing package shows up here.</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Un mot sur Ollama. C'est un programme qui tourne en arrière-plan sur votre machine. Il garde les modèles sur le disque, il les charge en mémoire quand on en a besoin, et il répond aux questions qu'on lui envoie à une adresse locale. Le package <code>ellmer</code> ne contient donc aucun modèle : il envoie des messages à Ollama, et il lit ses réponses.</p>
+        <p>Il faut donc qu'il soit démarré : lancez l'application Ollama, comme n'importe quelle autre application. Une petite icône en forme de lama apparaît en haut ou en bas de votre écran.</p>
         <p>Pour que deux programmes se comprennent, il leur faut un format commun. Celui qu'OpenAI a défini pour ses propres modèles est devenu le format que presque tous les serveurs savent parler : Ollama, mais aussi LM Studio, vLLM, et la plupart des serveurs de calcul des universités.</p>
         <p>C'est ce format que nous utilisons toute la journée. Le code que vous écrivez aujourd'hui fonctionnera donc avec n'importe lequel de ces serveurs : il suffira de changer l'adresse.</p>
       </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Show the Ollama icon on your own screen.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Si Ollama ne fonctionne pas chez vous, ou s'il n'est pas installé, ne l'installez pas maintenant : ce serait trop long. Utilisez plutôt notre serveur de secours, qui répond au même format.</p>
+        <p>Pour cela, regardez le bloc de code suivant. Deux lignes commencent par un carré (croisillon). Enlevez ces deux carrés, et collez, entre les guillemets de <code>CLE_DACCES</code>, la clé d'accès que je mets maintenant dans la discussion et dans le pad. Tout le reste du code est identique.</p>
+        <p>Il faudra refaire la même chose au début de chaque expérience.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">Note</span><div class="b"><p>Paste the access key in the chat now, and show the edit on your own screen (then undo it). Do not help anyone install Ollama live: point them to the key.</p></div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>adresse &lt;- "http://localhost:11434/v1"</code></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b"><p>La ligne suivante vérifie que le serveur répond, et donne la liste des modèles installés. Le format prévoit une clé d'accès. Ollama n'en demande pas, mais la fonction en attend une : nous lui donnons un mot quelconque.</p></div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>models_openai(base_url = adresse, …)</code></div></div>
@@ -164,7 +166,12 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Le nom d'un modèle se lit en deux parties : la famille, <code>qwen3</code>, puis la taille, <code>8b</code>, pour huit milliards de paramètres.</p>
-        <p>Si le tableau ne s'affiche pas, c'est qu'Ollama n'est pas démarré : passez au serveur de secours, avec la clé d'accès qui est dans la discussion.</p>
+        <p>Si un modèle manque, ouvrez un terminal, et tapez <code>ollama pull</code>, suivi du nom du modèle. Pour voir les modèles déjà installés, tapez <code>ollama list</code>.</p>
+      </div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>ollama list</code><p>In a terminal, not in R. Then type <code>ollama pull qwen3:8b</code> and let it finish at once: the model is already on your machine.</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b">
+        <p>Le modèle pèse environ cinq gigaoctets. Si vous ne l'avez pas encore téléchargé, ne le faites pas maintenant : ce serait trop long. Passez plutôt au serveur de secours.</p>
+        <p>Et si le tableau ne s'affiche pas du tout, c'est qu'Ollama n'est pas démarré : lancez-le, ou passez au serveur de secours, avec la clé d'accès qui est dans la discussion.</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b"><p><code>qwen3:4b-instruct</code> is the smaller option for weak machines; <code>qwen3-vl:8b</code> is only needed in section 6. Do not debug one person for more than two or three minutes; use: « On regardera ça ensemble à la pause. En attendant, suivez sur mon écran. »</p></div></div>
     </div>
@@ -345,7 +352,7 @@ res$professions</code></pre>
         <p>Lire une image demande beaucoup plus de calcul que lire une phrase. C'est le bloc de code le plus lent de la matinée. Si votre machine a du mal, ou si vous n'avez pas le modèle <code>qwen3-vl</code>, regardez simplement mon écran.</p>
         <p>Pour traiter les quatre fiches, nous écrivons une boucle. La fonction <code>dir</code> donne la liste des fichiers. Pour chaque fiche, nous vidons d'abord la conversation : sans cela, chaque image serait envoyée avec toutes les précédentes, et le modèle risquerait de les confondre. Chaque réponse devient un tableau d'une ligne, et <code>bind_rows</code> les empile à la fin.</p>
       </div></div>
-      <div class="cue run"><span class="tag">Run</span><div class="b"><code>images &lt;- dir("../wwi-draft-cards")</code><p>Four cards, one to two minutes. Fill the wait with the question below.</p></div></div>
+      <div class="cue run"><span class="tag">Run</span><div class="b"><code>images &lt;- dir("donnees/wwi-draft-cards")</code><p>Four cards, one to two minutes. Fill the wait with the question below.</p></div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b"><p class="fr">Pendant que ça tourne : avec quatre fiches, on vérifie d'un coup d'œil. Avec quatre mille, que feriez-vous ? Écrivez votre idée dans la discussion.</p>
         <p class="en">Looking for: draw a random sample, correct it by hand, measure the error rate.</p></div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b"><code>arrange(res, annee_naissance)</code><p>Real birth years: Frost 1874, Chaplin 1889, Astaire 1899, Armstrong 1901. Armstrong himself gave 4 July 1900 for most of his life, so check what his card says before calling the model wrong.</p></div></div>
@@ -362,8 +369,8 @@ res$professions</code></pre>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>La boucle fonctionne, mais elle demande plusieurs lignes pour une opération que nous répéterons dans toutes les expériences : poser la même question à une série d'items, sans mémoire d'un item à l'autre, et récupérer un tableau.</p>
-        <p><code>ellmer</code> fournit trois fonctions pour cela. Regardez le tableau à l'écran. <code>parallel_chat_text</code> renvoie un vecteur de réponses. <code>parallel_chat_structured</code> renvoie un tableau, avec une ligne par question. Et <code>parallel_chat</code> renvoie les conversations entières, quand on veut tout garder : la trace, les tokens, la durée.</p>
-        <p>Toutes prennent une conversation de départ et une liste de questions. Chaque question est posée dans une copie neuve de la conversation, avec la même consigne système et les mêmes réglages.</p>
+        <p><code>ellmer</code> fournit trois fonctions pour cela. Toutes prennent une conversation de départ et une liste de questions. Chaque question est posée dans une copie neuve de la conversation, avec la même consigne système et les mêmes réglages.</p>
+        <p>Regardez le tableau à l'écran. <code>parallel_chat_text</code> renvoie un vecteur de réponses. <code>parallel_chat_structured</code> renvoie un tableau, avec une ligne par question. Et <code>parallel_chat</code> renvoie les conversations entières, quand on veut tout garder : la trace, les tokens, la durée.</p>
         <p>Le mot <i>parallel</i> vient de ce que ces fonctions savent envoyer plusieurs questions en même temps. C'est utile avec un service distant. Un modèle local ne répond qu'à une question à la fois : nous ajoutons donc toujours <code>max_active = 1</code>.</p>
         <p>Commençons par trois questions. Nous vidons d'abord la conversation <code>conv</code>, qui contient encore l'échange sur Pascal. Notez que les questions se donnent sous la forme d'une liste : un simple vecteur n'est pas accepté.</p>
       </div></div>
@@ -395,11 +402,11 @@ res$professions</code></pre>
         <p>Je ne lance pas ces blocs de code : il faut un compte et une clé d'API. L'usage est payant, au nombre de tokens, et distinct d'un abonnement à l'application. Et surtout, cette fois, vos textes et vos images quittent votre machine. Avec des données personnelles ou des copies d'étudiants, cela demande réflexion.</p>
         <p>La clé d'API est un mot de passe. On ne l'écrit pas dans un script que l'on partage : on la range dans le fichier <code>.Renviron</code>, et <code>ellmer</code> la retrouve seul.</p>
         <p>Comme les questions partent vers un service distant, on peut retirer <code>max_active = 1</code> : par défaut, dix questions partent en même temps. Et la fonction <code>token_usage</code> fait le compte des tokens consommés, avec une estimation du coût.</p>
+        <p>Cette symétrie est utile pour la recherche. On met au point une expérience sur un petit modèle local, gratuitement, sans rien envoyer à l'extérieur. Puis on la relance telle quelle sur un grand modèle commercial. Les expériences suivantes font le chemin inverse : elles reprennent des travaux publiés sur de grands modèles, et les refont sur un ordinateur portable.</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b"><p>Scroll to section 9; stop on the three lines that change (address, key, model name).</p></div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Pour les modèles d'OpenAI, on garde la même fonction qu'avec Ollama, et l'on change trois choses : l'adresse du serveur, le nom du modèle, et cette fois une vraie clé. Le même schéma vaut pour le serveur de calcul de votre laboratoire : une adresse, une clé, un nom de modèle.</p>
-        <p>Cette symétrie est utile pour la recherche. On met au point une expérience sur un petit modèle local, gratuitement, sans rien envoyer à l'extérieur. Puis on la relance telle quelle sur un grand modèle commercial. Les expériences suivantes font le chemin inverse : elles reprennent des travaux publiés sur de grands modèles, et les refont sur un ordinateur portable.</p>
       </div></div>
     </div>
   </section>
@@ -416,7 +423,7 @@ res$professions</code></pre>
         <p>Cinq. Les fonctions <code>parallel_chat</code> posent une série de questions indépendantes, de la même façon avec un modèle local et avec un modèle commercial.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b"><p class="fr">Avez-vous des questions avant de continuer ? Je vous laisse trente secondes pour les écrire dans la discussion.</p><p class="en">Count to ten silently before speaking again.</p></div></div>
-      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Dans le bloc suivant, nous posons plusieurs questions à la fois, nous gardons toutes les réponses dans un tableau, et nous comparons un modèle avec sa version « débridée ».</p></div></div>
+      <div class="cue say"><span class="tag">Say</span><div class="b"><p>Dans l'expérience suivante, nous posons plusieurs questions à la fois, nous gardons toutes les réponses dans un tableau, et nous comparons un modèle avec sa version « débridée ».</p></div></div>
     </div>
   </section>
 

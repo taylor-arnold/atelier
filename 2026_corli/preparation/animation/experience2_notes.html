@@ -130,12 +130,11 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <code>library(tidyverse)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Deux objets s'ajoutent. Nous les retrouverons dans toutes les expériences suivantes.</p>
-        <p>Le premier, <code>ollama_ok</code>, indique si le serveur répond. L'appel est enveloppé dans <code>tryCatch</code> : si le serveur ne répond pas, le code ne s'arrête pas sur une erreur, il range <code>FALSE</code> dans <code>ollama_ok</code>. Les blocs qui interrogent le modèle consultent cet objet, et sont simplement sautés quand il vaut <code>FALSE</code>. On peut donc exécuter tout le document, même sans modèle.</p>
-        <p>Le second, <code>modele</code>, contient le nom du modèle. Si vous préférez le petit modèle, <code>qwen3:4b-instruct</code>, il n'y a que cette ligne à modifier.</p>
+        <p>Comme à l'expérience 1, nous vérifions que le serveur répond, et que les modèles sont installés.</p>
+        <p>Un objet s'ajoute. Nous le retrouverons dans toutes les expériences suivantes : <code>modele</code> contient le nom du modèle. Si vous préférez le petit modèle, <code>qwen3:4b-instruct</code>, il n'y a que cette ligne à modifier.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
-        <code>ollama_ok &lt;- tryCatch({</code>
+        <code>models_openai(base_url = adresse, …)</code>
       </div></div>
     </div>
   </section>

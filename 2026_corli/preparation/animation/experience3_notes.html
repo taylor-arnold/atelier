@@ -124,12 +124,12 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>1. Mise en route</h2><span class="clock">11h28 · +3</span><label class="done"><input type="checkbox" id="done-b3-s1">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous chargeons les mêmes packages qu'à l'expérience 2, plus <code>jsonlite</code>, qui lit les fichiers au format JSON. Comme à l'expérience 2, <code>adresse</code> contient l'adresse du serveur, <code>ollama_ok</code> indique s'il répond, et <code>modele</code> contient le nom du modèle.</p>
+        <p>Nous chargeons les mêmes packages qu'à l'expérience 2, plus <code>jsonlite</code>, qui lit les fichiers au format JSON. Comme à l'expérience 2, <code>adresse</code> contient l'adresse du serveur, l'appel à <code>models_openai</code> vérifie qu'il répond, et <code>modele</code> contient le nom du modèle.</p>
         <p>Cette fois, tout est dans un seul bloc de code. Si vous utilisez le serveur de secours, enlevez les dièses des deux lignes concernées, et mettez votre clé d'accès entre les guillemets.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>library(tidyverse)</code>
-        <p>One chunk does everything and prints <code>ollama_ok</code>.</p>
+        <p>One chunk does everything and prints the model list.</p>
       </div></div>
     </div>
   </section>
@@ -571,16 +571,17 @@ prop.test(92, 100)$conf.int    # dap</code></pre>
     <div class="head"><h2>12. À retenir</h2><span class="clock">14h28 · +93</span><label class="done"><input type="checkbox" id="done-b3-s12">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Deux idées à retenir.</p>
+        <p>Trois idées à retenir.</p>
         <p>Un. Un banc d'essai, c'est un tableau d'items avec une réponse attendue, une consigne, une boucle, une fonction de nettoyage, et une mesure. Chacune de ces cinq composantes est un choix, qui change le résultat.</p>
         <p>Deux. Une précision globale cache l'essentiel. Regardez par groupe, regardez la matrice de confusion, et lisez des réponses.</p>
+        <p>Trois. Répliquer un article, ce n'est pas retrouver ses chiffres à la décimale : c'est savoir dire pourquoi les vôtres diffèrent.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Avez-vous des questions sur cette expérience ?</p>
         <p class="en">Count to ten silently.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Dans le bloc suivant, nous changeons de tâche et de langue : découper des mots composés, en français et en allemand.</p>
+        <p>Dans l'expérience suivante, nous changeons de tâche et de langue : découper des mots composés, en français et en allemand.</p>
       </div></div>
     </div>
   </section>

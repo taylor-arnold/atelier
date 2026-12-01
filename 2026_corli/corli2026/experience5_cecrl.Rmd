@@ -66,11 +66,7 @@ adresse <- "http://localhost:11434/v1"
 # CLE_DACCES <- ""
 # adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 
-ollama_ok <- tryCatch({
-  models_openai(base_url = adresse, credentials = function() "ollama")
-  TRUE
-}, error = function(e) FALSE)
-ollama_ok
+models_openai(base_url = adresse, credentials = function() "ollama")
 
 modele <- "qwen3:8b"
 niveaux <- c("A1", "A2", "B1", "B2", "C1", "C2")
@@ -347,13 +343,14 @@ conversation de départ avec la consigne système, les questions obtenues
 en insérant chaque texte dans le gabarit, puis `parallel_chat_text()`.
 **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 dix <- celva |>
   filter(partie == "test") |>
   slice(1:10)
 
 conv <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   system_prompt = consignes$systeme[1],
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
@@ -372,7 +369,7 @@ select(dix_rep, id, niveau, reponse)
 Comparez les colonnes `niveau` et `reponse`. Le modèle utilise-t-il
 toute l'échelle ?
 
-```{r, eval=ollama_ok}
+```{r}
 duree / 10   # en secondes par texte
 ```
 
@@ -381,7 +378,7 @@ imposer au modèle le format de sa réponse : c'est la **sortie
 structurée**, vue à l'expérience 1. On déclare que la réponse doit être l'un des
 six niveaux, et le modèle ne peut rien produire d'autre. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 conv$chat_structured(
   questions[1],
   type = type_object(prediction = type_enum(niveaux))
@@ -393,7 +390,7 @@ comme à l'expérience 1. Le résultat est un tableau, sans nettoyage à faire. 
 vide d'abord la conversation, comme à l'expérience 1 : sinon l'essai précédent
 serait transmis avec chacune des dix questions. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 conv$set_turns(list())
 
 dix_struct <- parallel_chat_structured(
@@ -606,9 +603,10 @@ consigne_criteres <- consignes$systeme[consignes$consigne == "A2-B1"] |>
 
 Essayons sur les dix textes de la section 7. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 conv_criteres <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   system_prompt = consigne_criteres,
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")

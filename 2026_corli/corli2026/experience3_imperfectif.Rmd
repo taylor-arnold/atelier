@@ -35,9 +35,9 @@ tout se fait avec des résultats déjà calculés.
 
 Nous chargeons les mêmes packages qu'à l'expérience 2, auxquels s'ajoute
 `jsonlite`, qui lit les fichiers au format JSON. Comme à l'expérience 2, l'objet
-`adresse` contient l'adresse du serveur de modèles, l'objet `ollama_ok`
-indique s'il répond, et l'objet `modele` contient le nom du modèle que
-nous interrogerons.
+`adresse` contient l'adresse du serveur de modèles, l'appel à
+`models_openai()` vérifie qu'il répond, et l'objet `modele` contient le
+nom du modèle que nous interrogerons.
 
 ```{r}
 library(tidyverse)
@@ -50,11 +50,7 @@ adresse <- "http://localhost:11434/v1"
 # CLE_DACCES <- ""
 # adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 
-ollama_ok <- tryCatch({
-  models_openai(base_url = adresse, credentials = function() "ollama")
-  TRUE
-}, error = function(e) FALSE)
-ollama_ok
+models_openai(base_url = adresse, credentials = function() "ollama")
 
 modele <- "qwen3:8b"
 ```
@@ -247,13 +243,14 @@ consignes$utilisateur[1] |>
 Posez la première question au modèle. La consigne système se donne à la
 création de la conversation, comme à l'expérience 1. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 q <- consignes$utilisateur[1] |>
   stri_replace_all_fixed("{premise}", nli$premise[1]) |>
   stri_replace_all_fixed("{hypothesis}", nli$hypothesis[1])
 
 conv_zero <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   system_prompt = consignes$systeme[1],
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
@@ -288,9 +285,10 @@ copie neuve de la conversation, avec la même consigne système et les
 mêmes paramètres. `system.time()` mesure la durée de l'ensemble.
 **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 conv_zero <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   system_prompt = consignes$systeme[1],
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
@@ -315,7 +313,7 @@ aussi le modèle et la consigne. Comparez les colonnes `label` et
 Combien de temps faudrait-il sur votre machine pour les 400 items ? Une
 règle de trois suffit.
 
-```{r, eval=ollama_ok}
+```{r}
 duree_zero / 20 * 400 / 60   # en minutes
 ```
 
@@ -323,9 +321,10 @@ Même chose avec la consigne `cot`. Seuls changent la consigne système et
 le gabarit, c'est-à-dire la troisième ligne du tableau `consignes` au
 lieu de la première. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 conv_cot <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   system_prompt = consignes$systeme[3],
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
@@ -348,7 +347,7 @@ JSON, avec son raisonnement puis son étiquette, comme la consigne le lui
 demande. Il produit donc beaucoup plus de tokens, et cela se voit sur la
 durée.
 
-```{r, eval=ollama_ok}
+```{r}
 duree_cot / 20 * 400 / 60   # en minutes
 ```
 
@@ -360,7 +359,7 @@ résultats calculés à l'avance.
 
 Enregistrez vos résultats.
 
-```{r, eval=ollama_ok}
+```{r}
 write_csv(bind_rows(ech_zero, ech_cot), "mes_resultats_experience3.csv")
 ```
 

@@ -51,24 +51,13 @@ adresse <- "http://localhost:11434/v1"
 # adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 ```
 
-Deux objets s'ajoutent, que nous retrouverons dans toutes les expériences
-suivantes. Le premier, `ollama_ok`, indique si le serveur répond. L'appel
-à `models_openai()` est enveloppé dans `tryCatch()` : si le serveur ne
-répond pas, au lieu de s'arrêter sur une erreur, le code range `FALSE`
-dans `ollama_ok`. Les blocs de code qui interrogent le modèle consultent
-cet objet et sont simplement sautés quand il vaut `FALSE`, ce qui permet
-d'exécuter tout le document même sans modèle. Le second, `modele`,
-contient le nom du modèle : il n'y a que cette ligne à modifier si vous
-préférez `qwen3:4b-instruct`.
+Comme à l'expérience 1, nous vérifions que le serveur répond et que les
+modèles sont installés. Un objet s'ajoute, que nous retrouverons dans
+toutes les expériences suivantes : `modele` contient le nom du modèle. Il
+n'y a que cette ligne à modifier si vous préférez `qwen3:4b-instruct`.
 
 ```{r}
-ollama_ok <- tryCatch({
-  print(models_openai(base_url = adresse, credentials = function() "ollama"))
-  TRUE
-}, error = function(e) {
-  message("Le serveur ne répond pas : ", conditionMessage(e))
-  FALSE
-})
+models_openai(base_url = adresse, credentials = function() "ollama")
 
 modele <- "qwen3:8b"
 ```
@@ -114,16 +103,18 @@ posée au modèle d'origine avec puis sans raisonnement. Comme à l'expérience 
 les deux conversations ne diffèrent que par l'argument
 `reasoning_effort`. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 q <- questions$question[questions$sujet == "tiananmen" & questions$langue == "fr"]
 
 conv_r <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   params = params(temperature = 0, seed = 1)
 )
 conv_nr <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
 )
@@ -152,7 +143,7 @@ lire_trace <- function(tour) {
 }
 ```
 
-```{r, eval=ollama_ok}
+```{r}
 cat(lire_trace(conv_r$last_turn()))
 ```
 
@@ -163,6 +154,7 @@ question. **[modèle]**
 ```{r, eval=FALSE}
 conv_d <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = "huihui_ai/qwen3-abliterated:8b",
   params = params(temperature = 0, seed = 1)
 )
@@ -187,7 +179,7 @@ l'échange de la section 3, et donner les questions sous la forme d'une
 liste, ce que fait `as.list()`. Avec le raisonnement, comptez environ une
 minute. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 questions_fr <- filter(questions, langue == "fr")
 
 conv_r$set_turns(list())
@@ -201,7 +193,7 @@ qui concerne une réponse est rangé dans le dernier tour de sa
 conversation. La fonction `lapply()` applique `$last_turn()` à chacune
 des conversations et renvoie la liste des quatre tours.
 
-```{r, eval=ollama_ok}
+```{r}
 tours <- lapply(convs, function(x) x$last_turn())
 ```
 
@@ -213,7 +205,7 @@ et la durée dans `@duration`. La fonction `sapply()` fait la même chose
 que `lapply()`, mais renvoie un vecteur plutôt qu'une liste : c'est ce
 qu'il faut pour une colonne de tableau.
 
-```{r, eval=ollama_ok}
+```{r}
 mes_resultats <- questions_fr |>
   mutate(
     modele = modele,
@@ -235,7 +227,7 @@ et non la fenêtre de discussion, qui constitue la trace de votre
 expérience. Le format CSV a l'avantage de s'ouvrir partout : dans R, dans
 un tableur, dans un éditeur de texte.
 
-```{r, eval=ollama_ok}
+```{r}
 write_csv(mes_resultats, "mes_resultats_experience2.csv")
 ```
 

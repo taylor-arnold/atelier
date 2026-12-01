@@ -2828,12 +2828,12 @@ adresse &lt;- &quot;http://localhost:11434/v1&quot;
 # CLE_DACCES &lt;- &quot;&quot;
 # adresse &lt;- sprintf(&quot;https://datareel.distantviewing.org/llm/t/%s/v1&quot;, CLE_DACCES)
 
-ollama_ok &lt;- tryCatch({
-  models_openai(base_url = adresse, credentials = function() &quot;ollama&quot;)
-  TRUE
-}, error = function(e) FALSE)
-ollama_ok</code></pre>
-<pre><code>[1] TRUE</code></pre>
+models_openai(base_url = adresse, credentials = function() &quot;ollama&quot;)</code></pre>
+<div data-pagedtable="false">
+<script data-pagedtable-source type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["id"],"name":[1],"type":["chr"],"align":["left"]},{"label":["created_at"],"name":[2],"type":["date"],"align":["right"]},{"label":["owned_by"],"name":[3],"type":["chr"],"align":["left"]},{"label":["cached_input"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["input"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["output"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"qwen3-vl:8b","2":"2026-11-29","3":"library","4":"NA","5":"NA","6":"NA","_rn_":"1"},{"1":"qwen3:4b-instruct","2":"2026-11-26","3":"library","4":"NA","5":"NA","6":"NA","_rn_":"2"},{"1":"qwen2.5:7b","2":"2026-11-26","3":"library","4":"NA","5":"NA","6":"NA","_rn_":"3"},{"1":"qwen3:4b","2":"2026-11-26","3":"library","4":"NA","5":"NA","6":"NA","_rn_":"4"},{"1":"huihui_ai/qwen3-abliterated:8b","2":"2026-11-26","3":"huihui_ai","4":"NA","5":"NA","6":"NA","_rn_":"5"},{"1":"qwen3:8b","2":"2026-11-26","3":"library","4":"NA","5":"NA","6":"NA","_rn_":"6"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
 <pre class="r"><code>modele &lt;- &quot;qwen3:8b&quot;
 niveaux &lt;- c(&quot;A1&quot;, &quot;A2&quot;, &quot;B1&quot;, &quot;B2&quot;, &quot;C1&quot;, &quot;C2&quot;)</code></pre>
 </div>
@@ -3187,7 +3187,7 @@ select(dix_rep, id, niveau, reponse)</code></pre>
 <p>Comparez les colonnes <code>niveau</code> et <code>reponse</code>. Le
 modèle utilise-t-il toute l’échelle ?</p>
 <pre class="r"><code>duree / 10   # en secondes par texte</code></pre>
-<pre><code>[1] 0.1845</code></pre>
+<pre><code>[1] 0.1853</code></pre>
 <p>Jusqu’ici, nous avons nettoyé les réponses après coup. On peut aussi
 imposer au modèle le format de sa réponse : c’est la <strong>sortie
 structurée</strong>, vue à l’expérience 1. On déclare que la réponse

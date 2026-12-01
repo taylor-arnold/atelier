@@ -48,11 +48,7 @@ adresse <- "http://localhost:11434/v1"
 # CLE_DACCES <- ""
 # adresse <- sprintf("https://datareel.distantviewing.org/llm/t/%s/v1", CLE_DACCES)
 
-ollama_ok <- tryCatch({
-  models_openai(base_url = adresse, credentials = function() "ollama")
-  TRUE
-}, error = function(e) FALSE)
-ollama_ok
+models_openai(base_url = adresse, credentials = function() "ollama")
 
 modele <- "qwen3:8b"
 ```
@@ -222,12 +218,13 @@ l'expérience 3 : une conversation de départ avec la consigne système, les
 questions obtenues en remplissant le gabarit, puis
 `parallel_chat_text()`. **[modèle]**
 
-```{r, eval=ollama_ok}
+```{r}
 set.seed(1)
 vingt <- slice_sample(echantillon, n = 20)
 
 conv <- chat_openai_compatible(
   base_url = adresse,
+  credentials = function() "ollama",
   model = modele,
   system_prompt = consignes$systeme[2],
   params = params(temperature = 0, seed = 1, reasoning_effort = "none")
@@ -248,7 +245,7 @@ select(vingt_rep, word, segmentation, reponse)
 Ces questions sont très courtes : comparez la durée par item avec celle
 de l'expérience 3.
 
-```{r, eval=ollama_ok}
+```{r}
 duree / 20   # en secondes par mot
 ```
 
