@@ -158,7 +158,7 @@ résultat attendu.
 
 ### Expérience 1 : Point de départ (le package `ellmer`)
 
-Notes de l'expérience 1 : code et résultats<!-- lien à remettre après la formation : notes/experience1_depart.html -->
+[Notes de l'expérience 1 : code et résultats](notes/experience1_depart.html)
 
 - Lancer un modèle avec Ollama et l'interroger depuis R avec le package
   `ellmer`, par le format d'échange d'OpenAI que parlent presque tous les
@@ -175,7 +175,7 @@ Notes de l'expérience 1 : code et résultats<!-- lien à remettre après la for
 
 ### Expérience 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)
 
-Notes de l'expérience 2 : code et résultats<!-- lien à remettre après la formation : notes/experience2_dialogue.html -->
+[Notes de l'expérience 2 : code et résultats](notes/experience2_dialogue.html)
 
 - Expérience : douze questions sur l'histoire de la Chine (Tian'anmen),
   le statut de Taïwan et le traitement des Ouïghours, avec un sujet
@@ -190,7 +190,7 @@ Notes de l'expérience 2 : code et résultats<!-- lien à remettre après la for
 
 ### Expérience 3 : Construire un banc d'essai
 
-Notes de l'expérience 3 : code et résultats<!-- lien à remettre après la formation : notes/experience3_imperfectif.html -->
+[Notes de l'expérience 3 : code et résultats](notes/experience3_imperfectif.html)
 
 - Réplication de *The Imperfective Paradox in Large Language Models*
   (Ma et Miyao, ACL 2026, [article](https://aclanthology.org/2026.acl-long.689/),
@@ -209,7 +209,7 @@ Notes de l'expérience 3 : code et résultats<!-- lien à remettre après la for
 
 ### Expérience 4 : L'analyse multilingue des composés (et les problèmes de tokenisation)
 
-Notes de l'expérience 4 : code et résultats<!-- lien à remettre après la formation : notes/experience4_composes.html -->
+[Notes de l'expérience 4 : code et résultats](notes/experience4_composes.html)
 
 - Jeu de données CompoundPiece
   ([article](https://arxiv.org/abs/2305.14214),
@@ -224,7 +224,7 @@ Notes de l'expérience 4 : code et résultats<!-- lien à remettre après la for
 
 ### Expérience 5 : Une tâche de prédiction du niveau CECRL d'un texte en anglais
 
-Notes de l'expérience 5 : code et résultats<!-- lien à remettre après la formation : notes/experience5_cecrl.html -->
+[Notes de l'expérience 5 : code et résultats](notes/experience5_cecrl.html)
 
 - Tâche : prédire le niveau CECRL en anglais à partir du texte brut d'un
   étudiant (*automated essay grading*).
@@ -273,7 +273,7 @@ Tout le code de la formation s'adresse au modèle par le format d'échange
 d'OpenAI. Il fonctionne donc sans changement, à une adresse près, avec les
 autres serveurs qui parlent ce format (llama.cpp, LM Studio, vLLM, le
 serveur de calcul d'un laboratoire). La fin des
-notes de l'expérience 1<!-- lien à remettre après la formation : notes/experience1_depart.html --> montre comment remplacer le
+[notes de l'expérience 1](notes/experience1_depart.html) montre comment remplacer le
 modèle local par un modèle commercial, avec Claude puis avec l'API
 d'OpenAI. La documentation du package
 [`ellmer`](https://ellmer.tidyverse.org/) décrit les autres fournisseurs

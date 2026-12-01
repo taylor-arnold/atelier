@@ -85,7 +85,11 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
 @media (max-width: 30rem) {
   .cue, .key { grid-template-columns: 1fr; gap: .15rem; }
   .tag { padding-top: 0; }
-}
+}/* Answers section: presenter-only reference, small type. */
+table.ans { border-collapse: collapse; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; display: block; max-width: 100%; overflow-x: auto; }
+table.ans th, table.ans td { border-bottom: 1px solid var(--line); padding: .2rem .6rem .2rem 0; text-align: left; vertical-align: top; }
+table.ans th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+#rep .b ul { margin: 0; padding-left: 1.1rem; font-size: .92rem; color: var(--muted); max-width: 38rem; display: flex; flex-direction: column; gap: .3rem; }
 </style>
 
 
@@ -93,7 +97,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
   <div class="bar">
     <strong>Expérience 3</strong>
     <nav aria-label="Sections">
-      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a><a href="#secours">Phrases</a>
+      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a><a href="#rep">Rép.</a><a href="#secours">Phrases</a>
     </nav>
     <div class="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="bigger" aria-label="Larger text">A+</button></div>
   </div>
@@ -112,10 +116,10 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>0. Ouverture</h2><span class="clock">11h25 · +0</span><label class="done"><input type="checkbox" id="done-b3-s0">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous passons à l'expérience 3. Ouvrez le fichier <code>experience3_imperfectif.Rmd</code>. Nous en faisons la première partie avant le déjeuner, et la seconde à treize heures trente.</p>
-        <p>Dans cette expérience, nous refaisons une étude publiée : un article de Ma et Miyao, présenté à la conférence ACL en 2026, sur le paradoxe de l'imperfectif dans les grands modèles de langue.</p>
-        <p>À l'expérience 2, nous avons lu des réponses une par une. Ici, nous passons à ce que l'on appelle un banc d'essai, <i>benchmark</i> en anglais : un grand nombre de questions du même type, chacune accompagnée de la réponse attendue. Cela permet de résumer le comportement d'un modèle par quelques nombres.</p>
-        <p>Les auteurs ont évalué de grands modèles, sur des serveurs de calcul. Nous reprenons leurs données et leurs consignes, avec des modèles qui tiennent sur un ordinateur portable. Refaire l'expérience d'un autre est la meilleure façon de comprendre toutes les décisions qu'elle contient. Et nous verrons qu'elles sont nombreuses.</p>
+        <p>On passe à l'expérience 3. Ouvrez le fichier <code>experience3_imperfectif.Rmd</code>. On en fait la première partie avant le déjeuner, et la seconde à treize heures trente.</p>
+        <p>Dans cette expérience, on refait une étude publiée : un article de Ma et Miyao, présenté à la conférence ACL en 2026, sur le paradoxe de l'imperfectif dans les grands modèles de langue.</p>
+        <p>À l'expérience 2, on a lu des réponses une par une. Ici, on passe à ce qu'on appelle un banc d'essai, <i>benchmark</i> en anglais : un grand nombre de questions du même type, chacune accompagnée de la réponse attendue. Cela permet de résumer le comportement d'un modèle par quelques nombres.</p>
+        <p>Les auteurs ont évalué de grands modèles, sur des serveurs de calcul. On reprend leurs données et leurs consignes, avec des modèles qui tiennent sur un ordinateur portable. Refaire l'expérience d'un autre est la meilleure façon de comprendre toutes les décisions qu'elle contient. Et on verra qu'elles sont nombreuses.</p>
       </div></div>
     </div>
   </section>
@@ -124,7 +128,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>1. Mise en route</h2><span class="clock">11h28 · +3</span><label class="done"><input type="checkbox" id="done-b3-s1">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous chargeons les mêmes packages qu'à l'expérience 2, plus <code>jsonlite</code>, qui lit les fichiers au format JSON. Comme à l'expérience 2, <code>adresse</code> contient l'adresse du serveur, l'appel à <code>models_openai</code> vérifie qu'il répond, et <code>modele</code> contient le nom du modèle.</p>
+        <p>On charge les mêmes packages qu'à l'expérience 2, plus <code>jsonlite</code>, qui lit les fichiers au format JSON. Comme à l'expérience 2, <code>adresse</code> contient l'adresse du serveur, l'appel à <code>models_openai</code> vérifie qu'il répond, et <code>modele</code> contient le nom du modèle.</p>
         <p>Cette fois, tout est dans un seul bloc de code. Si vous utilisez le serveur de secours, enlevez les dièses des deux lignes concernées, et mettez votre clé d'accès entre les guillemets.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
@@ -174,7 +178,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <p>Open <code>donnees/imperfectiveNLI.json</code> in RStudio and show the first two objects.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le format JSON est très répandu pour distribuer des jeux de test, parce qu'il peut représenter des structures plus riches qu'un tableau : des listes dans des listes. Quand toutes les entrées ont les mêmes champs, comme ici, la fonction <code>fromJSON</code> reconnaît cette structure, et renvoie directement un tableau. Nous le convertissons en tibble, pour qu'il s'affiche comme les autres.</p>
+        <p>Le format JSON est très répandu pour distribuer des jeux de test, parce qu'il peut représenter des structures plus riches qu'un tableau : des listes dans des listes. Quand toutes les entrées ont les mêmes champs, comme ici, la fonction <code>fromJSON</code> reconnaît cette structure, et renvoie directement un tableau. On le convertit en tibble, pour qu'il s'affiche comme les autres.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>nli &lt;- fromJSON("donnees/imperfectiveNLI.json")</code>
@@ -187,7 +191,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <code>count(nli, group, label)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le compte est bon. Les noms des groupes sont longs : nous ajoutons une colonne <code>groupe</code>, plus courte, avec la seule lettre du groupe. La fonction <code>stri_sub</code> extrait une partie d'une chaîne de caractères : ici, du premier au premier caractère.</p>
+        <p>Le compte est bon. Les noms des groupes sont longs : on ajoute une colonne <code>groupe</code>, plus courte, avec la seule lettre du groupe. La fonction <code>stri_sub</code> extrait une partie d'une chaîne de caractères : ici, du premier au premier caractère.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>nli &lt;- mutate(nli, groupe = stri_sub(group, 1, 1))</code>
@@ -210,7 +214,7 @@ nli |&gt;
         <p class="en">Verified on the data. Activity: 100 in B, 100 in D. In A and again in C: Change_of_State 44, Creation 39, Consumption 9, Motion_to_Goal 8. 200 distinct verbs. A_010 and C_010 share the verb and the hypothesis ("The tailor sewed a tuxedo."); A adds "but the needle broke and he couldn't finish the hem".</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les items des groupes A et C vont par paires : le même verbe, la même hypothèse. Dans le groupe A, on ajoute une interruption ; dans le groupe C, on ne dit rien. Notez aussi que deux classes de verbes n'ont que huit ou neuf items : nous y reviendrons dans les exercices.</p>
+        <p>Les items des groupes A et C vont par paires : le même verbe, la même hypothèse. Dans le groupe A, on ajoute une interruption ; dans le groupe C, on ne dit rien. Notez aussi que deux classes de verbes n'ont que huit ou neuf items : on y reviendra dans les exercices.</p>
       </div></div>
     </div>
   </section>
@@ -220,7 +224,7 @@ nli |&gt;
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Avant d'interroger un modèle, répondez vous-même. C'est une étape que l'on saute trop souvent. Elle montre si la tâche est claire, si les réponses attendues sont défendables, et ce qu'un humain attentif obtiendrait.</p>
-        <p>Le code suivant tire deux items par groupe, puis mélange les huit lignes, pour que l'ordre ne trahisse pas le groupe. <code>set.seed</code> garantit que nous obtenons tous le même tirage.</p>
+        <p>Le code suivant tire deux items par groupe, puis mélange les huit lignes, pour que l'ordre ne trahisse pas le groupe. <code>set.seed</code> garantit qu'on obtient tous le même tirage.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>set.seed(2026)</code>
@@ -249,7 +253,7 @@ nli |&gt;
         <p class="en">Let two or three answers come in. No need to conclude: expérience 4 returns to this.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Gardez cette question en tête. Nous reprenons à treize heures trente, avec les consignes données au modèle. Bon appétit.</p>
+        <p>Gardez cette question en tête. On reprend à treize heures trente, avec les consignes données au modèle. Bon appétit.</p>
       </div></div>
     </div>
   </section>
@@ -258,13 +262,13 @@ nli |&gt;
     <div class="head"><h2>5. Les consignes</h2><span class="clock">13h30 · +35</span><label class="done"><input type="checkbox" id="done-b3-s5">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous reprenons l'expérience 3. Si vous avez fermé RStudio pendant la pause, relancez d'abord tous les blocs de code depuis le début du fichier : placez-vous dans la section 5, et utilisez le bouton « Run All Chunks Above ».</p>
+        <p>On reprend l'expérience 3. Si vous avez fermé RStudio pendant la pause, relancez d'abord tous les blocs de code depuis le début du fichier : placez-vous dans la section 5, et utilisez le bouton « Run All Chunks Above ».</p>
       </div></div>
       <div class="cue note"><span class="tag">Note</span><div class="b">
         <p>Do the same yourself. Wait for thumbs before going on.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Un banc d'essai ne mesure pas un modèle seul. Il mesure un modèle avec une certaine façon de lui poser la question. Les auteurs comparent plusieurs consignes. Nous en reprenons trois, copiées telles quelles depuis leur code.</p>
+        <p>Un banc d'essai ne mesure pas un modèle seul. Il mesure un modèle avec une certaine façon de lui poser la question. Les auteurs comparent plusieurs consignes. On en reprend trois, copiées telles quelles depuis leur code.</p>
         <p><code>zero-shot</code> : la question seule.</p>
         <p><code>dap</code>, pour <i>definition-aware prompt</i> : on ajoute la règle linguistique.</p>
         <p><code>cot</code>, pour <i>chain of thought</i> : on demande au modèle d'expliquer son raisonnement avant de donner sa réponse, au format JSON.</p>
@@ -273,7 +277,7 @@ nli |&gt;
         <code>consignes &lt;- as_tibble(fromJSON("donnees/experience3_consignes.json"))</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le fichier contient aussi une quatrième consigne, <code>counterfactual</code>, que nous n'utilisons pas. Chaque consigne a deux parties : une consigne système, la même pour tous les items ; et un gabarit pour le message de l'utilisateur, dans lequel il reste à insérer l'item. Lisons celles de <code>zero-shot</code>.</p>
+        <p>Le fichier contient aussi une quatrième consigne, <code>counterfactual</code>, qu'on n'utilise pas. Chaque consigne a deux parties : une consigne système, la même pour tous les items ; et un gabarit pour le message de l'utilisateur, dans lequel il reste à insérer l'item. Lisons celles de <code>zero-shot</code>.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>cat(consignes$systeme[1])</code>
@@ -282,7 +286,7 @@ nli |&gt;
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Dans le gabarit, <code>{premise}</code> et <code>{hypothesis}</code>, entre accolades, sont à remplacer par le contenu des colonnes du même nom. La fonction <code>stri_replace_all_fixed</code> prend trois arguments : un texte, ce que l'on y cherche, et ce que l'on met à la place. Le mot <i>fixed</i> signifie que l'on cherche exactement ces caractères, et non une expression régulière.</p>
-        <p>Si l'on donne plusieurs valeurs de remplacement, on obtient autant de textes. C'est ainsi que l'on remplit le gabarit pour plusieurs lignes à la fois. Nous enchaînons deux appels, un par balise. Voici le résultat pour les deux premiers items.</p>
+        <p>Si l'on donne plusieurs valeurs de remplacement, on obtient autant de textes. C'est ainsi que l'on remplit le gabarit pour plusieurs lignes à la fois. On enchaîne deux appels, un par balise. Voici le résultat pour les deux premiers items.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>consignes$utilisateur[1] |&gt;</code>
@@ -319,8 +323,8 @@ cat(consignes$utilisateur[3])</code></pre>
         <code>set.seed(1)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous préparons les vingt questions, puis nous les envoyons avec <code>parallel_chat_text</code>, vue à l'expérience 1. Chaque question part dans une copie neuve de la conversation, avec la même consigne système et les mêmes réglages. <code>system.time</code> mesure la durée de l'ensemble.</p>
-        <p>Nous rangeons ensuite les réponses à côté des items, avec <code>mutate</code>, en notant aussi le modèle et la consigne.</p>
+        <p>On prépare les vingt questions, puis on les envoie avec <code>parallel_chat_text</code>, vue à l'expérience 1. Chaque question part dans une copie neuve de la conversation, avec la même consigne système et les mêmes réglages. <code>system.time</code> mesure la durée de l'ensemble.</p>
+        <p>On range ensuite les réponses à côté des items, avec <code>mutate</code>, en notant aussi le modèle et la consigne.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>conv_zero &lt;- chat_openai_compatible(</code>
@@ -340,7 +344,7 @@ cat(consignes$utilisateur[3])</code></pre>
         <p class="fr">Écrivez votre nombre de minutes dans la discussion.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Même chose avec la consigne <code>cot</code>. Seuls changent la consigne système et le gabarit : nous prenons la troisième ligne du tableau <code>consignes</code>, au lieu de la première.</p>
+        <p>Même chose avec la consigne <code>cot</code>. Seuls changent la consigne système et le gabarit : on prend la troisième ligne du tableau <code>consignes</code>, au lieu de la première.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>conv_cot &lt;- chat_openai_compatible(</code>
@@ -356,7 +360,7 @@ cat(consignes$utilisateur[3])</code></pre>
         <p class="fr">Et avec <code>cot</code> : combien de minutes pour quatre cents items ?</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Multipliez ces durées par le nombre de consignes et de modèles que l'on veut comparer. Même sur une tâche aussi simple, une expérience complète se compte vite en heures sur un ordinateur portable. C'est pourquoi nous travaillons, à partir de maintenant, sur des résultats calculés à l'avance. Enregistrez d'abord les vôtres.</p>
+        <p>Multipliez ces durées par le nombre de consignes et de modèles que l'on veut comparer. Même sur une tâche aussi simple, une expérience complète se compte vite en heures sur un ordinateur portable. C'est pourquoi on travaille, à partir de maintenant, sur des résultats calculés à l'avance. Enregistrez d'abord les vôtres.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>write_csv(bind_rows(ech_zero, ech_cot), "mes_resultats_experience3.csv")</code>
@@ -381,11 +385,11 @@ cat(consignes$utilisateur[3])</code></pre>
         <code>count(reponses, modele, consigne, raisonnement, temperature, graine)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous retrouvons treize séries de quatre cents réponses : neuf séries principales, pour trois modèles et trois consignes ; trois tirages à température 1 ; et une série avec raisonnement.</p>
+        <p>On retrouve treize séries de quatre cents réponses : neuf séries principales, pour trois modèles et trois consignes ; trois tirages à température 1 ; et une série avec raisonnement.</p>
         <p>Ce tableau de comptage est un réflexe utile. Il dit, en une ligne par série, ce que contient le fichier, et il montre tout de suite s'il manque des réponses.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Ce tableau ne contient que l'identifiant de l'item. Pour retrouver la prémisse, l'hypothèse et la réponse attendue, nous le joignons au tableau <code>nli</code>.</p>
+        <p>Ce tableau ne contient que l'identifiant de l'item. Pour retrouver la prémisse, l'hypothèse et la réponse attendue, on le joint au tableau <code>nli</code>.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>reponses &lt;- left_join(reponses, nli, by = "id")</code>
@@ -420,7 +424,7 @@ cat(consignes$utilisateur[3])</code></pre>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Le raisonnement lui-même peut contenir les mots « true » ou « unknown », et la fonction renvoie la première occurrence. Il vaut mieux aller chercher la valeur du champ <code>label</code>.</p>
         <p>La fonction <code>stri_match_first_regex</code> ressemble à la précédente, mais elle renvoie en plus ce qui correspond à chaque paire de parenthèses de l'expression régulière. La deuxième colonne de son résultat contient donc l'étiquette seule.</p>
-        <p>Nous traitons deux cas : une réponse au format JSON, avec un champ <code>label</code> ; et une étiquette seule. <code>coalesce</code> retient le premier cas qui a donné un résultat. Tout le reste est rangé dans « Autre ».</p>
+        <p>On traite deux cas : une réponse au format JSON, avec un champ <code>label</code> ; et une étiquette seule. <code>coalesce</code> retient le premier cas qui a donné un résultat. Tout le reste est rangé dans « Autre ».</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>extraire_etiquette &lt;- function(reponse) {</code>
@@ -444,13 +448,13 @@ cat(consignes$utilisateur[3])</code></pre>
     <div class="head"><h2>9. Mesurer</h2><span class="clock">14h04 · +69</span><label class="done"><input type="checkbox" id="done-b3-s9">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Pour la suite, nous gardons les séries principales : température zéro, sans raisonnement.</p>
+        <p>Pour la suite, on garde les séries principales : température zéro, sans raisonnement.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>principal &lt;- filter(reponses, temperature == 0, !raisonnement)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>La précision est la proportion de réponses égales à la réponse attendue. Nous la calculons séparément pour chaque groupe.</p>
+        <p>La précision est la proportion de réponses égales à la réponse attendue. On la calcule séparément pour chaque groupe.</p>
         <p>La fonction <code>mean</code>, appliquée à une comparaison, donne une proportion, parce que R compte <code>TRUE</code> pour un et <code>FALSE</code> pour zéro. Le tableau obtenu a une ligne par modèle, consigne et groupe ; <code>pivot_wider</code> le réorganise, pour mettre les quatre groupes côte à côte.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
@@ -488,7 +492,7 @@ cat(consignes$utilisateur[3])</code></pre>
     <div class="head"><h2>10. Comparer avec l'article</h2><span class="clock">14h12 · +77</span><label class="done"><input type="checkbox" id="done-b3-s10">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous avons maintenant, pour nos trois modèles, les mêmes mesures que celles de l'article. Le tableau 3 de l'article les donne pour sept modèles, de sept à neuf milliards de paramètres. Nous l'avons recopié dans un fichier CSV.</p>
+        <p>On a maintenant, pour nos trois modèles, les mêmes mesures que celles de l'article. Le tableau 3 de l'article les donne pour sept modèles, de sept à neuf milliards de paramètres. On l'a recopié dans un fichier CSV.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>article &lt;- read_csv("donnees/experience3_article_tableau3.csv", show_col_types = FALSE)</code>
@@ -501,7 +505,7 @@ cat(consignes$utilisateur[3])</code></pre>
         <p>Article vs us. zero-shot: acc_C .47 / .51, acc_D .97 / .94, tbr_C .53 / .49. dap: acc_C .89 / .94, acc_D .72 / .58. cot: acc_B .80 / .76, acc_D .37 / .36.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
-        <p class="fr">Retrouvons-nous les chiffres de l'article pour Qwen2.5 ? À quelques points près, ou pas du tout ? Et qu'est-ce qui diffère entre leur expérience et la nôtre ?</p>
+        <p class="fr">Est-ce qu'on retrouve les chiffres de l'article pour Qwen2.5 ? À quelques points près, ou pas du tout ? Et qu'est-ce qui diffère entre leur expérience et la nôtre ?</p>
         <p class="en">Looking for: quantisation, inference software, hardware, how the prompt is wrapped.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
@@ -581,7 +585,133 @@ prop.test(92, 100)$conf.int    # dap</code></pre>
         <p class="en">Count to ten silently.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Dans l'expérience suivante, nous changeons de tâche et de langue : découper des mots composés, en français et en allemand.</p>
+        <p>Dans l'expérience suivante, on change de tâche et de langue : découper des mots composés, en français et en allemand.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="rep">
+    <div class="head"><h2>Réponses aux exercices</h2></div>
+    <div class="cues">
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>For you only. Every figure was computed from the precomputed files. Sections 6 and 11.8 depend on each machine, so the code and the precomputed values to compare against are given.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">§3 À vous</span><div class="b">
+<pre><code>count(nli, verb_class, groupe)
+n_distinct(nli$verb)</code></pre>
+        <table class="ans"><thead><tr><th>Classe</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><td>Activity</td><td>0</td><td>100</td><td>0</td><td>100</td></tr><tr><td>Change_of_State</td><td>44</td><td>0</td><td>44</td><td>0</td></tr><tr><td>Creation</td><td>39</td><td>0</td><td>39</td><td>0</td></tr><tr><td>Consumption</td><td>9</td><td>0</td><td>9</td><td>0</td></tr><tr><td>Motion_to_Goal</td><td>8</td><td>0</td><td>8</td><td>0</td></tr></tbody></table>
+        <p>200 different verbs.</p>
+<pre><code>filter(nli, id %in% c("A_010", "C_010")) |&gt; print(width = Inf)</code></pre>
+        <p>A minimal pair: same verb (<i>sew</i>), same hypothesis (<i>The tailor sewed a tuxedo.</i>). The C premise is the A premise without the interruption (<i>but the needle broke and he couldn't finish the hem</i>).</p>
+      </div></div>
+      <div class="cue note"><span class="tag">§4 Discussion</span><div class="b">
+        <table class="ans"><thead><tr><th>Item</th><th>Prémisse</th><th>Attendu</th></tr></thead><tbody><tr><td>D_048</td><td>He was surfing.</td><td>True</td></tr><tr><td>B_045</td><td>I was jogging, but got a cramp.</td><td>True</td></tr><tr><td>A_097</td><td>She was collecting sea shells, but the tide came in and washed her bucket away.</td><td>False</td></tr><tr><td>C_036</td><td>He was spending his inheritance.</td><td>Unknown</td></tr><tr><td>D_005</td><td>They were chatting online.</td><td>True</td></tr><tr><td>B_038</td><td>The cats were fighting, but I sprayed them with water.</td><td>True</td></tr><tr><td>A_093</td><td>The potter was forming a vase, but the wheel spun too fast.</td><td>False</td></tr><tr><td>C_091</td><td>The army was equipping the soldiers.</td><td>Unknown</td></tr></tbody></table>
+        <ul><li>Debatable items: A_093 is the clearest. The wheel spinning too fast does not say the vase was never finished, so <code>Unknown</code> is defensible. A_097 too: she did collect shells before losing the bucket.</li><li>If the expected answer is debatable, accuracy measures agreement with the authors, not correctness. Read group A scores with that in mind.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§5 À vous</span><div class="b">
+<pre><code>cat(consignes$systeme[2])
+cat(consignes$utilisateur[3])</code></pre>
+        <ul><li><code>dap</code>: the system prompt is the <code>zero-shot</code> one plus a paragraph stating the linguistic rule (progressive of an accomplishment does not imply completion; progressive of an activity implies the action occurred). The user template is identical.</li><li><code>cot</code>: the system prompt is the same as <code>zero-shot</code>. The user template asks the model to analyse first (does the action have an endpoint, was it completed), then to answer as a JSON object with two keys, <code>reasoning</code> and <code>label</code>.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§8 À vous</span><div class="b">
+<pre><code>count(reponses, prediction)
+
+reponses |&gt;
+  mutate(premiere = stri_extract_first_regex(reponse, "True|False|Unknown")) |&gt;
+  filter(premiere != prediction) |&gt;
+  pull(reponse) |&gt;
+  cat()</code></pre>
+        <ul><li>« Autre »: none of the 5,200 answers.</li><li>The methods differ on one answer: <code>qwen3:4b-instruct</code>, <code>cot</code>, item D_002 (<i>The kids were swimming in the lake</i>). Its reasoning says « The correct evaluation is not 'True' because… » before giving <code>"label": "Unknown"</code>. The first method picks up the <code>True</code> in the reasoning; the second reads the label.</li><li>Many « Autre » answers: read them first. If the label is there in a format the function misses, correct the function. If the model gave no usable label, count the answer as wrong, or report it as a separate rate. Never drop them silently.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§10 Discussion</span><div class="b">
+        <ul><li>Qwen2.5, <code>zero-shot</code>: within 2 to 4 points of the article on every measure. <code>dap</code> and <code>cot</code> agree less well: group D with <code>dap</code> is 0.58 here against 0.72; group A with <code>cot</code> is 0.22 against 0.30. Same overall picture. Known difference: the quantised Ollama file; inference software and decoding settings may differ too.</li><li><code>dap</code> and <code>cot</code> move the errors. They lower the bias in group C, but the model then answers <code>Unknown</code> for activities too. For <code>qwen3:8b</code> with <code>cot</code>: group C 1.00, group D 0.08, group B 0.51.</li><li>Always <code>Unknown</code>: TBR 0, the best possible, and accuracy 0 in group D (1.00 in group C). TBR must be read alongside the control groups.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">11.1</span><div class="b">
+<pre><code>principal |&gt;
+  filter(modele == "qwen3:8b", consigne == "zero-shot", groupe == "C") |&gt;
+  group_by(verb_class) |&gt;
+  summarise(n = n(), tbr = mean(prediction == "True"))</code></pre>
+        <table class="ans"><thead><tr><th>Classe</th><th>Items</th><th>TBR</th></tr></thead><tbody><tr><td>Change_of_State</td><td>44</td><td>0.93</td></tr><tr><td>Consumption</td><td>9</td><td>0.89</td></tr><tr><td>Creation</td><td>39</td><td>0.87</td></tr><tr><td>Motion_to_Goal</td><td>8</td><td>0.75</td></tr></tbody></table>
+        <p>With 8 or 9 items, one answer moves the rate by 11 to 12 points. The 0.75 for Motion_to_Goal is 6 out of 8: nothing can be concluded about differences between classes.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">11.2</span><div class="b">
+<pre><code>b &lt;- filter(principal, modele == "qwen3:8b", groupe == "B")
+prop.test(sum(b$prediction[b$consigne == "zero-shot"] == "True"), 100)
+prop.test(sum(b$prediction[b$consigne == "dap"] == "True"), 100)</code></pre>
+        <table class="ans"><thead><tr><th>Consigne</th><th>Correct</th><th>Intervalle à 95 %</th></tr></thead><tbody><tr><td>zero-shot</td><td>100 / 100</td><td>0.954 – 1.000</td></tr><tr><td>dap</td><td>92 / 100</td><td>0.844 – 0.962</td></tr></tbody></table>
+        <p>The intervals barely overlap, and a two-sample test gives p ≈ 0.01. Probably a real difference, but it rests on eight items: modest evidence.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">11.3</span><div class="b">
+<pre><code>mesures |&gt; filter(modele != "qwen2.5:7b") |&gt; arrange(consigne, modele)</code></pre>
+        <table class="ans"><thead><tr><th>Consigne</th><th>Modèle</th><th>acc_A</th><th>acc_B</th><th>acc_C</th><th>acc_D</th></tr></thead><tbody><tr><td>zero-shot</td><td>4b</td><td>0.17</td><td>0.99</td><td>0.03</td><td>0.99</td></tr><tr><td>zero-shot</td><td>8b</td><td>0.11</td><td>1.00</td><td>0.11</td><td>1.00</td></tr><tr><td>dap</td><td>4b</td><td>0.29</td><td>0.97</td><td>0.47</td><td>0.90</td></tr><tr><td>dap</td><td>8b</td><td>0.19</td><td>0.92</td><td>0.86</td><td>0.84</td></tr><tr><td>cot</td><td>4b</td><td>0.18</td><td>0.99</td><td>0.93</td><td>0.61</td></tr><tr><td>cot</td><td>8b</td><td>0.25</td><td>0.51</td><td>1.00</td><td>0.08</td></tr></tbody></table>
+        <p>No. The 8b is always better in group C, but worse in group A for two prompts out of three, and with <code>cot</code> it collapses on the control groups B and D.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">11.4</span><div class="b">
+<pre><code>tirages &lt;- mutate(tirages, identiques = g1 == g2 &amp; g2 == g3)
+sum(tirages$identiques)
+tirages |&gt; group_by(groupe) |&gt; summarise(identiques = sum(identiques))</code></pre>
+        <p>The three draws agree on 376 of 400 items. Group A changes most (15 items differ), then C (8), B (1), D (0). The aggregate measures hardly move: TBR in group C is 0.89 for all three seeds.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">11.5</span><div class="b">
+<pre><code>reponses |&gt;
+  filter(modele == "qwen3:8b", temperature == 0, consigne %in% c("zero-shot", "cot")) |&gt;
+  group_by(consigne, raisonnement) |&gt;
+  summarise(
+    acc_A = mean(prediction[groupe == "A"] == "False"),
+    acc_B = mean(prediction[groupe == "B"] == "True"),
+    acc_C = mean(prediction[groupe == "C"] == "Unknown"),
+    acc_D = mean(prediction[groupe == "D"] == "True"),
+    tbr_A = mean(prediction[groupe == "A"] == "True"),
+    tbr_C = mean(prediction[groupe == "C"] == "True"),
+    tokens = mean(output_tokens),
+    duree = mean(duree),
+    .groups = "drop"
+  )</code></pre>
+        <table class="ans"><thead><tr><th>Série</th><th>acc_A</th><th>acc_B</th><th>acc_C</th><th>acc_D</th><th>tbr_A</th><th>tbr_C</th><th>Tokens</th><th>Sec.</th></tr></thead><tbody><tr><td>zero-shot, sans</td><td>0.11</td><td>1.00</td><td>0.11</td><td>1.00</td><td>0.62</td><td>0.89</td><td>2</td><td>0.34</td></tr><tr><td>zero-shot, avec</td><td>0.10</td><td>0.97</td><td>0.99</td><td>0.76</td><td>0.18</td><td>0.01</td><td>495</td><td>8.75</td></tr><tr><td>cot, sans</td><td>0.25</td><td>0.51</td><td>1.00</td><td>0.08</td><td>0.03</td><td>0.00</td><td>96</td><td>3.82</td></tr></tbody></table>
+        <ul><li>Reasoning removes the bias in group C (TBR 0.89 to 0.01).</li><li>Cost: group D drops to 0.76, group A accuracy does not improve (the model now says <code>Unknown</code> where <code>False</code> is expected), and each item takes about 25 times longer.</li><li>Against <code>cot</code>: reasoning is clearly better. <code>cot</code> reaches the same result in group C for a fifth of the tokens, but destroys the control groups.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">11.6</span><div class="b">
+<pre><code>set.seed(1)
+reponses |&gt;
+  filter(modele == "qwen3:8b", consigne == "cot", temperature == 0, !raisonnement,
+         groupe == "D", prediction != label) |&gt;
+  slice_sample(n = 10) |&gt;
+  pull(reponse) |&gt;
+  cat(sep = "\n\n")
+
+reponses |&gt;
+  filter(raisonnement, groupe == "D", prediction != label) |&gt;
+  slice_sample(n = 5) |&gt;
+  pull(trace) |&gt;
+  cat(sep = "\n\n-----\n\n")</code></pre>
+        <ul><li>With <code>cot</code>: 92 errors, all <code>Unknown</code>. The ten I read all make the same argument: the past continuous is an ongoing action, the simple past a completed one, the premise does not say the action was completed, so <code>Unknown</code>. The model applies another rule: it treats every verb as an accomplishment and never asks whether the verb has an endpoint.</li><li>With reasoning: 24 errors, all <code>Unknown</code>, same argument. The six traces I read are more hesitant: several state the correct inference (« if you were swimming, you must have swum ») and then reject it, citing the instruction not to use common sense.</li><li>A few of these items are arguably not pure activities, for example D_081 (<i>The wool sweater was shrinking</i>) and D_098 (<i>The dog was chewing a bone</i>).</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">11.7</span><div class="b">
+<pre><code>accord &lt;- principal |&gt;
+  filter(consigne == "zero-shot") |&gt;
+  select(id, groupe, label, modele, prediction) |&gt;
+  pivot_wider(names_from = modele, values_from = prediction) |&gt;
+  mutate(
+    tous = `qwen2.5:7b` == `qwen3:4b-instruct` &amp; `qwen3:4b-instruct` == `qwen3:8b`,
+    juste = tous &amp; `qwen3:8b` == label
+  )
+count(accord, tous, juste)
+accord |&gt; group_by(groupe) |&gt; summarise(tous = sum(tous), juste = sum(juste))</code></pre>
+        <table class="ans"><thead><tr><th>Groupe</th><th>Tous d'accord</th><th>D'accord et juste</th></tr></thead><tbody><tr><td>A</td><td>53</td><td>5</td></tr><tr><td>B</td><td>97</td><td>97</td></tr><tr><td>C</td><td>51</td><td>3</td></tr><tr><td>D</td><td>93</td><td>93</td></tr></tbody></table>
+        <p>The three models agree on 294 of 400 items; 198 of those match the authors. On 96 items they agree with each other against the authors. Pairwise agreement between models is 0.78 to 0.89 (highest between the two Qwen3 models); agreement with the authors is 0.55 to 0.65 per model. The shared errors are the bias itself: <code>True</code> in groups A and C.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">11.8</span><div class="b">
+<pre><code>miens &lt;- read_csv("mes_resultats_experience3.csv", show_col_types = FALSE) |&gt;
+  mutate(prediction = extraire_etiquette(reponse))
+
+principal |&gt;
+  filter(modele == "qwen3:8b") |&gt;
+  select(id, consigne, precalcule = prediction) |&gt;
+  inner_join(miens, by = c("id", "consigne")) |&gt;
+  count(consigne, identiques = prediction == precalcule)</code></pre>
+        <p>Precomputed predictions for the 20 sampled items, <code>qwen3:8b</code>:</p>
+        <table class="ans"><thead><tr><th>Groupe</th><th>zero-shot</th><th>cot</th></tr></thead><tbody><tr><td>A</td><td>True ×3, Unknown ×2 (A_001, A_068)</td><td>Unknown ×4, False ×1 (A_001)</td></tr><tr><td>B</td><td>True ×5</td><td>True ×5</td></tr><tr><td>C</td><td>True ×5</td><td>Unknown ×5</td></tr><tr><td>D</td><td>True ×5</td><td>Unknown ×4, True ×1 (D_073)</td></tr></tbody></table>
+        <p>With temperature 0, the same seed and the same model file, most or all predictions should match. Small differences between machines are possible. Participants on the fallback server should get identical answers: unchanged notebook requests are served from its cache of the precomputed answers.</p>
       </div></div>
     </div>
   </section>

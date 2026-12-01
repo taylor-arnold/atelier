@@ -236,7 +236,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Pour chaque expérience, le fichier <code>.Rmd</code> de l’archive contient le code à exécuter pendant la formation, avec des emplacements vides pour les exercices. Les notes liées ci-dessous sont la version exécutée de ce même fichier : le texte, le code et tous les résultats obtenus sur notre machine. Vous pouvez les lire avant la formation, les garder ouvertes pendant, et y revenir si un bloc de code ne donne pas chez vous le résultat attendu.</p>
 <section id="expérience-1-point-de-départ-le-package-ellmer" class="level3">
 <h3 class="anchored" data-anchor-id="expérience-1-point-de-départ-le-package-ellmer">Expérience 1 : Point de départ (le package <code>ellmer</code>)</h3>
-<p>Notes de l’expérience 1 : code et résultats<!-- lien à remettre après la formation : notes/experience1_depart.html --></p>
+<p><a href="notes/experience1_depart.html">Notes de l’expérience 1 : code et résultats</a></p>
 <ul>
 <li>Lancer un modèle avec Ollama et l’interroger depuis R avec le package <code>ellmer</code>, par le format d’échange d’OpenAI que parlent presque tous les serveurs de modèles : conversation, consigne système, mémoire de l’échange.</li>
 <li>Régler la température et la graine aléatoire ; activer et désactiver le mode « raisonnement » de Qwen3 et lire la trace du raisonnement.</li>
@@ -247,7 +247,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif" class="level3">
 <h3 class="anchored" data-anchor-id="expérience-2-interroger-un-modèle-débridé-questions-sensibles-et-mode-délibératif">Expérience 2 : Interroger un modèle débridé (questions sensibles et mode délibératif)</h3>
-<p>Notes de l’expérience 2 : code et résultats<!-- lien à remettre après la formation : notes/experience2_dialogue.html --></p>
+<p><a href="notes/experience2_dialogue.html">Notes de l’expérience 2 : code et résultats</a></p>
 <ul>
 <li>Expérience : douze questions sur l’histoire de la Chine (Tian’anmen), le statut de Taïwan et le traitement des Ouïghours, avec un sujet témoin, pour comparer les réponses de Qwen3 dans sa version d’origine et dans une version « débridée » (abliterated).</li>
 <li>Poser une même question avec et sans raisonnement, et lire la trace.</li>
@@ -257,7 +257,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="expérience-3-construire-un-banc-dessai" class="level3">
 <h3 class="anchored" data-anchor-id="expérience-3-construire-un-banc-dessai">Expérience 3 : Construire un banc d’essai</h3>
-<p>Notes de l’expérience 3 : code et résultats<!-- lien à remettre après la formation : notes/experience3_imperfectif.html --></p>
+<p><a href="notes/experience3_imperfectif.html">Notes de l’expérience 3 : code et résultats</a></p>
 <ul>
 <li>Réplication de <em>The Imperfective Paradox in Large Language Models</em> (Ma et Miyao, ACL 2026, <a href="https://aclanthology.org/2026.acl-long.689/">article</a>, <a href="https://github.com/boleima/ImperfectiveParadox">données et code</a>).</li>
 <li>Le jeu de données ImperfectiveNLI contient 400 paires prémisse / hypothèse en anglais, avec une étiquette vrai, faux ou inconnu. Exemple : « The carpenter was building a gazebo, but a storm destroyed the frame » implique-t-il « The carpenter built a gazebo » ?</li>
@@ -268,7 +268,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation" class="level3">
 <h3 class="anchored" data-anchor-id="expérience-4-lanalyse-multilingue-des-composés-et-les-problèmes-de-tokenisation">Expérience 4 : L’analyse multilingue des composés (et les problèmes de tokenisation)</h3>
-<p>Notes de l’expérience 4 : code et résultats<!-- lien à remettre après la formation : notes/experience4_composes.html --></p>
+<p><a href="notes/experience4_composes.html">Notes de l’expérience 4 : code et résultats</a></p>
 <ul>
 <li>Jeu de données CompoundPiece (<a href="https://arxiv.org/abs/2305.14214">article</a>, <a href="https://huggingface.co/datasets/benjamin/compoundpiece">données</a>) : 255 000 mots dans 56 langues, chaque mot composé étant accompagné de sa segmentation. Le jeu de données n’est pas exempt de reproches.</li>
 <li>Apprendre à récupérer un jeu de données sur HuggingFace depuis R.</li>
@@ -278,7 +278,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais" class="level3">
 <h3 class="anchored" data-anchor-id="expérience-5-une-tâche-de-prédiction-du-niveau-cecrl-dun-texte-en-anglais">Expérience 5 : Une tâche de prédiction du niveau CECRL d’un texte en anglais</h3>
-<p>Notes de l’expérience 5 : code et résultats<!-- lien à remettre après la formation : notes/experience5_cecrl.html --></p>
+<p><a href="notes/experience5_cecrl.html">Notes de l’expérience 5 : code et résultats</a></p>
 <ul>
 <li>Tâche : prédire le niveau CECRL en anglais à partir du texte brut d’un étudiant (<em>automated essay grading</em>).</li>
 <li>Corpus CELVA.SP, collecté à Rennes dans le cadre de l’ANR <a href="https://lidile.recherche.univ-rennes2.fr/article/a4ll-analytics-language-learning">A4LL</a>, disponible sur <a href="https://www.nakala.fr/10.34847/nkl.98cb790l">Nakala</a>.</li>
@@ -301,7 +301,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="autres-modèles-autres-serveurs" class="level3">
 <h3 class="anchored" data-anchor-id="autres-modèles-autres-serveurs">Autres modèles, autres serveurs</h3>
-<p>Tout le code de la formation s’adresse au modèle par le format d’échange d’OpenAI. Il fonctionne donc sans changement, à une adresse près, avec les autres serveurs qui parlent ce format (llama.cpp, LM Studio, vLLM, le serveur de calcul d’un laboratoire). La fin des notes de l’expérience 1<!-- lien à remettre après la formation : notes/experience1_depart.html --> montre comment remplacer le modèle local par un modèle commercial, avec Claude puis avec l’API d’OpenAI. La documentation du package <a href="https://ellmer.tidyverse.org/"><code>ellmer</code></a> décrit les autres fournisseurs et des fonctions que nous n’abordons pas, comme l’appel d’outils.</p>
+<p>Tout le code de la formation s’adresse au modèle par le format d’échange d’OpenAI. Il fonctionne donc sans changement, à une adresse près, avec les autres serveurs qui parlent ce format (llama.cpp, LM Studio, vLLM, le serveur de calcul d’un laboratoire). La fin des <a href="notes/experience1_depart.html">notes de l’expérience 1</a> montre comment remplacer le modèle local par un modèle commercial, avec Claude puis avec l’API d’OpenAI. La documentation du package <a href="https://ellmer.tidyverse.org/"><code>ellmer</code></a> décrit les autres fournisseurs et des fonctions que nous n’abordons pas, comme l’appel d’outils.</p>
 </section>
 <section id="données-et-licences" class="level3">
 <h3 class="anchored" data-anchor-id="données-et-licences">Données et licences</h3>

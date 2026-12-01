@@ -85,7 +85,11 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
 @media (max-width: 30rem) {
   .cue, .key { grid-template-columns: 1fr; gap: .15rem; }
   .tag { padding-top: 0; }
-}
+}/* Answers section: presenter-only reference, small type. */
+table.ans { border-collapse: collapse; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; display: block; max-width: 100%; overflow-x: auto; }
+table.ans th, table.ans td { border-bottom: 1px solid var(--line); padding: .2rem .6rem .2rem 0; text-align: left; vertical-align: top; }
+table.ans th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+#rep .b ul { margin: 0; padding-left: 1.1rem; font-size: .92rem; color: var(--muted); max-width: 38rem; display: flex; flex-direction: column; gap: .3rem; }
 </style>
 
 
@@ -93,7 +97,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
   <div class="bar">
     <strong>Expérience 4</strong>
     <nav aria-label="Sections">
-      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#secours">Phrases</a>
+      <a href="#s0">0</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#rep">Rép.</a><a href="#secours">Phrases</a>
     </nav>
     <div class="size"><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="bigger" aria-label="Larger text">A+</button></div>
   </div>
@@ -112,10 +116,10 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
     <div class="head"><h2>0. Ouverture</h2><span class="clock">14h30 · +0</span><label class="done"><input type="checkbox" id="done-b4-s0">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous passons à l'expérience 4. Ouvrez le fichier <code>experience4_composes.Rmd</code>.</p>
-        <p>Dans cette expérience, nous demandons à un modèle de découper des mots composés, en français et en allemand. Le jeu de données vient de l'article <i>CompoundPiece</i>, de Minixhofer, Pfeiffer et Vulić, publié en 2023.</p>
+        <p>On passe à l'expérience 4. Ouvrez le fichier <code>experience4_composes.Rmd</code>.</p>
+        <p>Dans cette expérience, on demande à un modèle de découper des mots composés, en français et en allemand. Le jeu de données vient de l'article <i>CompoundPiece</i>, de Minixhofer, Pfeiffer et Vulić, publié en 2023.</p>
         <p>L'expérience 3 partait d'un jeu de test soigneusement construit par des linguistes. Celui-ci est d'une autre nature : il a été extrait automatiquement du Wiktionnaire, pour des dizaines de langues, et il est beaucoup plus grand. Ce genre de ressource est très répandu. Et il pose une question que l'expérience 3 n'avait fait qu'effleurer : quand le modèle n'est pas d'accord avec la référence, lequel des deux a tort ?</p>
-        <p>Cette expérience définit aussi une notion dont nous parlons depuis ce matin : le token. Nous verrons si la façon dont le modèle découpe les mots explique ses erreurs.</p>
+        <p>Cette expérience définit aussi une notion dont on parle depuis ce matin : le token. On verra si la façon dont le modèle découpe les mots explique ses erreurs.</p>
       </div></div>
     </div>
   </section>
@@ -143,14 +147,14 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Pour télécharger un fichier, on construit son adresse en quatre morceaux : l'adresse de HuggingFace ; le nom de l'auteur et du jeu de données ; les mots <code>resolve/main</code> ; et le chemin du fichier.</p>
-        <p><code>read_csv</code> sait lire directement une adresse web : il suffit de lui donner l'adresse à la place d'un chemin de fichier. Nous enregistrons aussitôt le fichier sur le disque, pour ne pas dépendre de la connexion par la suite, et pour garder la version exacte des données sur laquelle nous avons travaillé.</p>
+        <p><code>read_csv</code> sait lire directement une adresse web : il suffit de lui donner l'adresse à la place d'un chemin de fichier. On enregistre aussitôt le fichier sur le disque, pour ne pas dépendre de la connexion par la suite, et pour garder la version exacte des données sur laquelle on a travaillé.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>url &lt;- "https://huggingface.co/datasets/benjamin/compoundpiece/resolve/main/wiktionary/valid.csv"</code>
         <p>This chunk is eval=FALSE (1.5 MB download). Run it by hand if your connection is good.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Si votre connexion est lente, passez ce bloc : les deux fichiers sont déjà dans le dossier <code>donnees</code>. Les auteurs les ont séparés en une partie d'entraînement et une partie de validation. Cette distinction ne nous sert pas ici : nous les empilons avec <code>bind_rows</code>.</p>
+        <p>Si votre connexion est lente, passez ce bloc : les deux fichiers sont déjà dans le dossier <code>donnees</code>. Les auteurs les ont séparés en une partie d'entraînement et une partie de validation. Cette distinction ne nous sert pas ici : on les empile avec <code>bind_rows</code>.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>cp &lt;- bind_rows(</code>
@@ -171,7 +175,7 @@ ul.phr small { display: block; color: var(--muted); font-size: .85rem; }
         <code>cp |&gt; filter(lang == "de", type == "positive") |&gt; slice(1:10)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le tableau complet compte environ deux cent cinquante-cinq mille mots. Combien par langue ? Nous comptons les lignes par langue et par type, puis nous mettons les deux types côte à côte, et nous trions par nombre de composés.</p>
+        <p>Le tableau complet compte environ deux cent cinquante-cinq mille mots. Combien par langue ? On compte les lignes par langue et par type, puis on met les deux types côte à côte, et on trie par nombre de composés.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>cp |&gt; count(lang, type) |&gt;</code>
@@ -243,7 +247,7 @@ cp |&gt;
     <div class="head"><h2>5. La tâche et les consignes</h2><span class="clock">14h54 · +24</span><label class="done"><input type="checkbox" id="done-b4-s5">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Malgré ces réserves, nous allons nous servir de ce jeu de données, en gardant à l'esprit ce que nous venons de voir. Nous avons tiré quatre cents mots : cent composés et cent non composés, pour chacune des deux langues.</p>
+        <p>Malgré ces réserves, on va se servir de ce jeu de données, en gardant à l'esprit ce qu'on vient de voir. On a tiré quatre cents mots : cent composés et cent non composés, pour chacune des deux langues.</p>
         <p>Les mots non composés sont indispensables : sans eux, un modèle qui découperait tout obtiendrait un bon score. La colonne <code>tokens</code> sera expliquée dans la section 8.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
@@ -288,14 +292,14 @@ cp |&gt;
     <div class="head"><h2>6. Mesurer</h2><span class="clock">15h02 · +32</span><label class="done"><input type="checkbox" id="done-b4-s6">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Voici les réponses calculées à l'avance, pour les quatre cents mots, deux modèles et deux consignes. Nous les joignons à l'échantillon, pour retrouver le mot et sa segmentation de référence.</p>
+        <p>Voici les réponses calculées à l'avance, pour les quatre cents mots, deux modèles et deux consignes. On les joint à l'échantillon, pour retrouver le mot et sa segmentation de référence.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>reponses &lt;- read_csv("donnees/experience4_reponses.csv", show_col_types = FALSE)</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Le nettoyage est plus simple qu'à l'expérience 3, puisque le modèle répond par un seul mot. Nous enlevons les espaces autour de la réponse, et nous ignorons la différence entre majuscules et minuscules.</p>
-        <p>Nous calculons deux mesures. <code>exact</code> : la réponse est identique à la colonne <code>segmentation</code>. Et <code>lettres</code> : en retirant les traits d'union, on retrouve bien le mot de départ. Si ce n'est pas le cas, le modèle n'a pas respecté la consigne : il a changé des lettres.</p>
+        <p>Le nettoyage est plus simple qu'à l'expérience 3, puisque le modèle répond par un seul mot. On enlève les espaces autour de la réponse, et on ignore la différence entre majuscules et minuscules.</p>
+        <p>On calcule deux mesures. <code>exact</code> : la réponse est identique à la colonne <code>segmentation</code>. Et <code>lettres</code> : en retirant les traits d'union, on retrouve bien le mot de départ. Si ce n'est pas le cas, le modèle n'a pas respecté la consigne : il a changé des lettres.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>reponses &lt;- reponses |&gt; mutate(</code>
@@ -325,7 +329,7 @@ cp |&gt;
     <div class="head"><h2>7. Qui a tort : le modèle ou la référence ?</h2><span class="clock">15h09 · +39</span><label class="done"><input type="checkbox" id="done-b4-s7">done</label></div>
     <div class="cues">
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Un score de 0,36 pour les composés français : est-ce le modèle qui est mauvais, ou la référence ? Nous avons vu à la section 4 que beaucoup de découpages sont discutables. La seule façon de le savoir est de lire les désaccords. En voici vingt-cinq, tirés au hasard, pour le français.</p>
+        <p>Un score de 0,36 pour les composés français : est-ce le modèle qui est mauvais, ou la référence ? On a vu à la section 4 que beaucoup de découpages sont discutables. La seule façon de le savoir est de lire les désaccords. En voici vingt-cinq, tirés au hasard, pour le français.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>desaccords &lt;- reponses |&gt;</code>
@@ -337,7 +341,7 @@ cp |&gt;
 table(decisions)</code></pre>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Merci. Je lis vos totaux. Nous ne sommes pas d'accord entre nous, et c'est normal. Mais personne, je crois, ne donne raison à la référence vingt-cinq fois sur vingt-cinq.</p>
+        <p>Merci. Je lis vos totaux. On n'est pas d'accord entre nous, et c'est normal. Mais personne, je crois, ne donne raison à la référence vingt-cinq fois sur vingt-cinq.</p>
       </div></div>
       <div class="cue ask"><span class="tag">Ask</span><div class="b">
         <p class="fr">Si l'on retirait du calcul les items où la référence est discutable, que deviendrait le score du modèle ? Et que faudrait-il écrire dans un article ?</p>
@@ -352,21 +356,21 @@ table(decisions)</code></pre>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Passons à la tokenisation. Un modèle de langue ne lit ni des lettres, ni des mots. Avant d'entrer dans le modèle, le texte est découpé en tokens : des morceaux choisis une fois pour toutes, avant l'entraînement, d'après leur fréquence dans un grand corpus.</p>
         <p>Un mot fréquent est un seul token. Un mot rare est découpé en plusieurs morceaux, qui ne correspondent pas forcément à des morphèmes. C'est la sous-tokenisation.</p>
-        <p>Ollama ne donne pas accès à ce découpage. Nous utilisons le fichier du tokeniseur de Qwen3, publié sur HuggingFace, avec le package <code>tok</code>. Si ce package n'est pas installé chez vous, regardez mon écran : la colonne <code>tokens</code> du tableau contient déjà le résultat.</p>
+        <p>Ollama ne donne pas accès à ce découpage. On utilise le fichier du tokeniseur de Qwen3, publié sur HuggingFace, avec le package <code>tok</code>. Si ce package n'est pas installé chez vous, regardez mon écran : la colonne <code>tokens</code> du tableau contient déjà le résultat.</p>
         <p>Le tokeniseur transforme un texte en une suite de numéros : chaque numéro désigne un token de son vocabulaire. La méthode <code>decode</code> fait le chemin inverse.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>tk &lt;- tok::tokenizer$from_file("donnees/tokeniseur/qwen3_tokenizer.json")</code>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Pour plusieurs mots, nous répétons l'opération dans une boucle, et nous collons les tokens avec une barre verticale.</p>
+        <p>Pour plusieurs mots, on répète l'opération dans une boucle, et on colle les tokens avec une barre verticale.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>for (mot in c("maison", "Zitronenbaum", "autrefois", "anticonstitutionnellement")) {</code>
         <p>Verified: ma|ison · Z|it|ron|en|baum · aut|re|fois · ant|icon|stitution|nel|lement.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>« Maison » fait deux tokens : « ma » et « ison ». « Anticonstitutionnellement » en fait cinq, et aucun ne correspond à une syllabe. Souvenez-vous de l'expérience 1 : nous demandions au modèle une rime, c'est-à-dire des sons qu'il ne voit pas.</p>
+        <p>« Maison » fait deux tokens : « ma » et « ison ». « Anticonstitutionnellement » en fait cinq, et aucun ne correspond à une syllabe. Souvenez-vous de l'expérience 1 : on demandait au modèle une rime, c'est-à-dire des sons qu'il ne voit pas.</p>
       </div></div>
       <div class="cue turn"><span class="tag">Their turn · 3 min</span><div class="b">
         <p class="fr">À vous : trois minutes. Tokenisez votre prénom, le nom de votre ville, un mot rare de votre spécialité. Collez le résultat le plus surprenant dans la discussion.</p>
@@ -377,7 +381,7 @@ table(decisions)</code></pre>
         <p class="en">Verified: Taylor (one token) · Rich|mond · ling|u|istique.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Regardez « linguistique » : « ling », « u », « istique ». À l'expérience 1, quand nous demandions une rime, le modèle répondait « istique ». Ce n'était pas un mot : c'était un token.</p>
+        <p>Regardez « linguistique » : « ling », « u », « istique ». À l'expérience 1, quand on demandait une rime, le modèle répondait « istique ». Ce n'était pas un mot : c'était un token.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>La colonne <code>tokens</code> de notre échantillon a été calculée de cette façon. Combien de tokens par mot ? Il suffit de compter les barres verticales, et d'ajouter un.</p>
@@ -401,7 +405,7 @@ table(decisions)</code></pre>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
         <p>Dans « Zitronen-baum », la seule frontière de la référence est après la huitième lettre. Les frontières de tokens sont après les lettres 1, 3, 6 et 8. La frontière de la référence est donc aussi une frontière de tokens.</p>
-        <p>Nous dirons qu'un composé est aligné si toutes les frontières de la référence sont aussi des frontières de tokens. La fonction <code>mapply</code> applique le test à chaque mot, en parcourant les deux listes de frontières en même temps.</p>
+        <p>On dira qu'un composé est aligné si toutes les frontières de la référence sont aussi des frontières de tokens. La fonction <code>mapply</code> applique le test à chaque mot, en parcourant les deux listes de frontières en même temps.</p>
       </div></div>
       <div class="cue run"><span class="tag">Run</span><div class="b">
         <code>composes &lt;- echantillon |&gt;</code>
@@ -425,7 +429,7 @@ table(decisions)</code></pre>
         <p class="en">Looking for: frequent, short components are more often whole tokens and are also easier to recognise.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Les composants fréquents sont plus souvent des tokens entiers, et ils sont aussi plus faciles à reconnaître. La tokenisation et la fréquence varient ensemble : nous avons une corrélation, pas encore une explication.</p>
+        <p>Les composants fréquents sont plus souvent des tokens entiers, et ils sont aussi plus faciles à reconnaître. La tokenisation et la fréquence varient ensemble : on a une corrélation, pas encore une explication.</p>
       </div></div>
     </div>
   </section>
@@ -458,7 +462,147 @@ table(decisions)</code></pre>
         <p>Trois. Le modèle voit des tokens, pas des lettres. Cela aide à comprendre certaines erreurs. Mais une corrélation avec la tokenisation n'est pas une explication : d'autres propriétés des mots varient en même temps.</p>
       </div></div>
       <div class="cue say"><span class="tag">Say</span><div class="b">
-        <p>Nous faisons une pause de quinze minutes. Nous reprenons à quinze heures cinquante, pour la dernière expérience.</p>
+        <p>On fait une pause de quinze minutes. On reprend à quinze heures cinquante, pour la dernière expérience.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="rep">
+    <div class="head"><h2>Réponses aux exercices</h2></div>
+    <div class="cues">
+      <div class="cue note"><span class="tag">Note</span><div class="b">
+        <p>For you only. Every figure was computed from the data files. The « À vous » in sections 5 and 8 and exercise 9.5 are open: only code is given. The verdicts in section 7 are my own reading and are meant to be argued with.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">§3 À vous</span><div class="b">
+<pre><code>n_distinct(cp$lang)
+
+cp |&gt;
+  count(lang, type) |&gt;
+  pivot_wider(names_from = type, values_from = n) |&gt;
+  arrange(desc(positive)) |&gt;
+  mutate(rang = row_number()) |&gt;
+  filter(lang == "fr")</code></pre>
+        <p>56 languages. French has 284 compounds (and 283 non-compounds) and ranks 39th. The top four: Finnish 70,796, English 23,655, German 21,451, Dutch 15,945.</p>
+        <p>Explanation: the data are extracted from Wiktionary, from entries whose etymology section marks the word as a compound. Coverage follows the editors' activity, and favours languages that write compounds as one word. Most French compounds are written with a hyphen or spaces (<i>porte-monnaie</i>, <i>pomme de terre</i>) and are not in this set.</p>
+      </div></div>
+      <div class="cue note"><span class="tag">§4 Discussion</span><div class="b">
+        <ul><li>Real compounds: <i>zoocinéma</i>, <i>contreproductif</i>, <i>abribus</i>, <i>restobar</i>, <i>labiovélaire</i>, <i>conchyliculture</i>, <i>malaisé</i>, <i>vermoulu</i>.</li><li>Proper names: <i>Belleterre</i>, <i>Lepage</i>, <i>Lamour</i>, <i>Beaumont</i>, <i>Untel</i>.</li><li>Fused grammatical words: <i>néanmoins</i>, <i>lesquels</i>, <i>pourtant</i>, <i>cela</i>, <i>tantôt</i>, <i>méshui</i>, <i>éyoù</i>.</li><li>Derivatives: <i>Congolais</i>, <i>togolais</i> (cut as <i>Congol-ais</i>, <i>togol-ais</i>).</li><li>Cuts that follow the etymology, not the form: <i>ver-glas</i>, <i>sou-coupe</i>, <i>tor-col</i>, <i>bé-gueule</i>, <i>mor-doré</i>, <i>tant-ôt</i>, <i>chie-n-lit</i>. One looks plainly wrong: <i>mésos-uchien</i> (one would expect <i>méso-suchien</i>).</li><li>Not representative: only compounds written as one word are here.</li><li>Asking a model to recover <code>segmentation</code> measures agreement with Wiktionary's etymology sections, not the ability to segment compounds.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§4 À vous</span><div class="b">
+<pre><code>set.seed(3)
+cp |&gt;
+  filter(lang == "de", type == "positive") |&gt;
+  slice_sample(n = 30) |&gt;
+  select(word, norm, segmentation) |&gt;
+  print(n = 30)
+
+filter(cp, word == "Staatssicherheit")</code></pre>
+        <ul><li>The problem is much smaller in German: nearly all thirty are real compounds (<i>Käsebrot</i>, <i>Benzinmotor</i>, <i>Benutzeroberfläche</i>, <i>Hagelwetter</i>).</li><li>Linking <i>s</i>: it disappears in <code>norm</code> (<i>Staat-Sicherheit</i>, <i>Funktion-Wäsche</i>, <i>Krokodil-Träne</i>) and stays attached to the first component in <code>segmentation</code> (<i>Staats-sicherheit</i>, <i>Funktions-wäsche</i>, <i>Krokodils-träne</i>).</li><li>Same for <i>-n</i> (<i>Blumen-händler</i>, norm <i>Blume-Händler</i>) and verb stems (<i>Reibe-brett</i>, norm <i>reiben-Brett</i>). <code>segmentation</code> also puts the second component in lower case.</li><li>The German non-compounds are less clean: the same draw gives <i>Blitzlicht</i> and <i>Kohlrabe</i>, both labelled <code>negative</code>.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§5 À vous</span><div class="b">
+        <p>Open. A template, with the system prompt rewritten in German:</p>
+<pre><code>systeme_de &lt;- "Du bist Morphologe. Du bekommst ein Wort und seine Sprache. Wenn es ein Kompositum ist, schreibe es mit Bindestrichen zwischen den Bestandteilen, ohne einen Buchstaben zu ändern. Sonst schreibe es unverändert. Antworte nur mit dem Wort."
+
+conv_de &lt;- chat_openai_compatible(
+  base_url = adresse,
+  credentials = function() "ollama",
+  model = modele,
+  system_prompt = systeme_de,
+  params = params(temperature = 0, seed = 1, reasoning_effort = "none")
+)
+reponses_de &lt;- parallel_chat_text(conv_de, as.list(questions), max_active = 1)
+mutate(vingt_rep, reponse_de = reponses_de) |&gt; select(word, segmentation, reponse, reponse_de)</code></pre>
+      </div></div>
+      <div class="cue note"><span class="tag">§6 Discussion</span><div class="b">
+        <ul><li>Best in German: with examples, 0.73 of compounds exact for both models, against 0.36 (8b) and 0.38 (4b) in French.</li><li>Examples help on compounds: German 0.30 to 0.73 (8b) and 0.49 to 0.73 (4b); French 0.20 to 0.36 and 0.16 to 0.38. They hurt on German non-compounds, which the models then over-segment: 0.95 to 0.76 (8b), 0.95 to 0.83 (4b).</li><li>Always copying the word: 1.00 on non-compounds, 0.50 overall. The four series score 0.61 to 0.72 overall, so not far above it.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§7 À vous</span><div class="b">
+        <p>68 disagreements in French for <code>qwen3:8b</code> with examples: 64 compounds, 4 non-compounds. A second reading of the 25 drawn with <code>set.seed(4)</code>, word by word. It differs from the one in section 7 above on a few words (<i>Bellevue</i>, <i>bonjour/hi</i>, <i>chienlit</i>), which is the point of the exercise:</p>
+        <table class="ans"><thead><tr><th>Verdict</th><th>N</th><th>Mots</th></tr></thead><tbody><tr><td>R, référence</td><td>8</td><td>aisé, zoocinéma, sérum, intentionné, croquembouche, motocrotte, chienlit, deltaplane</td></tr><tr><td>M, modèle</td><td>5</td><td>cloporte, prud'homme, balèvre, lingot, Togolais</td></tr><tr><td>2, les deux</td><td>10</td><td>beaucoup, morpion, Bellevue, Lefevre, Dubuisson, éyoù, Clerval, mademoiselle, Desmarais, surtout</td></tr><tr><td>0, aucun</td><td>2</td><td>bonjour/hi, presqu'île</td></tr></tbody></table>
+<pre><code>decisions &lt;- c("M","R","0","2","0","2","R","2","R","2","R","M","2",
+               "R","2","2","R","R","M","M","2","2","R","2","M")
+table(decisions)</code></pre>
+        <ul><li>The reference is clearly right in only about a third of the disagreements. The model's typical « error » is to leave a proper name or a fused word uncut (<i>Lefevre</i>, <i>surtout</i>, <i>beaucoup</i>).</li><li>Without the debatable items, the score on French compounds would rise well above 0.36. In an article: report the score with and without them, describe how the reference was built, and publish the sample of disagreements with the verdicts.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">§8 À vous</span><div class="b">
+        <p>Open. The four words of the notebook give: <code>ma|ison</code>, <code>Z|it|ron|en|baum</code>, <code>aut|re|fois</code>, <code>ant|icon|stitution|nel|lement</code>. Worth pointing out: the same word is cut differently inside a sentence, where it is preceded by a space.</p>
+<pre><code>for (mot in c("Taylor", "Richmond", "antépénultième", "Le chat dort sur le canapé.")) {
+  ids &lt;- tk$encode(mot, add_special_tokens = FALSE)$ids
+  cat(mot, ":", stri_paste(sapply(ids, tk$decode), collapse = "|"), "\n")
+}</code></pre>
+      </div></div>
+      <div class="cue note"><span class="tag">§8 Discussion</span><div class="b">
+        <p>Aligned compounds: 69 of 100 in German, 42 of 100 in French. Proportion exact:</p>
+        <table class="ans"><thead><tr><th>Modèle</th><th>Consigne</th><th>Langue</th><th>Non alignés</th><th>Alignés</th><th>p</th></tr></thead><tbody><tr><td>4b</td><td>exemples</td><td>de</td><td>0.55 (31)</td><td>0.81 (69)</td><td>0.012</td></tr><tr><td>4b</td><td>exemples</td><td>fr</td><td>0.16 (58)</td><td>0.69 (42)</td><td>&lt; 0.001</td></tr><tr><td>4b</td><td>simple</td><td>de</td><td>0.26</td><td>0.59</td><td>0.004</td></tr><tr><td>4b</td><td>simple</td><td>fr</td><td>0.07</td><td>0.29</td><td>0.008</td></tr><tr><td>8b</td><td>exemples</td><td>de</td><td>0.55</td><td>0.81</td><td>0.012</td></tr><tr><td>8b</td><td>exemples</td><td>fr</td><td>0.22</td><td>0.55</td><td>0.002</td></tr><tr><td>8b</td><td>simple</td><td>de</td><td>0.32</td><td>0.29</td><td>0.92</td></tr><tr><td>8b</td><td>simple</td><td>fr</td><td>0.07</td><td>0.38</td><td>&lt; 0.001</td></tr></tbody></table>
+        <ul><li>Confirmed in seven rows of eight, in both languages. The exception is <code>qwen3:8b</code> with the simple prompt in German: no difference.</li><li>Cells hold 31 to 69 words. With <code>prop.test()</code>, the seven differences are significant (p from below 0.001 to 0.012); the exception is not (p = 0.92).</li><li>Length does not explain it: aligned and non-aligned compounds have about the same number of letters (German 12.0 against 11.6; French 8.8 against 8.4). Frequency might: a component that is its own token is a frequent word, which the model also knows better.</li><li>Syllables and rhyme depend on letters and sounds inside the tokens, which the model does not see directly.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">9.1</span><div class="b">
+<pre><code>reponses |&gt;
+  mutate(decoupe = stri_detect_fixed(reponse, "-"),
+         decision = decoupe == (type == "positive")) |&gt;
+  group_by(modele, consigne) |&gt;
+  summarise(decision = mean(decision), exact = mean(exact), .groups = "drop")</code></pre>
+        <table class="ans"><thead><tr><th>Modèle</th><th>Consigne</th><th>Décision</th><th>Exact</th></tr></thead><tbody><tr><td>4b</td><td>exemples</td><td>0.85</td><td>0.72</td></tr><tr><td>4b</td><td>simple</td><td>0.70</td><td>0.65</td></tr><tr><td>8b</td><td>exemples</td><td>0.78</td><td>0.70</td></tr><tr><td>8b</td><td>simple</td><td>0.65</td><td>0.61</td></tr></tbody></table>
+        <p>With examples, the decision is right for 0.91 (8b) and 0.97 (4b) of German compounds, against 0.73 exact: the models see that the word is a compound and cut it elsewhere. For French compounds the decision itself fails: 0.46 (8b) and 0.65 (4b).</p>
+      </div></div>
+      <div class="cue note"><span class="tag">9.2</span><div class="b">
+<pre><code>reponses |&gt;
+  filter(!lettres) |&gt;
+  mutate(egal_norm = stri_trans_tolower(reponse) == stri_trans_tolower(norm)) |&gt;
+  select(word, norm, segmentation, reponse, egal_norm) |&gt;
+  print(n = 20)
+
+reponses |&gt; filter(!lettres, type == "positive") |&gt;
+  summarise(mean(stri_trans_tolower(reponse) == stri_trans_tolower(norm)))</code></pre>
+        <p>53 of 1,600 answers change letters; 48 of them are on compounds, and 8 of those 48 (17 %) equal <code>norm</code>. What the model does:</p>
+        <ul><li>Restores a base form by dropping the linking element: <i>Schokolade-Eis</i>, <i>Reich-anstalt</i>, <i>Aussicht-punkt</i>.</li><li>Transliterates or drops diacritics: <i>Autoritaet</i>, <i>Suedamerika</i>, <i>Muckenstich</i>, <i>aise</i> for <i>aisé</i>.</li><li>Garbles the word: <i>écop-cherce</i> for <i>écoperche</i>, <i>sou-te-ly</i> for <i>surtout</i>, <i>Raum-zzeit</i>.</li><li>Uses another dash or adds a space: <i>ihres—gleichen</i>, <i>Zell- biologie</i>. These are formatting slips that a more tolerant cleaning step would accept.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">9.3</span><div class="b">
+<pre><code>reponses &lt;- left_join(reponses, select(echantillon, id, n_tokens), by = "id")
+
+reponses |&gt;
+  group_by(n_tokens, type) |&gt;
+  summarise(n = n(), exact = mean(exact), .groups = "drop") |&gt;
+  ggplot(aes(n_tokens, exact, color = type)) +
+  geom_point(aes(size = n)) +
+  geom_line()
+
+summary(glm(exact ~ n_tokens + lang, family = binomial, data = reponses))
+summary(glm(exact ~ n_tokens + lang, family = binomial, data = filter(reponses, type == "positive")))</code></pre>
+        <table class="ans"><thead><tr><th>Tokens</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>Réponses</td><td>136</td><td>508</td><td>428</td><td>332</td><td>132</td><td>40</td></tr><tr><td>Exact</td><td>1.00</td><td>0.79</td><td>0.59</td><td>0.55</td><td>0.52</td><td>0.40</td></tr></tbody></table>
+        <ul><li>On all words, yes: the coefficient of <code>n_tokens</code> is −0.63 (p below 0.001).</li><li>But this is the type of word, not the tokens: one-token words are all non-compounds, and compounds are longer. Among compounds only, the coefficient is −0.04 (p = 0.57), and the proportion exact even rises from 0.19 at two tokens to 0.51 at four.</li><li>This is why the graph should separate the two types.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">9.4</span><div class="b">
+<pre><code>cote &lt;- reponses |&gt;
+  filter(consigne == "exemples") |&gt;
+  mutate(reponse = stri_trans_tolower(reponse)) |&gt;
+  select(id, lang, type, word, segmentation, modele, reponse) |&gt;
+  pivot_wider(names_from = modele, values_from = reponse) |&gt;
+  mutate(
+    accord = `qwen3:8b` == `qwen3:4b-instruct`,
+    contre_ref = accord &amp; `qwen3:8b` != stri_trans_tolower(segmentation)
+  )
+count(cote, accord, contre_ref)
+filter(cote, contre_ref) |&gt; print(n = 70)</code></pre>
+        <table class="ans"><thead><tr><th>Consigne</th><th>D'accord entre eux</th><th>Tous deux faux</th><th>Même réponse, contre la référence</th></tr></thead><tbody><tr><td>simple</td><td>325 / 400</td><td>122</td><td>102</td></tr><tr><td>exemples</td><td>320 / 400</td><td>88</td><td>64</td></tr></tbody></table>
+        <p>The 64 with examples: 36 French compounds, 14 German compounds, 12 German non-compounds, 2 French non-compounds.</p>
+        <ul><li>French compounds: mostly proper names and fused words left uncut (<i>Leroy</i>, <i>Laval</i>, <i>Lefèvre</i>, <i>madame</i>, <i>beaucoup</i>, <i>plutôt</i>, <i>biscuit</i>). The reference is debatable.</li><li>German non-compounds: both models cut <i>Mittel-strecken</i>, <i>Fehl-stelle</i>, <i>Wald-sänger</i>, <i>Tor-band</i>, <i>fünf-zehn</i>. These are compounds: the models are right and the reference is wrong. But <i>Händ-ler</i> and <i>Auto-rität</i> are real errors.</li><li>German compounds: the reference has three parts (<i>Kunst-stoff-tasche</i>, <i>Krank-heits-beginn</i>) where both models cut in two (<i>Kunststoff-tasche</i>): defensible.</li></ul>
+      </div></div>
+      <div class="cue note"><span class="tag">9.5</span><div class="b">
+        <p>Open. A template for Dutch; the six examples in the system prompt are German and French, so add or replace examples for the new language.</p>
+<pre><code>set.seed(1)
+nl &lt;- cp |&gt; filter(lang == "nl", type == "positive") |&gt; slice_sample(n = 50)
+
+questions_nl &lt;- consignes$utilisateur[2] |&gt;
+  stri_replace_all_fixed("{langue}", "néerlandais") |&gt;
+  stri_replace_all_fixed("{word}", nl$word)
+
+reponses_nl &lt;- parallel_chat_text(conv, as.list(questions_nl), max_active = 1)
+
+nl |&gt;
+  mutate(reponse = stri_trim_both(reponses_nl),
+         exact = stri_trans_tolower(reponse) == stri_trans_tolower(segmentation)) |&gt;
+  summarise(mean(exact))</code></pre>
       </div></div>
     </div>
   </section>
