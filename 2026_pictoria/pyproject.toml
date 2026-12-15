@@ -1,0 +1,6 @@
+[project]
+name = "atelier-pictoria"
+version = "0.1.0"
+description = "Atelier Distant Viewing Toolkit, hackathon pictorIA 2026"
+requires-python = ">=3.13"
+dependencies = ["dvt[video,face]>=2.0.4", "plotnine", "jinja2", "pandas", "pyarrow", "jupyterlab", "nbclient", "ipykernel"]

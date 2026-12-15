@@ -1,0 +1,13 @@
+/*-- scss:defaults --*/
+$primary: #7f3b5e !default;
+$font-size-root: 23px !default;
+
+/*-- scss:rules --*/
+main.content { max-width: 1050px; }
+main.content p { line-height: 1.6; margin-bottom: 1.1em; }
+h1, h2 { color: #7f3b5e; margin-top: 3.5rem; }
+.cell-output pre, .cell-code pre { font-size: 0.65rem; }
+table.dataframe { font-size: 0.7rem; }
+main.content img { max-width: 100%; height: auto; }
+.cell-output-stderr, .cell-output-stdout { display: none; }
+blockquote { font-size: 1rem; color: #333; }

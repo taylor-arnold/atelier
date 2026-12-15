@@ -1,0 +1,409 @@
+---
+title: "Atelier : prise en main du Distant Viewing Toolkit"
+subtitle: "Hackathon Archives nationales -- pictorIA, 16 décembre 2026"
+lang: fr
+format:
+  html:
+    theme: [cosmo, style.scss]
+    code-fold: true
+    code-summary: "Voir le code"
+    embed-resources: true
+    page-layout: full
+execute:
+  warning: false
+  message: false
+jupyter: python3
+---
+
+Dans ce notebook, nous allons regarder une collection d'affiches de films avec quatre modèles. Tout passe par un seul module Python : **dvt**.
+
+Pour chaque modèle, nous suivons les mêmes étapes. D'abord, quelques affiches. Ensuite, les erreurs. Enfin, toute la collection.
+
+```{python}
+#| eval: false
+#| code-summary: "Installation (sur Colab)"
+!pip install -q "dvt[video,face]>=2.0.4" plotnine
+!dvt models fetch --annotators dfine,siglip2_base,florence2,depth,find
+BASE = "https://raw.githubusercontent.com/taylor-arnold/atelier/main/2026_pictoria/"
+!mkdir -p data cache
+!wget -q -nc {BASE}aide.py
+!wget -q -nc -P data {BASE}data/movies_50_years_meta.csv {BASE}data/movies_50_years_genre_fra.csv
+!wget -q -nc -P cache {BASE}cache/posters_siglip2_base.parquet {BASE}cache/posters_dfine.parquet {BASE}cache/genre60.csv {BASE}cache/genre60_hat.parquet
+!wget -q -nc https://distantviewing.org/atelier/mp_med.tar
+!tar -xf mp_med.tar -C data --warning=no-unknown-keyword
+```
+
+```{python}
+#| output: false
+import os
+import shutil
+
+# les modèles sont déjà téléchargés : ne pas chercher le réseau
+os.environ["HF_HUB_OFFLINE"] = "1"
+
+import dvt
+import numpy as np
+import polars as pl
+import transformers
+from plotnine import *
+from polars import col as c
+
+from aide import montrer, montrer_boites
+
+theme_set(theme_minimal(base_size=13))
+transformers.utils.logging.set_verbosity_error()
+```
+
+## 1. La collection
+
+Voici notre collection. Ce sont les affiches des cent plus grands succès de chaque année, de 1970 à 2019. Il y a près de cinq mille images.
+
+Pourquoi des affiches ? Parce que nous connaissons déjà la date et le genre de chaque film. On peut donc comparer les résultats des modèles avec des informations sûres. Mais tout ce que je vais montrer marche aussi avec des photographies d'archives.
+
+```{python}
+affiches = (
+    pl.read_csv("data/movies_50_years_meta.csv")
+    .with_columns(path=c.filepath.str.split("/").list.last())
+    .unique("path", maintain_order=True)
+)
+genres = (
+    pl.read_csv("data/movies_50_years_genre_fra.csv")
+    .join(affiches, on=["year", "title"])
+    .select("path", "genre")
+    .unique(maintain_order=True)
+)
+montrer(affiches.filter(c.year % 5 == 0).sample(18, seed=4)["path"])
+```
+
+Pour un être humain, une affiche est facile à lire. On voit une personne, un titre, une ambiance. Mais pour l'ordinateur, il n'y a que des pixels. C'est pourquoi il faut des annotations.
+
+Ce matin, j'ai dit qu'une annotation ajoute quelque chose et perd quelque chose. Ici, nous allons le voir avec des exemples.
+
+Nous allons suivre trois affiches pendant tout l'atelier : *Urban Cowboy*, *Les Dents de la mer* et *Alien*.
+
+```{python}
+exemples = ["1980_urban_cowboy.jpg", "1975_jaws.jpg", "1979_alien.jpg"]
+
+os.makedirs("exemples", exist_ok=True)
+for p in exemples:
+    shutil.copy("data/mp_med/" + p, "exemples")
+
+montrer(exemples, ncol=3, hauteur=3.6)
+```
+
+## 2. Détecter des objets
+
+Le premier modèle cherche des objets. Pour chaque objet, il donne trois choses : une boîte, une étiquette et un score.
+
+Le code est très court. On donne un dossier d'images et le nom d'un annotateur. Ici, l'annotateur s'appelle `dfine`.
+
+```{python}
+#| code-fold: false
+#| output: false
+tables = dvt.annotate("exemples", annotators=["dfine"])
+```
+
+Le résultat est un tableau. Il y a une ligne par objet. Le score va de zéro à un. Ici, je garde seulement les objets avec un score de plus de 0,5.
+
+Ce seuil est déjà un choix. Avec un seuil plus bas, on trouve plus d'objets, mais il y a plus d'erreurs.
+
+```{python}
+objets = tables["dfine"].filter(c.score >= 0.5)
+objets.select("path", "label", c.score.round(2)).to_pandas().style.hide(axis="index").format(precision=2)
+```
+
+Mais il faut toujours revenir aux images.
+
+```{python}
+montrer_boites(objets, exemples)
+```
+
+À gauche, c'est bien. Le modèle trouve une personne et une bouteille. La bouteille est petite, et on ne la voit pas tout de suite.
+
+Au milieu, le requin est devenu un ours. Pourquoi ? Parce que ce modèle connaît seulement quatre-vingts catégories. Il y a « ours », mais il n'y a pas « requin ». Alors il choisit la catégorie la plus proche.
+
+Et à droite, toute l'affiche d'*Alien* est un ordinateur portable. C'est un rectangle noir avec une lumière. L'erreur est étrange, mais elle n'est pas absurde.
+
+Ce n'est pas un détail. La liste des catégories est un choix. Et ce choix a été fait par d'autres, pour d'autres images. Ce sont des photographies de la vie quotidienne, avec des chaises, des voitures et des chiens.
+
+Pour un fonds d'archives, la question est donc simple : est-ce que cette liste correspond à mes documents ?
+
+Passons à toute la collection. Pour les personnes, le modèle est plus fiable. On peut donc compter les personnes sur chaque affiche.
+
+```{python}
+if not os.path.exists("cache/posters_dfine.parquet"):
+    dvt.annotate("data/mp_med", annotators=["dfine"])["dfine"].write_parquet("cache/posters_dfine.parquet")
+
+personnes = (
+    pl.read_parquet("cache/posters_dfine.parquet")
+    .filter(c.label == "person", c.score >= 0.5)
+    .group_by("path").len("n")
+)
+par_affiche = affiches.join(personnes, on="path", how="left").with_columns(c.n.fill_null(0))
+(
+    genres.join(par_affiche, on="path")
+    .group_by("genre").agg(c.n.mean(), films=pl.len())
+    .filter(c.films >= 100)
+    .pipe(lambda df: ggplot(df, aes("reorder(genre, n)", "n")) + geom_col(fill="#7f3b5e")
+          + coord_flip() + labs(x="", y="Personnes par affiche (moyenne)")
+          + theme(figure_size=(10, 4.8)))
+)
+```
+
+En haut, il y a le sport, avec des équipes, et la musique, avec des groupes. La comédie et la romance ont environ trois personnes par affiche.
+
+En bas, il y a l'horreur, avec moins de deux personnes. Souvent, il y a seulement une victime ou un monstre.
+
+Et tout en bas, l'animation, avec moins d'une personne. Est-ce que ces affiches sont vides ? Non, elles sont pleines de personnages. Mais pour le modèle, un personnage de dessin animé n'est souvent pas une personne.
+
+Donc, ce graphique montre deux choses en même temps : les affiches, et les limites du modèle. Il faut toujours se demander laquelle on regarde.
+
+## 3. Trouver un objet avec des mots
+
+Avec le premier modèle, la liste est fermée. Avec le deuxième, c'est nous qui écrivons ce que nous cherchons.
+
+Prenons un exemple simple : un chapeau. Il n'y a pas de chapeau dans les quatre-vingts catégories.
+
+On écrit la demande en anglais, parce que ce modèle marche mieux en anglais.
+
+```{python}
+#| code-fold: false
+#| output: false
+chapeaux = dvt.find("exemples", ["a hat"], threshold=0.3)
+```
+
+Cela prend quelques secondes. En réalité, il y a deux modèles qui travaillent ensemble. Le premier trouve l'objet et dessine une boîte. Le deuxième cherche le contour exact.
+
+Voici le résultat. La boîte est en rouge, et le contour est en jaune.
+
+```{python}
+montrer_boites(chapeaux, exemples, contours=True)
+```
+
+À gauche, parfait. C'est bien le chapeau de John Travolta.
+
+Mais regardez les deux autres. Le requin est un chapeau. L'œuf d'*Alien* est aussi un chapeau. Et pour l'œuf, le score est plus élevé que pour le vrai chapeau !
+
+Quand on demande un chapeau, le modèle cherche un chapeau. Même s'il n'y en a pas. Le score n'est donc pas une preuve.
+
+On peut aussi changer les mots. « Un chapeau » et « un chapeau de cow-boy » ne donnent pas les mêmes résultats. Il faut donc essayer plusieurs formulations et noter celle qu'on a choisie.
+
+Est-ce que c'est quand même utile ? Pour le savoir, on prend soixante affiches par genre et on compte.
+
+```{python}
+if not os.path.exists("cache/genre60_hat.parquet"):
+    for p in pl.read_csv("cache/genre60.csv")["path"].unique():
+        os.makedirs("genre60", exist_ok=True)
+        shutil.copy("data/mp_med/" + p, "genre60")
+    dvt.find("genre60", ["a hat"], threshold=0.3).write_parquet("cache/genre60_hat.parquet")
+
+trouves = pl.read_parquet("cache/genre60_hat.parquet")
+par_genre = pl.concat([
+    pl.read_csv("cache/genre60.csv").group_by("genre").agg(
+        part=100 * c.path.is_in(trouves.filter(c.score >= s)["path"].unique().to_list()).mean()
+    ).with_columns(seuil=pl.lit(f"Seuil : {s}".replace(".", ",")))
+    for s in [0.3, 0.5]
+])
+ordre = par_genre.filter(c.seuil == "Seuil : 0,5").sort("part")["genre"].to_list()
+(
+    ggplot(par_genre.with_columns(c.genre.cast(pl.Enum(ordre))), aes("genre", "part"))
+    + geom_col(fill="#7f3b5e") + coord_flip() + facet_wrap("seuil")
+    + labs(x="", y="Affiches avec un « chapeau » (%)") + theme(figure_size=(11, 4.2))
+)
+```
+
+À gauche, le seuil est bas. Le modèle trouve des chapeaux partout : dans presque tous les westerns, mais aussi dans neuf films de science-fiction sur dix. Ce graphique ne dit rien.
+
+À droite, le seuil est plus haut. Maintenant, les westerns sont loin devant. C'est un résultat logique, et il est rassurant. Mais on perd aussi beaucoup de vrais chapeaux : le modèle en trouve seulement dans un western sur trois.
+
+Ce sont les mêmes images et le même modèle. Un seul nombre a changé.
+
+Et même avec le seuil plus haut, il faut regarder les images.
+
+```{python}
+montrer_boites(
+    trouves.filter(c.score >= 0.5),
+    ["1985_pale_rider.jpg", "2006_happy_feet.jpg", "2019_the_lion_king.jpg", "1986_ruthless_people.jpg"],
+)
+```
+
+Le premier est un vrai chapeau. Ensuite, il y a un manchot, un lion et un tire-bouchon.
+
+## 4. Chercher avec une phrase
+
+Le troisième modèle ne cherche pas un objet. Il compare une image entière avec une phrase.
+
+Pour cela, il transforme l'image en une liste de nombres. C'est le plongement dont j'ai parlé ce matin. Il transforme aussi la phrase en une liste de nombres. Si les deux listes se ressemblent, la phrase décrit bien l'image.
+
+```{python}
+#| code-fold: false
+#| output: false
+if not os.path.exists("cache/posters_siglip2_base.parquet"):
+    dvt.annotate("data/mp_med", annotators=["siglip2_base"])["siglip2_base"].write_parquet("cache/posters_siglip2_base.parquet")
+
+images = pl.read_parquet("cache/posters_siglip2_base.parquet").join(affiches, on="path", how="semi")
+
+def chercher(phrase):
+    texte = dvt.embed_text([phrase])
+    score = images["embedding"].to_numpy() @ texte["embedding"].to_numpy()[0]
+    return images.select("path", score=pl.Series(score)).sort("score", descending=True)
+```
+
+Ici, on peut écrire en français. Par exemple : « une affiche de film d'horreur ».
+
+```{python}
+horreur = chercher("une affiche de film d'horreur")
+montrer(horreur["path"][:12])
+```
+
+Le noir, le rouge, un visage dans l'ombre. Personne n'a donné ces règles au modèle. Mais on reconnaît tout de suite le genre.
+
+On peut vérifier. Nous connaissons le genre de chaque film. Regardons les cent premières affiches.
+
+```{python}
+films_horreur = genres.filter(c.genre == "Horreur")
+pl.DataFrame({
+    "": ["Les 100 premières affiches", "Toute la collection"],
+    "Films d'horreur (%)": [
+        horreur.head(100).join(films_horreur, on="path", how="semi").height,
+        round(100 * films_horreur.height / images.height),
+    ],
+}).to_pandas().style.hide(axis="index")
+```
+
+Sur ces cent affiches, quatre-vingt-deux sont des films d'horreur. Dans toute la collection, c'est seulement une affiche sur dix.
+
+Ce n'est pas parfait. Dix-huit affiches ont un autre genre. Mais regardons bien : est-ce une erreur du modèle ? Ou est-ce une affiche qui ressemble à un film d'horreur ? Les deux sont possibles, et le deuxième cas est souvent le plus intéressant.
+
+Ce matin, dans Documerica, nous avons cherché « une voiture rouge ». Essayons ici.
+
+```{python}
+#| code-fold: false
+montrer(chercher("une voiture rouge")["path"][:6])
+```
+
+Il y a des voitures rouges. Mais il y a aussi une voiture blanche, sur un fond rouge. Le modèle a trouvé « rouge » et « voiture », mais pas toujours ensemble.
+
+Enfin, une idée abstraite : « la solitude ».
+
+```{python}
+#| code-fold: false
+montrer(chercher("la solitude")["path"][:6])
+```
+
+Une petite silhouette, un grand espace vide, la nuit. Est-ce que c'est la solitude ? C'est une interprétation. Le modèle propose, et c'est à nous de juger.
+
+## 5. Trouver des images semblables
+
+Avec les mêmes nombres, on peut aussi comparer une image avec une autre image. Il n'y a plus de mots du tout.
+
+Reprenons *Les Dents de la mer*. Je demande les affiches les plus proches.
+
+```{python}
+def semblables(chemin):
+    vecteurs = images["embedding"].to_numpy()
+    score = vecteurs @ vecteurs[images["path"].to_list().index(chemin)]
+    return images.select("path", score=pl.Series(score)).sort("score", descending=True)
+
+montrer(semblables("1975_jaws.jpg")["path"][:8], ncol=8, hauteur=3.2)
+```
+
+La première image est notre affiche. Ensuite, il y a les trois autres films de la série. Puis, d'autres films avec des requins, et même un dessin animé.
+
+Le premier modèle a vu un ours. Celui-ci n'a pas de liste, et il trouve tous ces requins.
+
+La dernière affiche est *Freddy contre Jason*. Il n'y a pas de requin, mais il y a de longues lames qui ressemblent à des dents.
+
+Essayons avec *Urban Cowboy*.
+
+```{python}
+montrer(semblables("1980_urban_cowboy.jpg")["path"][:8], ncol=8, hauteur=3.2)
+```
+
+Il y a beaucoup de chapeaux. Mais il y a aussi *Space Cowboys*, avec des astronautes. Pourquoi ? Probablement parce que le modèle lit aussi le titre. Il y a le mot « cowboys » sur l'affiche.
+
+C'est un point important. Le modèle donne une ressemblance, mais il ne dit pas pourquoi. C'est à nous de chercher l'explication.
+
+Pour une archive, c'est très utile. On peut retrouver deux tirages de la même photographie, ou regrouper des documents du même type, sans écrire une seule étiquette.
+
+## 6. Décrire une image
+
+Le dernier modèle écrit. On lui donne une image et il donne une description.
+
+Ce modèle s'appelle Florence-2. Il est ouvert et il tourne sur mon ordinateur. Les images ne sont envoyées nulle part.
+
+```{python}
+#| code-fold: false
+#| output: false
+descriptions = dvt.annotate("exemples/1980_urban_cowboy.jpg", annotators=["florence2"])["florence2"]
+```
+
+Le modèle travaille. Cela prend quelques secondes, parce qu'il écrit mot par mot. Pour une image, c'est rapide. Pour cinq mille images, sur cet ordinateur, il faut plusieurs heures.
+
+Voici sa description d'*Urban Cowboy*. Elle est en anglais.
+
+```{python}
+#| echo: false
+montrer(exemples[:1], ncol=2, hauteur=5.5)
+```
+
+```{python}
+from IPython.display import Markdown
+
+texte = descriptions.filter(c.path == "1980_urban_cowboy.jpg")["description"][0]
+Markdown("> " + texte)
+```
+
+Le début est très bon. Il y a John Travolta, un chapeau de cow-boy et une chemise rouge. Le modèle voit même une femme blonde derrière lui. Elle est floue, et il faut bien regarder pour la trouver.
+
+Mais il y a aussi des erreurs. Le modèle voit des gants blancs. Il n'y a pas de gants : ce sont ses mains. Et il dit que l'affiche est en noir et blanc, juste après la chemise rouge !
+
+Donc, dans le même texte, il y a un détail que je n'aurais pas vu, et un détail qui n'existe pas.
+
+Le texte est fluide, et c'est le danger. Une boîte au mauvais endroit, on la voit tout de suite. Une phrase fausse, il faut la relire avec l'image.
+
+C'est pourquoi, pour les descriptions de nos deux sites, nous avons utilisé des modèles fermés. Pour Documerica, c'est GPT-4 Turbo, d'OpenAI. Pour DataReel, c'est Claude, d'Anthropic, qui décrit chaque scène à partir des dialogues.
+
+Pour les autres annotations, les objets, les visages ou les plongements, des modèles ouverts suffisent.
+
+C'est un compromis. Les descriptions sont bien meilleures. Mais il faut payer, il faut envoyer les données à une entreprise, et le modèle peut changer ou disparaître.
+
+Pour des photographies publiques, ce n'est pas un problème. Pour des archives sensibles, la réponse peut être différente.
+
+## 7. Conclusion
+
+Nous avons vu plusieurs modèles, et chaque modèle regarde la collection d'une autre façon. Le premier compte des objets. Le deuxième cherche nos mots. Le troisième compare. Le dernier écrit.
+
+Je voudrais garder trois idées.
+
+**Revenir aux images.** Un score élevé n'est pas une preuve. Un texte fluide non plus.
+
+**Expliquer ses choix.** Le modèle, les mots, le seuil : ce sont des choix de recherche. Il faut les écrire.
+
+**Commencer petit.** On teste sur quelques images, on regarde les erreurs, et ensuite on passe à la collection.
+
+Les annotations ne sont pas une conclusion. C'est un point de départ. Le vrai travail commence après, avec les questions des historiens, des archivistes et des chercheurs.
+
+## Un dernier exemple : la profondeur {#profondeur}
+
+Ce modèle estime la distance entre chaque point de l'image et l'appareil photo. Ce qui est clair est proche. Ce qui est sombre est loin.
+
+```{python}
+import io
+import matplotlib.pyplot as plt
+from PIL import Image
+
+profondeur = dvt.annotate("exemples", annotators=["depth"])["depth"]
+fig, axes = plt.subplots(1, 6, figsize=(14, 4))
+for i, p in enumerate(exemples):
+    axes[2 * i].imshow(Image.open("data/mp_med/" + p).convert("RGB"))
+    axes[2 * i + 1].imshow(Image.open(io.BytesIO(profondeur.filter(c.path == p)["depth"][0])), cmap="gray")
+for ax in axes:
+    ax.axis("off")
+fig.tight_layout()
+plt.show()
+```
+
+À gauche, John Travolta se détache du fond. Au milieu, le requin est très proche, et la nageuse est loin. Pourtant, une affiche est plate : il n'y a pas de vraie distance.
+
+Le modèle ne mesure donc pas une distance réelle. Il mesure un effet de profondeur. Et pour une affiche ou une peinture, c'est justement cet effet qui nous intéresse.

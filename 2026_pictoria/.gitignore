@@ -1,0 +1,8 @@
+data/mp_med/
+.quarto/
+*_files/
+**/*.quarto_ipynb
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+exemples/
